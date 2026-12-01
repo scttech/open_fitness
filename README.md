@@ -139,7 +139,7 @@ Your profile, plus shortcuts to the Message Center (with an unread count), Setti
 
 ### Settings
 
-Choose pounds or kilograms and a light, dark, or system theme.
+Choose pounds or kilograms, a light, dark, or system theme, and the skin tone of the figure in the 3D exercise demonstrations.
 
 <p><img src="docs/screenshots/settings-light.png" width="220" alt="Settings, light theme"> <img src="docs/screenshots/settings-dark.png" width="220" alt="Settings, dark theme"></p>
 
