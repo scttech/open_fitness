@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -31,6 +32,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.scttech.android.kotlin.openfitness.domain.model.ModelGender
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.nio.ByteBuffer
@@ -38,11 +40,20 @@ import kotlin.math.abs
 
 private const val TAG = "ExerciseAnimation"
 internal const val EXERCISE_ANIMATION_ASSET = "exercises/exercise_animations.glb"
+internal const val EXERCISE_ANIMATION_ASSET_FEMALE = "exercises/exercise_animations_female.glb"
+
+/** Each body is a self-contained GLB (mesh, skeleton, props and every clip): Filament plays a clip only on its own asset. */
+internal val ModelGender.animationAsset: String
+    get() = when (this) {
+        ModelGender.MALE -> EXERCISE_ANIMATION_ASSET
+        ModelGender.FEMALE -> EXERCISE_ANIMATION_ASSET_FEMALE
+    }
 
 /**
  * A looping 3D demonstration of one exercise. The caller decides the size (the figure is framed to
  * fit any shape from wide to square, so it only needs a bounded width and height). Drag sideways to look around the figure, tap to pause.
- * Switching [animationName] reuses the loaded model, so a timer can change clips without a reload.
+ * Switching [animationName] reuses the loaded model, so a timer can change clips without a reload; changing
+ * the body in settings loads the other model.
  * Draws nothing if the clip is missing from the bundled file.
  */
 @SuppressLint("ClickableViewAccessibility")
@@ -53,7 +64,13 @@ fun ExerciseAnimationView(
     contentDescription: String = "Animated demonstration of the exercise",
 ) {
     val context = LocalContext.current
-    val model by produceState<ByteBuffer?>(initialValue = null) { value = loadModel(context) }
+    val appearance: FigureAppearanceViewModel = hiltViewModel()
+    val gender by appearance.modelGender.collectAsStateWithLifecycle()
+    val skinTone by appearance.skinTone.collectAsStateWithLifecycle()
+    val model by produceState<ByteBuffer?>(initialValue = null, gender) {
+        value = null // drop the old body's player before reading the new file
+        value = gender?.let { loadModel(context, it.animationAsset) }
+    }
     var player by remember { mutableStateOf<ExerciseAnimationPlayer?>(null) }
     var failed by remember { mutableStateOf(false) }
 
@@ -77,8 +94,6 @@ fun ExerciseAnimationView(
     }
 
     val current = player
-    val skinToneViewModel: SkinToneViewModel = hiltViewModel()
-    val skinTone by skinToneViewModel.skinTone.collectAsStateWithLifecycle()
     LaunchedEffect(current, skinTone) { current?.setSkinTone(skinTone) }
     var clipFound by remember { mutableStateOf(true) }
     var rendered by remember(current) { mutableStateOf(false) }
@@ -117,7 +132,8 @@ fun ExerciseAnimationView(
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) {
-        if (current != null) {
+        // Keyed so switching bodies builds a fresh TextureView for the new player instead of reusing the old one.
+        if (current != null) key(current) {
             AndroidView(
                 modifier = Modifier.matchParentSize(),
                 factory = { ctx ->
@@ -176,9 +192,9 @@ private class OrbitTouchListener(private val player: ExerciseAnimationPlayer) : 
 }
 
 /** Reads the bundled GLB into a direct buffer, which is what Filament's parser needs. */
-private suspend fun loadModel(context: Context): ByteBuffer? = withContext(Dispatchers.IO) {
+private suspend fun loadModel(context: Context, assetPath: String): ByteBuffer? = withContext(Dispatchers.IO) {
     runCatching {
-        val bytes = context.assets.open(EXERCISE_ANIMATION_ASSET).use { it.readBytes() }
+        val bytes = context.assets.open(assetPath).use { it.readBytes() }
         ByteBuffer.allocateDirect(bytes.size).apply {
             put(bytes)
             rewind()

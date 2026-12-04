@@ -49,6 +49,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.scttech.android.kotlin.openfitness.domain.model.MAX_TIMER_COUNTDOWN_SECONDS
 import com.scttech.android.kotlin.openfitness.domain.model.MIN_TIMER_COUNTDOWN_SECONDS
+import com.scttech.android.kotlin.openfitness.domain.model.ModelGender
 import com.scttech.android.kotlin.openfitness.domain.model.SkinTone
 import com.scttech.android.kotlin.openfitness.domain.model.ThemeMode
 import com.scttech.android.kotlin.openfitness.domain.model.WeightUnit
@@ -73,6 +74,7 @@ internal fun SettingsRoute(
         onTimerRestColorChange = viewModel::setTimerRestColor,
         onThemeModeChange = viewModel::setThemeMode,
         onSkinToneChange = viewModel::setSkinTone,
+        onModelGenderChange = viewModel::setModelGender,
         onWeightUnitChange = viewModel::setWeightUnit,
         modifier = modifier,
     )
@@ -88,6 +90,7 @@ internal fun SettingsScreen(
     onTimerRestColorChange: (Color) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onSkinToneChange: (SkinTone) -> Unit,
+    onModelGenderChange: (ModelGender) -> Unit,
     onWeightUnitChange: (WeightUnit) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -155,7 +158,21 @@ internal fun SettingsScreen(
                     item {
                         Card(modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(16.dp)) {
-                                Text("Exercise model skin tone", style = MaterialTheme.typography.titleMedium)
+                                Text("Exercise model", style = MaterialTheme.typography.titleMedium)
+                                Spacer(Modifier.height(8.dp))
+                                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                                    ModelGender.entries.forEachIndexed { index, gender ->
+                                        SegmentedButton(
+                                            selected = uiState.modelGender == gender,
+                                            onClick = { onModelGenderChange(gender) },
+                                            shape = SegmentedButtonDefaults.itemShape(index, ModelGender.entries.size),
+                                        ) {
+                                            Text(gender.label)
+                                        }
+                                    }
+                                }
+                                Spacer(Modifier.height(16.dp))
+                                Text("Skin tone", style = MaterialTheme.typography.titleMedium)
                                 Text(
                                     uiState.skinTone.label,
                                     style = MaterialTheme.typography.bodyMedium,

@@ -1,5 +1,6 @@
 package com.scttech.android.kotlin.openfitness.ui.common.animation
 
+import com.scttech.android.kotlin.openfitness.domain.model.ModelGender
 import com.scttech.android.kotlin.openfitness.domain.template.StarterExercises
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -15,22 +16,41 @@ import java.nio.ByteOrder
 
 class ExerciseAnimationTest {
 
-    /** The JSON chunk of the bundled GLB: 12-byte header, then a chunk of [length, type, data]. */
-    private fun glbJson(): JsonObject {
-        val bytes = File("src/main/assets/$EXERCISE_ANIMATION_ASSET").readBytes()
+    /** The JSON chunk of a bundled GLB: 12-byte header, then a chunk of [length, type, data]. */
+    private fun glbJson(asset: String = EXERCISE_ANIMATION_ASSET): JsonObject {
+        val bytes = File("src/main/assets/$asset").readBytes()
         val buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
         val length = buffer.getInt(12)
         return Json.parseToJsonElement(String(bytes, 20, length, Charsets.UTF_8)).jsonObject
     }
 
-    private fun clipNames(): Set<String> =
-        glbJson().getValue("animations").jsonArray.map { it.jsonObject.getValue("name").jsonPrimitive.content }.toSet()
+    private fun JsonObject.names(key: String): List<String> =
+        getValue(key).jsonArray.map { it.jsonObject.getValue("name").jsonPrimitive.content }
+
+    private fun clipNames(asset: String): Set<String> = glbJson(asset).names("animations").toSet()
+
+    private val assets = ModelGender.entries.map { it.animationAsset }
 
     @Test
-    fun everyMappedClipExistsInTheBundledFile() {
-        val clips = clipNames()
-        val missing = StarterExercises.ANIMATIONS.filterValues { it !in clips }
-        assertTrue("Exercises mapped to clips the GLB does not contain: $missing", missing.isEmpty())
+    fun everyMappedClipExistsInEveryBundledFile() {
+        assets.forEach { asset ->
+            val clips = clipNames(asset)
+            val missing = StarterExercises.ANIMATIONS.filterValues { it !in clips }
+            assertTrue("Exercises mapped to clips $asset does not contain: $missing", missing.isEmpty())
+        }
+    }
+
+    @Test
+    fun bothBodiesShareTheSameClipsAndSkeleton() {
+        val (male, female) = ModelGender.MALE.animationAsset to ModelGender.FEMALE.animationAsset
+        assertEquals(clipNames(male), clipNames(female))
+        fun jointNames(asset: String): List<String> {
+            val json = glbJson(asset)
+            val nodes = json.getValue("nodes").jsonArray
+            val joints = json.getValue("skins").jsonArray[0].jsonObject.getValue("joints").jsonArray
+            return joints.map { nodes[it.jsonPrimitive.content.toInt()].jsonObject.getValue("name").jsonPrimitive.content }
+        }
+        assertEquals(jointNames(male), jointNames(female))
     }
 
     @Test
@@ -60,9 +80,25 @@ class ExerciseAnimationTest {
     }
 
     @Test
-    fun theGlbHasAMeshForEveryProp() {
-        val meshes = glbJson().getValue("meshes").jsonArray.map { it.jsonObject.getValue("name").jsonPrimitive.content }
-        AnimationProp.entries.flatMap { it.meshNames }.forEach { assertTrue("$it missing from GLB", it in meshes) }
+    fun everyGlbHasAMeshForEveryProp() {
+        assets.forEach { asset ->
+            val meshes = glbJson(asset).names("meshes")
+            AnimationProp.entries.flatMap { it.meshNames }.forEach { assertTrue("$it missing from $asset", it in meshes) }
+        }
+    }
+
+    @Test
+    fun newerClipsShowTheirProps() {
+        assertEquals(setOf(AnimationProp.DUMBBELLS, AnimationProp.INCLINE_BENCH), propsFor("InclineDumbbellPress"))
+        assertEquals(setOf(AnimationProp.BARBELL, AnimationProp.INCLINE_BENCH), propsFor("InclineBarbellBenchPress"))
+        assertEquals(setOf(AnimationProp.BENCH), propsFor("InclinePushUp"))
+        assertEquals(setOf(AnimationProp.BENCH), propsFor("StepUp"))
+        assertEquals(setOf(AnimationProp.DUMBBELLS, AnimationProp.BENCH), propsFor("SingleArmDumbbellRow"))
+        assertEquals(setOf(AnimationProp.DUMBBELLS, AnimationProp.BENCH), propsFor("ConcentrationCurl"))
+        assertEquals(setOf(AnimationProp.DUMBBELLS), propsFor("FarmersCarry"))
+        assertEquals(setOf(AnimationProp.BARBELL), propsFor("Thruster"))
+        listOf("LatPulldown", "RowErg", "SeatedCableRow", "TBarRow", "PecDeckFly", "TricepPushdown", "WallPushUp")
+            .forEach { assertEquals(it, emptySet<AnimationProp>(), propsFor(it)) }
     }
 
     @Test
@@ -80,10 +116,12 @@ class ExerciseAnimationTest {
     }
 
     @Test
-    fun theGlbSplitsSkinFromClothes() {
-        val materials = glbJson().getValue("materials").jsonArray.map { it.jsonObject.getValue("name").jsonPrimitive.content }
-        assertTrue("Skin" in materials)
-        assertTrue("ClothesHairEyes" in materials)
+    fun everyGlbSplitsSkinFromClothes() {
+        assets.forEach { asset ->
+            val materials = glbJson(asset).names("materials")
+            assertTrue("Skin missing from $asset", "Skin" in materials)
+            assertTrue("ClothesHairEyes missing from $asset", "ClothesHairEyes" in materials)
+        }
     }
 
     @Test

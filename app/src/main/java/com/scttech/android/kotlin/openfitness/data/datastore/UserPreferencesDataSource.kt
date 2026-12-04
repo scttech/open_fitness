@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.scttech.android.kotlin.openfitness.domain.model.ModelGender
 import com.scttech.android.kotlin.openfitness.domain.model.SkinTone
 import com.scttech.android.kotlin.openfitness.domain.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
@@ -15,6 +16,7 @@ import javax.inject.Singleton
 private val CURRENT_PROFILE_ID = longPreferencesKey("current_profile_id")
 private val THEME_MODE = stringPreferencesKey("theme_mode")
 private val SKIN_TONE = stringPreferencesKey("skin_tone")
+private val MODEL_GENDER = stringPreferencesKey("model_gender")
 
 /** Remembers which profile ("save slot") was last active, so the app can resume into it. */
 @Singleton
@@ -45,5 +47,14 @@ class UserPreferencesDataSource @Inject constructor(
 
     suspend fun setSkinTone(tone: SkinTone) {
         dataStore.edit { prefs -> prefs[SKIN_TONE] = tone.name }
+    }
+
+    /** App-wide choice of which body demonstrates the exercises. */
+    val modelGender: Flow<ModelGender> = dataStore.data.map { prefs ->
+        prefs[MODEL_GENDER]?.let { name -> runCatching { ModelGender.valueOf(name) }.getOrNull() } ?: ModelGender.MALE
+    }
+
+    suspend fun setModelGender(gender: ModelGender) {
+        dataStore.edit { prefs -> prefs[MODEL_GENDER] = gender.name }
     }
 }

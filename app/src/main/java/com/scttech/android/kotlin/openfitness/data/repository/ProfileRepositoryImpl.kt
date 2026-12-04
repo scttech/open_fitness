@@ -8,6 +8,7 @@ import com.scttech.android.kotlin.openfitness.data.local.entity.asDomainModel
 import com.scttech.android.kotlin.openfitness.data.local.entity.asEntity
 import com.scttech.android.kotlin.openfitness.domain.model.MAX_TIMER_COUNTDOWN_SECONDS
 import com.scttech.android.kotlin.openfitness.domain.model.MIN_TIMER_COUNTDOWN_SECONDS
+import com.scttech.android.kotlin.openfitness.domain.model.ModelGender
 import com.scttech.android.kotlin.openfitness.domain.model.Profile
 import com.scttech.android.kotlin.openfitness.domain.model.SkinTone
 import com.scttech.android.kotlin.openfitness.domain.model.ThemeMode
@@ -55,6 +56,12 @@ class ProfileRepositoryImpl @Inject constructor(
 
     override suspend fun setSkinTone(tone: SkinTone) {
         preferencesDataSource.setSkinTone(tone)
+    }
+
+    override val modelGender: Flow<ModelGender> = preferencesDataSource.modelGender
+
+    override suspend fun setModelGender(gender: ModelGender) {
+        preferencesDataSource.setModelGender(gender)
     }
 
     override suspend fun createProfile(name: String, colorIndex: Int): Long {

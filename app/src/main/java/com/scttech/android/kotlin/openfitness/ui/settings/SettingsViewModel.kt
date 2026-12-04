@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
 import com.scttech.android.kotlin.openfitness.domain.model.Profile
+import com.scttech.android.kotlin.openfitness.domain.model.ModelGender
 import com.scttech.android.kotlin.openfitness.domain.model.SkinTone
 import com.scttech.android.kotlin.openfitness.domain.model.ThemeMode
 import com.scttech.android.kotlin.openfitness.domain.model.WeightUnit
@@ -30,7 +31,8 @@ class SettingsViewModel @Inject constructor(
         profileRepository.observeCurrentProfile(),
         profileRepository.themeMode,
         profileRepository.skinTone,
-    ) { profile: Profile?, themeMode: ThemeMode, skinTone: SkinTone ->
+        profileRepository.modelGender,
+    ) { profile: Profile?, themeMode: ThemeMode, skinTone: SkinTone, modelGender: ModelGender ->
         if (profile == null) {
             SettingsUiState.Loading
         } else {
@@ -43,6 +45,7 @@ class SettingsViewModel @Inject constructor(
                 timerRestColor = colors.restColor,
                 themeMode = themeMode,
                 skinTone = skinTone,
+                modelGender = modelGender,
             )
         }
     }
@@ -114,6 +117,12 @@ class SettingsViewModel @Inject constructor(
     fun setSkinTone(tone: SkinTone) {
         viewModelScope.launch {
             profileRepository.setSkinTone(tone)
+        }
+    }
+
+    fun setModelGender(gender: ModelGender) {
+        viewModelScope.launch {
+            profileRepository.setModelGender(gender)
         }
     }
 
