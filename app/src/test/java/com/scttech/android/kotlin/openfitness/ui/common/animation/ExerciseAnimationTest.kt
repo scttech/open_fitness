@@ -102,6 +102,19 @@ class ExerciseAnimationTest {
     }
 
     @Test
+    fun grapplingClipsShowTheDummy() {
+        listOf("DummyGuardPass", "DummyArmbarDrill", "DummyFiremansCarry", "DummyBearHugSquat")
+            .forEach { assertEquals(it, setOf(AnimationProp.GRAPPLING_DUMMY), propsFor(it)) }
+        assertEquals(emptySet<AnimationProp>(), propsFor("LegPummeling"))
+    }
+
+    @Test
+    fun everyGrapplingDummyExerciseHasAClip() {
+        val unmapped = StarterExercises.all().filter { it.name.startsWith("Dummy ") && it.animationName == null }.map { it.name }
+        assertTrue("Dummy exercises without a clip: $unmapped", unmapped.isEmpty())
+    }
+
+    @Test
     fun barbellDumbbellAndBenchClipsShowTheirProps() {
         assertEquals(setOf(AnimationProp.BARBELL), propsFor("Deadlift"))
         assertEquals(setOf(AnimationProp.BARBELL), propsFor("BarbellCurl"))

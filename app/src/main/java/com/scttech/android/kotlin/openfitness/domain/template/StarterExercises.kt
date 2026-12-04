@@ -1551,6 +1551,22 @@ object StarterExercises {
         "Tricep Pushdown" to "TricepPushdown",
         "Walking Lunge" to "WalkingLunge",
         "Wall Push-Up" to "WallPushUp",
+        "Leg Pummeling" to "LegPummeling",
+        "Dummy Guard Pass" to "DummyGuardPass",
+        "Dummy Knee Slide Pass" to "DummyKneeSlidePass",
+        "Dummy Side Control Transition" to "DummySideControlTransition",
+        "Dummy Mount Transition" to "DummyMountTransition",
+        "Dummy Armbar Drill" to "DummyArmbarDrill",
+        "Dummy Triangle Setup" to "DummyTriangleSetup",
+        "Dummy Rear Naked Choke Drill" to "DummyRearNakedChokeDrill",
+        "Dummy Back Take" to "DummyBackTake",
+        "Dummy Takedown Shot" to "DummyTakedownShot",
+        "Dummy Fireman's Carry" to "DummyFiremansCarry",
+        "Dummy Ground-and-Pound Posture Drill" to "DummyGroundAndPoundPosture",
+        "Dummy Drag and Carry" to "DummyDragAndCarry",
+        "Dummy Sprawl and Reshoot" to "DummySprawlAndReshoot",
+        "Dummy Bear Hug Squat" to "DummyBearHugSquat",
+        "Dummy Guard Pull Burpee" to "DummyGuardPullBurpee",
     )
 
     private val TEMPLATE_EPOCH = Instant.fromEpochMilliseconds(0L)

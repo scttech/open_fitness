@@ -9,6 +9,14 @@ enum class AnimationProp(val meshNames: List<String>) {
     DUMBBELLS(listOf("Dumbbell.L", "Dumbbell.R")),
     BENCH(listOf("Bench")),
     INCLINE_BENCH(listOf("InclineBench")),
+
+    /** The grappling dummy is jointed: a mesh per limb, each on its own bone, so it bends with the drill. */
+    GRAPPLING_DUMMY(
+        listOf(
+            "Dummy", "Dm_Torso", "Dm_Head", "Dm_ArmL", "Dm_ForearmL", "Dm_ArmR", "Dm_ForearmR",
+            "Dm_ThighL", "Dm_ShinL", "Dm_ThighR", "Dm_ShinR",
+        ),
+    ),
 }
 
 private val DUMBBELL_CLIPS = setOf(
@@ -27,7 +35,7 @@ private val BENCH_CLIPS = setOf(
 /**
  * The GLB holds every prop at once and animates each from its own bone, so a clip shows only the
  * props it uses by hiding the rest. Clip names carry the equipment, which keeps this mostly free of a
- * second table to maintain: add a clip named `MaceFoo` and the mace appears. Barbell and dumbbell clips
+ * second table to maintain: add a clip named `MaceFoo` and the mace appears (`DummyFoo` brings the grappling dummy). Barbell and dumbbell clips
  * that do not say so in their name are listed above. Machine clips (`LatPulldown`, `RowErg`, …) use no props:
  * the machine is not modelled.
  */
@@ -35,6 +43,7 @@ fun propsFor(animationName: String): Set<AnimationProp> = buildSet {
     val name = animationName.lowercase()
     if ("kettlebell" in name || "kbswing" in name || "goblet" in name) add(AnimationProp.KETTLEBELL)
     if ("mace" in name) add(AnimationProp.MACE)
+    if (name.startsWith("dummy")) add(AnimationProp.GRAPPLING_DUMMY)
     if ("pullup" in name || "chinup" in name || "hangingleg" in name) add(AnimationProp.PULLUP_BAR)
     if ("barbell" in name || "closegrip" in name || name in BARBELL_CLIPS) add(AnimationProp.BARBELL)
     if ("dumbbell" in name || name in DUMBBELL_CLIPS) add(AnimationProp.DUMBBELLS)
