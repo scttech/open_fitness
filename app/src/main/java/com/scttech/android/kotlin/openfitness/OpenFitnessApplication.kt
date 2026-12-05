@@ -13,6 +13,7 @@ import com.scttech.android.kotlin.openfitness.di.ApplicationScope
 import com.scttech.android.kotlin.openfitness.notification.ProgramDayAlertWorker
 import com.scttech.android.kotlin.openfitness.notification.RetestReminderWorker
 import com.scttech.android.kotlin.openfitness.notification.ScheduleReminderWorker
+import com.scttech.android.kotlin.openfitness.widget.TodayWidgetUpdater
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -27,6 +28,8 @@ class OpenFitnessApplication : Application(), Configuration.Provider {
     @Inject lateinit var exerciseRepository: ExerciseRepository
 
     @Inject lateinit var badgeAwarder: BadgeAwarder
+
+    @Inject lateinit var todayWidgetUpdater: TodayWidgetUpdater
 
     @Inject lateinit var hiltWorkerFactory: HiltWorkerFactory
 
@@ -44,6 +47,7 @@ class OpenFitnessApplication : Application(), Configuration.Provider {
             exerciseRepository.seedExercisesIfNeeded()
         }
         badgeAwarder.start()
+        todayWidgetUpdater.start()
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
             RETEST_REMINDER_WORK_NAME,
             ExistingPeriodicWorkPolicy.KEEP,

@@ -3,6 +3,7 @@ package com.scttech.android.kotlin.openfitness.ui.calendar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
+import com.scttech.android.kotlin.openfitness.data.schedule.ScheduleInputsSource
 import com.scttech.android.kotlin.openfitness.data.repository.ProgramRepository
 import com.scttech.android.kotlin.openfitness.data.repository.ProgramSessionRepository
 import com.scttech.android.kotlin.openfitness.data.repository.ScheduleRepository
@@ -43,9 +44,7 @@ import javax.inject.Inject
 class CalendarViewModel @Inject constructor(
     private val scheduleRepository: ScheduleRepository,
     private val profileRepository: ProfileRepository,
-    programRepository: ProgramRepository,
-    programSessionRepository: ProgramSessionRepository,
-    sessionRepository: SessionRepository,
+    scheduleInputsSource: ScheduleInputsSource,
 ) : ViewModel() {
 
     private val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
@@ -55,24 +54,7 @@ class CalendarViewModel @Inject constructor(
     private val inputs = profileRepository.currentProfileId
         .filterNotNull()
         .flatMapLatest { profileId ->
-            combine(
-                scheduleRepository.observeEvents(profileId),
-                programRepository.observeProgramsForProfile(profileId),
-                programRepository.observeTestsForProfile(profileId),
-                programSessionRepository.observeSessionsForProfile(profileId),
-                sessionRepository.observeSessionsForProfile(profileId),
-                scheduleRepository.observeProgramDaySkips(profileId),
-            ) { values ->
-                @Suppress("UNCHECKED_CAST")
-                ScheduleInputs(
-                    events = values[0] as List<ScheduledEvent>,
-                    programs = values[1] as List<Program>,
-                    programTests = values[2] as List<ProgramTest>,
-                    programSessions = values[3] as List<ProgramSession>,
-                    workoutSessions = values[4] as List<WorkoutSession>,
-                    programDaySkips = values[5] as List<ProgramDaySkip>,
-                )
-            }
+            scheduleInputsSource.observe(profileId)
         }
 
     val uiState: StateFlow<CalendarUiState> = combine(inputs, mode, selectedDate) { inputs, mode, selected ->
