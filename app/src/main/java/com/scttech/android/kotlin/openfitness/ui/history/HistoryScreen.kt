@@ -33,9 +33,8 @@ import com.scttech.android.kotlin.openfitness.domain.model.SessionResult
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutSession
 import com.scttech.android.kotlin.openfitness.ui.common.EmptyState
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
+import com.scttech.android.kotlin.openfitness.ui.common.formattedDateTime
 import com.scttech.android.kotlin.openfitness.ui.common.labelRes
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 
 @Composable
 internal fun HistoryRoute(
@@ -90,9 +89,8 @@ private fun SessionCard(session: WorkoutSession, modifier: Modifier = Modifier) 
         Column(modifier = Modifier.padding(16.dp)) {
             Text(stringResource(session.style.labelRes), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             Text(session.workoutName, style = MaterialTheme.typography.titleLarge)
-            val localDateTime = session.startedAt.toLocalDateTime(TimeZone.currentSystemDefault())
             Text(
-                "${localDateTime.date}  ${localDateTime.hour.toString().padStart(2, '0')}:${localDateTime.minute.toString().padStart(2, '0')}",
+                session.startedAt.formattedDateTime(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             session.result?.let { result ->

@@ -51,7 +51,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -77,15 +76,17 @@ import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 import com.scttech.android.kotlin.openfitness.ui.common.displaySubtitle
 import com.scttech.android.kotlin.openfitness.ui.common.displayTitle
 import com.scttech.android.kotlin.openfitness.ui.common.formatMinutes
+import com.scttech.android.kotlin.openfitness.ui.common.formatted
+import com.scttech.android.kotlin.openfitness.ui.common.formattedMonthDay
+import com.scttech.android.kotlin.openfitness.ui.common.formattedMonthYear
+import com.scttech.android.kotlin.openfitness.ui.common.formattedWeekdayMonthDay
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
-import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toLocalDateTime
-import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import com.scttech.android.kotlin.openfitness.ui.common.currentLocale
@@ -229,13 +230,12 @@ private val FAB_CLEARANCE_PADDING = PaddingValues(start = 16.dp, top = 16.dp, en
 @Composable
 private fun PeriodHeader(uiState: CalendarUiState, onStep: (Int) -> Unit) {
     val title = when (uiState.mode) {
-        CalendarMode.DAY -> uiState.selectedDate.format(FormatStyle.FULL)
+        CalendarMode.DAY -> uiState.selectedDate.formatted(FormatStyle.FULL)
         CalendarMode.WEEK -> {
             val range = uiState.visibleRange
-            stringResource(R.string.date_range, range.start.formatShort(), range.endInclusive.formatShort())
+            stringResource(R.string.date_range, range.start.formattedMonthDay(), range.endInclusive.formattedMonthDay())
         }
-        CalendarMode.MONTH -> uiState.selectedDate.toJavaLocalDate()
-            .format(DateTimeFormatter.ofPattern("LLLL yyyy", currentLocale()))
+        CalendarMode.MONTH -> uiState.selectedDate.formattedMonthYear()
     }
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
@@ -289,7 +289,7 @@ private fun WeekView(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = day.toJavaLocalDate().format(DateTimeFormatter.ofPattern("EEEE, MMM d", currentLocale())),
+                        text = day.formattedWeekdayMonthDay(),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = if (day == uiState.today) FontWeight.Bold else FontWeight.Normal,
                         color = if (day == uiState.today) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
@@ -354,7 +354,7 @@ private fun MonthView(
         item {
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Text(
-                uiState.selectedDate.format(FormatStyle.FULL),
+                uiState.selectedDate.formatted(FormatStyle.FULL),
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             )
@@ -487,7 +487,7 @@ private fun CalendarItemSheet(
                 headlineContent = { Text(item.displayTitle(), style = MaterialTheme.typography.titleLarge) },
                 supportingContent = {
                     Column {
-                        val date = item.date.format(FormatStyle.MEDIUM)
+                        val date = item.date.formatted(FormatStyle.MEDIUM)
                         Text(item.startMinutes?.let { stringResource(R.string.date_and_time, date, formatMinutes(it)) } ?: date)
                         if (item.notes.isNotBlank()) Text(item.notes)
                     }
@@ -590,12 +590,4 @@ internal fun MoveDatePickerDialog(
 }
 
 
-@Composable
-@ReadOnlyComposable
-private fun LocalDate.format(style: FormatStyle): String =
-    toJavaLocalDate().format(DateTimeFormatter.ofLocalizedDate(style).withLocale(currentLocale()))
 
-@Composable
-@ReadOnlyComposable
-private fun LocalDate.formatShort(): String =
-    toJavaLocalDate().format(DateTimeFormatter.ofPattern("MMM d", currentLocale()))

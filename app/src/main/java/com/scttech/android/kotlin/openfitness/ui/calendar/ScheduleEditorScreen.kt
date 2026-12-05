@@ -37,7 +37,6 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,12 +54,9 @@ import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 import com.scttech.android.kotlin.openfitness.ui.common.UiText
 import com.scttech.android.kotlin.openfitness.ui.common.asString
 import com.scttech.android.kotlin.openfitness.ui.common.formatMinutes
+import com.scttech.android.kotlin.openfitness.ui.common.formatted
 import com.scttech.android.kotlin.openfitness.ui.common.labelRes
 import kotlinx.datetime.DayOfWeek
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.toJavaLocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import com.scttech.android.kotlin.openfitness.ui.common.currentLocale
 
@@ -154,7 +150,7 @@ internal fun ScheduleEditorRoute(
             }
 
             LabeledRow(stringResource(R.string.date)) {
-                OutlinedButton(onClick = { showDatePicker = true }) { Text(state.date.formatMedium()) }
+                OutlinedButton(onClick = { showDatePicker = true }) { Text(state.date.formatted()) }
             }
 
             LabeledRow(stringResource(R.string.time)) {
@@ -202,7 +198,7 @@ internal fun ScheduleEditorRoute(
                 if (state.repeatDays.isNotEmpty()) {
                     LabeledRow(stringResource(R.string.until)) {
                         OutlinedButton(onClick = { showUntilPicker = true }) {
-                            Text(state.repeatUntil?.formatMedium() ?: stringResource(R.string.no_end_date))
+                            Text(state.repeatUntil?.formatted() ?: stringResource(R.string.no_end_date))
                         }
                         if (state.repeatUntil != null) {
                             TextButton(onClick = { viewModel.setRepeatUntil(null) }) { Text(stringResource(R.string.clear)) }
@@ -318,7 +314,4 @@ private fun TimePickerDialog(initialMinutes: Int, onDismiss: () -> Unit, onConfi
     )
 }
 
-@Composable
-@ReadOnlyComposable
-private fun LocalDate.formatMedium(): String =
-    toJavaLocalDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(currentLocale()))
+

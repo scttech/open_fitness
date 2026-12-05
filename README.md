@@ -97,7 +97,7 @@ Log a max-effort test and the program recalculates your next block of training s
 
 ### Program History
 
-Charts of test results over time and total reps per session, so you can see the progress.
+Your personal bests, plus charts of test results over time and total reps per session, so you can see the progress.
 
 <p><img src="docs/screenshots/program-history-light.png" width="220" alt="Program History, light theme"> <img src="docs/screenshots/program-history-dark.png" width="220" alt="Program History, dark theme"></p>
 

@@ -35,17 +35,16 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.scttech.android.kotlin.openfitness.R
-import com.scttech.android.kotlin.openfitness.domain.model.Program
 import com.scttech.android.kotlin.openfitness.domain.model.ProgramGoalType
 import com.scttech.android.kotlin.openfitness.domain.model.ProgramTest
 import com.scttech.android.kotlin.openfitness.ui.common.ConfirmDialog
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 import com.scttech.android.kotlin.openfitness.ui.common.amount
 import com.scttech.android.kotlin.openfitness.ui.common.displayName
+import com.scttech.android.kotlin.openfitness.ui.common.formatted
 import com.scttech.android.kotlin.openfitness.ui.common.labelRes
+import com.scttech.android.kotlin.openfitness.ui.common.localDate
 import com.scttech.android.kotlin.openfitness.ui.common.unitRes
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 
 @Composable
 internal fun ProgramDetailRoute(
@@ -177,9 +176,9 @@ internal fun ProgramDetailScreen(
                     } else {
                         pluralStringResource(R.plurals.retest_every, weeks, weeks)
                     }
-                    val nextDue = program.nextTestDueAt?.toLocalDateTime(TimeZone.currentSystemDefault())?.date
+                    val nextDue = program.nextTestDueAt?.localDate()?.formatted()
                     Text(
-                        if (nextDue != null) stringResource(R.string.retest_next_due, retest, nextDue.toString()) else retest,
+                        if (nextDue != null) stringResource(R.string.retest_next_due, retest, nextDue) else retest,
                         style = MaterialTheme.typography.bodyLarge,
                     )
 
@@ -238,6 +237,5 @@ internal fun ProgramDetailScreen(
 
 @Composable
 private fun TestRow(test: ProgramTest, goalType: ProgramGoalType, modifier: Modifier = Modifier) {
-    val localDate = test.testedAt.toLocalDateTime(TimeZone.currentSystemDefault()).date
-    Text(stringResource(R.string.test_result_row, localDate.toString(), goalType.amount(test.result)), modifier = modifier)
+    Text(stringResource(R.string.test_result_row, test.testedAt.localDate().formatted(), goalType.amount(test.result)), modifier = modifier)
 }

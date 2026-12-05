@@ -39,6 +39,7 @@ import com.patrykandpatrick.vico.compose.m3.common.rememberM3VicoTheme
 import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 import com.scttech.android.kotlin.openfitness.ui.common.amount
+import com.scttech.android.kotlin.openfitness.ui.common.formattedMonthDay
 import com.scttech.android.kotlin.openfitness.ui.common.unitRes
 
 @Composable
@@ -98,7 +99,7 @@ internal fun ProgramHistoryScreen(
                         )
                     } else {
                         HistoryChart(
-                            labels = uiState.tests.map { it.date.toString() },
+                            labels = uiState.tests.map { it.date.formattedMonthDay() },
                             values = uiState.tests.map { it.result },
                             asColumns = false,
                             modifier = Modifier.fillMaxWidth().height(220.dp),
@@ -113,7 +114,7 @@ internal fun ProgramHistoryScreen(
                         )
                     } else {
                         HistoryChart(
-                            labels = uiState.sessionTotals.map { it.date.toString() },
+                            labels = uiState.sessionTotals.map { it.date.formattedMonthDay() },
                             values = uiState.sessionTotals.map { it.total },
                             asColumns = true,
                             modifier = Modifier.fillMaxWidth().height(220.dp),

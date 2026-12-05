@@ -51,13 +51,11 @@ import com.scttech.android.kotlin.openfitness.domain.template.StarterPlan
 import com.scttech.android.kotlin.openfitness.ui.common.amount
 import com.scttech.android.kotlin.openfitness.ui.common.currentLocale
 import com.scttech.android.kotlin.openfitness.ui.common.displayName
+import com.scttech.android.kotlin.openfitness.ui.common.formattedMonthDay
 import com.scttech.android.kotlin.openfitness.ui.common.labelRes
-import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
-import java.util.Locale
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.toJavaLocalDate
 
 @Composable
 internal fun StarterProgramsRoute(
@@ -76,7 +74,7 @@ internal fun StarterProgramsRoute(
             when (event) {
                 is StarterProgramsEvent.ProgramAdded -> onProgramAdded(event.programId)
                 is StarterProgramsEvent.PlanStarted -> snackbarHostState.showSnackbar(
-                    resources.getString(R.string.plan_on_calendar_from, event.planName, formatDate(event.startDate, locale)),
+                    resources.getString(R.string.plan_on_calendar_from, event.planName, event.startDate.formattedMonthDay(locale)),
                 )
             }
         }
@@ -259,7 +257,7 @@ private fun PlanPreviewSheet(
                 PlanStart.entries.forEach { option ->
                     val label = when (option) {
                         PlanStart.TODAY -> stringResource(R.string.today)
-                        PlanStart.NEXT_MONDAY -> stringResource(R.string.start_on_monday, formatDate(startDateFor(option), currentLocale()))
+                        PlanStart.NEXT_MONDAY -> stringResource(R.string.start_on_monday, startDateFor(option).formattedMonthDay())
                     }
                     FilterChip(selected = start == option, onClick = { start = option }, label = { Text(label) })
                 }
@@ -313,5 +311,4 @@ private fun goalLabel(preset: StarterGoalProgram): String = when (preset.goalTyp
 }
 
 /** "Mar 3" in [locale]. */
-private fun formatDate(date: LocalDate, locale: Locale): String =
-    date.toJavaLocalDate().format(DateTimeFormatter.ofPattern("MMM d", locale))
+

@@ -40,9 +40,9 @@ import com.scttech.android.kotlin.openfitness.domain.model.BadgeCategory
 import com.scttech.android.kotlin.openfitness.domain.model.EarnedBadge
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 import com.scttech.android.kotlin.openfitness.ui.common.descriptionRes
+import com.scttech.android.kotlin.openfitness.ui.common.formatted
 import com.scttech.android.kotlin.openfitness.ui.common.labelRes
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+import com.scttech.android.kotlin.openfitness.ui.common.localDate
 
 @Composable
 internal fun BadgesRoute(
@@ -140,7 +140,7 @@ private fun BadgeRow(badge: Badge, earned: EarnedBadge?, modifier: Modifier = Mo
                 )
                 if (earned != null) {
                     Text(
-                        stringResource(R.string.earned_on, earned.earnedAt.toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()),
+                        stringResource(R.string.earned_on, earned.earnedAt.localDate().formatted()),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )

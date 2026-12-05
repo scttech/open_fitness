@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -31,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,6 +49,9 @@ import com.scttech.android.kotlin.openfitness.ui.common.EmptyState
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 import com.scttech.android.kotlin.openfitness.ui.common.LocalWeightUnit
 import com.scttech.android.kotlin.openfitness.ui.common.TextInputDialog
+import com.scttech.android.kotlin.openfitness.ui.common.currentLocale
+import com.scttech.android.kotlin.openfitness.ui.common.formatted
+import com.scttech.android.kotlin.openfitness.ui.common.formattedMonthDay
 
 @Composable
 internal fun WeightRoute(
@@ -142,8 +143,9 @@ private fun WeightChart(entries: List<WeightEntry>, modifier: Modifier = Modifie
         }
     }
 
-    val bottomFormatter = remember(sorted) {
-        CartesianValueFormatter { _, value, _ -> sorted.getOrNull(value.toInt())?.date?.toString().orEmpty() }
+    val locale = currentLocale()
+    val bottomFormatter = remember(sorted, locale) {
+        CartesianValueFormatter { _, value, _ -> sorted.getOrNull(value.toInt())?.date?.formattedMonthDay(locale).orEmpty() }
     }
 
     ProvideVicoTheme(rememberM3VicoTheme()) {
@@ -168,7 +170,7 @@ private fun WeightEntryRow(entry: WeightEntry, onDelete: () -> Unit, modifier: M
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(LocalWeightUnit.current.format(entry.weightKg), style = MaterialTheme.typography.titleLarge)
-                Text(entry.date.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(entry.date.formatted(), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             IconButton(onClick = onDelete) {
                 Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete_entry))

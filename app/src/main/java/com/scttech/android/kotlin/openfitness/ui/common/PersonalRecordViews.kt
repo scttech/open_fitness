@@ -24,11 +24,8 @@ import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.model.WeightUnit
 import com.scttech.android.kotlin.openfitness.domain.record.PersonalRecord
 import com.scttech.android.kotlin.openfitness.domain.record.RecordKind
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toLocalDateTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
+import com.scttech.android.kotlin.openfitness.ui.common.formatted
+import com.scttech.android.kotlin.openfitness.ui.common.localDate
 
 
 /** "25 reps", "100 kg × 5", or "112.5 kg" for an estimate. */
@@ -52,9 +49,7 @@ fun PersonalRecord.basisText(unit: WeightUnit): String? =
 
 @Composable
 @ReadOnlyComposable
-private fun PersonalRecord.dateText(): String =
-    achievedAt.toLocalDateTime(TimeZone.currentSystemDefault()).date.toJavaLocalDate()
-        .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(currentLocale()))
+private fun PersonalRecord.dateText(): String = achievedAt.localDate().formatted()
 
 /** The exercise detail card: each kind of best with when it was set. */
 @Composable

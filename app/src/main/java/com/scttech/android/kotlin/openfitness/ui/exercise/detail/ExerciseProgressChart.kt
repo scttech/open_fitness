@@ -41,11 +41,9 @@ import com.scttech.android.kotlin.openfitness.domain.model.WeightUnit
 import com.scttech.android.kotlin.openfitness.domain.record.ProgressMetric
 import com.scttech.android.kotlin.openfitness.domain.record.ProgressPoint
 import com.scttech.android.kotlin.openfitness.ui.common.currentLocale
+import com.scttech.android.kotlin.openfitness.ui.common.formattedMonthDay
 import com.scttech.android.kotlin.openfitness.ui.common.labelRes
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.toJavaLocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlin.math.roundToLong
 
 /** Labels along the bottom; more would crowd a phone-width chart. */
@@ -120,7 +118,7 @@ private fun ProgressSummary(metric: ProgressMetric, points: List<ProgressPoint>,
         val change = latest.value - first.value
         val sign = if (change >= 0) "+" else "−"
         Text(
-            stringResource(R.string.change_since, sign, format(kotlin.math.abs(change)), first.date.shortLabel(locale)),
+            stringResource(R.string.change_since, sign, format(kotlin.math.abs(change)), first.date.formattedMonthDay(locale)),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -141,7 +139,7 @@ private fun ProgressLineChart(points: List<ProgressPoint>, toDisplay: (Double) -
     val labelSpacing = (spanDays / (DATE_LABELS - 1)).toInt().coerceAtLeast(1)
     val locale = currentLocale()
     val dateFormatter = remember(locale) {
-        CartesianValueFormatter { _, value, _ -> LocalDate.fromEpochDays(value.toInt()).shortLabel(locale) }
+        CartesianValueFormatter { _, value, _ -> LocalDate.fromEpochDays(value.toInt()).formattedMonthDay(locale) }
     }
 
     ProvideVicoTheme(rememberM3VicoTheme()) {
@@ -164,5 +162,3 @@ private fun ProgressLineChart(points: List<ProgressPoint>, toDisplay: (Double) -
     }
 }
 
-private fun LocalDate.shortLabel(locale: Locale): String =
-    toJavaLocalDate().format(DateTimeFormatter.ofPattern("MMM d", locale))
