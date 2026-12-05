@@ -1,6 +1,7 @@
 package com.scttech.android.kotlin.openfitness.notification
 
 import android.content.Context
+import androidx.core.content.edit
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
@@ -56,7 +57,7 @@ class ScheduleReminderWorker @AssistedInject constructor(
                 }
             }
         }
-        prefs.edit().putLong(KEY_LAST_CHECKED, now.toEpochMilliseconds()).apply()
+        prefs.edit { putLong(KEY_LAST_CHECKED, now.toEpochMilliseconds()) }
         return Result.success()
     }
 

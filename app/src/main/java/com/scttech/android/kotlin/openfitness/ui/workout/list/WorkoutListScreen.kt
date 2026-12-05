@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.LibraryBooks
+import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material3.Card
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -26,7 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.scttech.android.kotlin.openfitness.domain.model.Workout
 import com.scttech.android.kotlin.openfitness.ui.common.EmptyState
@@ -67,7 +67,7 @@ internal fun WorkoutListScreen(
                 title = { Text("My Workouts") },
                 actions = {
                     IconButton(onClick = onBrowseTemplates) {
-                        Icon(Icons.Filled.LibraryBooks, contentDescription = "Browse templates")
+                        Icon(Icons.AutoMirrored.Filled.LibraryBooks, contentDescription = "Browse templates")
                     }
                 },
             )

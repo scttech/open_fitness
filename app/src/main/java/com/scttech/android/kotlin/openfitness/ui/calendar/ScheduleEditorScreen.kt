@@ -37,6 +37,7 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,7 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.scttech.android.kotlin.openfitness.domain.model.ScheduledEventKind
 import com.scttech.android.kotlin.openfitness.ui.common.ConfirmDialog
@@ -55,7 +56,7 @@ import kotlinx.datetime.toJavaLocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
-import java.util.Locale
+import com.scttech.android.kotlin.openfitness.ui.common.currentLocale
 
 private val EDITABLE_KINDS = listOf(
     ScheduledEventKind.WORKOUT,
@@ -180,7 +181,7 @@ internal fun ScheduleEditorRoute(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                java.time.DayOfWeek.of(day.ordinal + 1).getDisplayName(TextStyle.NARROW, Locale.getDefault()),
+                                java.time.DayOfWeek.of(day.ordinal + 1).getDisplayName(TextStyle.NARROW, currentLocale()),
                                 style = MaterialTheme.typography.labelLarge,
                             )
                         }
@@ -305,5 +306,7 @@ private fun TimePickerDialog(initialMinutes: Int, onDismiss: () -> Unit, onConfi
     )
 }
 
+@Composable
+@ReadOnlyComposable
 private fun LocalDate.formatMedium(): String =
-    toJavaLocalDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault()))
+    toJavaLocalDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(currentLocale()))

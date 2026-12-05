@@ -2,10 +2,10 @@ package com.scttech.android.kotlin.openfitness.widget
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -181,7 +181,7 @@ private fun openApp(context: Context, profileId: Long?, destination: Pair<AlertD
     actionStartActivity(
         Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            data = Uri.parse("openfitness://widget/${destination?.first?.name ?: "home"}/${destination?.second ?: ""}")
+            data = "openfitness://widget/${destination?.first?.name ?: "home"}/${destination?.second ?: ""}".toUri()
             profileId?.let { putExtra(AlertExtras.PROFILE_ID, it) }
             destination?.let { (type, id) ->
                 putExtra(AlertExtras.DESTINATION_TYPE, type.name)

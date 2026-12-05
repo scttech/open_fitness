@@ -158,7 +158,6 @@ class ActiveProgramSessionViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        super.onCleared()
         restTimer.stop()
         soundPlayer.release()
     }

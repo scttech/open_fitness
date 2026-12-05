@@ -45,6 +45,13 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    lint {
+        warningsAsErrors = true
+        abortOnError = true
+        // "A newer version is available" would fail the build whenever a dependency releases, with no code change.
+        // Upgrades are done on purpose instead.
+        disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+    }
 }
 
 ksp {
@@ -54,6 +61,8 @@ ksp {
 kotlin {
     compilerOptions {
         freeCompilerArgs.add("-opt-in=androidx.compose.material3.ExperimentalMaterial3Api")
+        // Every compiler warning, deprecations included, fails the build.
+        allWarningsAsErrors = true
     }
 }
 
@@ -79,7 +88,7 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
-    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)
 

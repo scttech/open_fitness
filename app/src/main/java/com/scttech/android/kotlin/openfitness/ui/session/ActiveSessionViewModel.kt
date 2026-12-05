@@ -521,7 +521,6 @@ class ActiveSessionViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        super.onCleared()
         densityTickerJob?.cancel()
         tabataTimer.stop()
         emomTimer.stop()

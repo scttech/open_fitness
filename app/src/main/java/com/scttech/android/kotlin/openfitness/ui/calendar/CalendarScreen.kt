@@ -51,7 +51,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -62,7 +64,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.scttech.android.kotlin.openfitness.domain.model.CalendarItem
 import com.scttech.android.kotlin.openfitness.domain.model.CalendarItemStatus
@@ -80,7 +82,7 @@ import kotlinx.datetime.toLocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
-import java.util.Locale
+import com.scttech.android.kotlin.openfitness.ui.common.currentLocale
 
 @Composable
 internal fun CalendarRoute(
@@ -189,7 +191,7 @@ internal fun CalendarScreen(
             if (uiState.isLoading) {
                 FullScreenLoading()
             } else {
-                var dragTotal by remember { mutableStateOf(0f) }
+                var dragTotal by remember { mutableFloatStateOf(0f) }
                 Box(
                     Modifier
                         .fillMaxSize()
@@ -227,7 +229,7 @@ private fun PeriodHeader(uiState: CalendarUiState, onStep: (Int) -> Unit) {
             "${range.start.formatShort()} – ${range.endInclusive.formatShort()}"
         }
         CalendarMode.MONTH -> uiState.selectedDate.toJavaLocalDate()
-            .format(DateTimeFormatter.ofPattern("LLLL yyyy", Locale.getDefault()))
+            .format(DateTimeFormatter.ofPattern("LLLL yyyy", currentLocale()))
     }
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
@@ -281,7 +283,7 @@ private fun WeekView(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = day.toJavaLocalDate().format(DateTimeFormatter.ofPattern("EEEE, MMM d", Locale.getDefault())),
+                        text = day.toJavaLocalDate().format(DateTimeFormatter.ofPattern("EEEE, MMM d", currentLocale())),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = if (day == uiState.today) FontWeight.Bold else FontWeight.Normal,
                         color = if (day == uiState.today) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
@@ -318,7 +320,7 @@ private fun MonthView(
             Row(Modifier.fillMaxWidth()) {
                 for (offset in 0..6) {
                     Text(
-                        text = java.time.DayOfWeek.of(offset + 1).getDisplayName(TextStyle.SHORT, Locale.getDefault()),
+                        text = java.time.DayOfWeek.of(offset + 1).getDisplayName(TextStyle.SHORT, currentLocale()),
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -586,8 +588,12 @@ internal fun formatMinutes(minutes: Int): String {
     return "%d:%02d %s".format(displayHour, minutes % 60, if (hour < 12) "AM" else "PM")
 }
 
+@Composable
+@ReadOnlyComposable
 private fun LocalDate.format(style: FormatStyle): String =
-    toJavaLocalDate().format(DateTimeFormatter.ofLocalizedDate(style).withLocale(Locale.getDefault()))
+    toJavaLocalDate().format(DateTimeFormatter.ofLocalizedDate(style).withLocale(currentLocale()))
 
+@Composable
+@ReadOnlyComposable
 private fun LocalDate.formatShort(): String =
-    toJavaLocalDate().format(DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()))
+    toJavaLocalDate().format(DateTimeFormatter.ofPattern("MMM d", currentLocale()))

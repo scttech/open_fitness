@@ -140,7 +140,7 @@ private fun ProgressLineChart(points: List<ProgressPoint>, toDisplay: (Double) -
                     valueFormatter = dateFormatter,
                     itemPlacer = remember(labelSpacing) { HorizontalAxis.ItemPlacer.aligned(spacing = { labelSpacing }) },
                 ),
-                getXStep = { 1.0 },
+                getXStep = { _, _, _ -> 1.0 },
             ),
             modelProducer = modelProducer,
             modifier = modifier,

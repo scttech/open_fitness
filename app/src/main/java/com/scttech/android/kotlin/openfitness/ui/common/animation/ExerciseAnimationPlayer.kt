@@ -163,7 +163,7 @@ internal class ExerciseAnimationPlayer(model: ByteBuffer) {
 
     /** Switches to [animationName] and shows exactly the props it uses. Returns false if the file has no such clip. */
     fun play(animationName: String): Boolean {
-        val animator = animator() ?: return false
+        val animator = animator()
         val index = (0 until animator.animationCount).firstOrNull { animator.getAnimationName(it) == animationName }
         if (index == null) {
             clipIndex = -1
@@ -250,7 +250,7 @@ internal class ExerciseAnimationPlayer(model: ByteBuffer) {
         val chain = swapChain ?: return
         if (!uiHelper.isReadyToRender) return
         val animator = animator()
-        if (animator != null && clipIndex >= 0) {
+        if (clipIndex >= 0) {
             animator.applyAnimation(clipIndex, loopTime(clock.seconds, clipDuration))
             animator.updateBoneMatrices()
         }

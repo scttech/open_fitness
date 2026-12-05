@@ -1,10 +1,10 @@
 package com.scttech.android.kotlin.openfitness.ui.navigation
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.ui.graphics.vector.ImageVector
 import kotlinx.serialization.Serializable
@@ -103,6 +103,6 @@ enum class TopLevelDestination(
     PROGRAMS("Programs", Icons.Filled.EmojiEvents),
     CALENDAR("Calendar", Icons.Filled.CalendarMonth),
     WORKOUTS("Workouts", Icons.Filled.FitnessCenter),
-    EXERCISES("Exercises", Icons.Filled.MenuBook),
+    EXERCISES("Exercises", Icons.AutoMirrored.Filled.MenuBook),
     PROFILE("Profile", Icons.Filled.Person),
 }

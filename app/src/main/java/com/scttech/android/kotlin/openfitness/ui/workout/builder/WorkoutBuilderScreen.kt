@@ -15,7 +15,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LibraryBooks
+import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -40,7 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutStyleConfig
 import com.scttech.android.kotlin.openfitness.ui.common.ExercisePickerDialog
@@ -402,7 +402,7 @@ private fun StyleFieldsForm(
                     singleLine = true,
                 )
                 IconButton(onClick = { circuitPickerIndex = index }) {
-                    Icon(Icons.Filled.LibraryBooks, contentDescription = "Pick exercise ${index + 1} from library")
+                    Icon(Icons.AutoMirrored.Filled.LibraryBooks, contentDescription = "Pick exercise ${index + 1} from library")
                 }
                 IconButton(onClick = { onRemoveCircuitExercise(index) }, enabled = circuitExercises.size > 1) {
                     Icon(Icons.Filled.Delete, contentDescription = "Remove exercise ${index + 1}")
@@ -438,7 +438,7 @@ private fun StyleFieldsForm(
                         singleLine = true,
                     )
                     IconButton(onClick = { followAlongPickerIndex = index }) {
-                        Icon(Icons.Filled.LibraryBooks, contentDescription = "Pick exercise for step ${index + 1}")
+                        Icon(Icons.AutoMirrored.Filled.LibraryBooks, contentDescription = "Pick exercise for step ${index + 1}")
                     }
                 }
                 OutlinedTextField(
@@ -523,7 +523,7 @@ private fun ExerciseNameField(
             singleLine = true,
         )
         IconButton(onClick = onPickClick) {
-            Icon(Icons.Filled.LibraryBooks, contentDescription = "Pick from exercise library")
+            Icon(Icons.AutoMirrored.Filled.LibraryBooks, contentDescription = "Pick from exercise library")
         }
     }
 }
