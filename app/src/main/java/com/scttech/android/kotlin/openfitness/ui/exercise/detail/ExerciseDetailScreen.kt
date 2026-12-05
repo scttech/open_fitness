@@ -123,6 +123,12 @@ internal fun ExerciseDetailScreen(
                         PersonalRecordsCard(uiState.records, LocalWeightUnit.current)
                     }
 
+                    if (uiState.progress.isNotEmpty()) {
+                        HorizontalDivider()
+                        Text("Progress", style = MaterialTheme.typography.titleLarge)
+                        ExerciseProgressSection(uiState.progress, LocalWeightUnit.current)
+                    }
+
                     if (exercise.formNotes.isNotBlank()) {
                         HorizontalDivider()
                         Text("Form & notes", style = MaterialTheme.typography.titleLarge)

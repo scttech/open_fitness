@@ -7,7 +7,11 @@ import androidx.navigation.toRoute
 import com.scttech.android.kotlin.openfitness.data.record.PersonalRecordTracker
 import com.scttech.android.kotlin.openfitness.data.repository.ExerciseRepository
 import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
+import com.scttech.android.kotlin.openfitness.domain.record.ExerciseProgress
 import com.scttech.android.kotlin.openfitness.domain.record.PersonalRecord
+import com.scttech.android.kotlin.openfitness.domain.record.PersonalRecords
+import com.scttech.android.kotlin.openfitness.domain.record.ProgressMetric
+import com.scttech.android.kotlin.openfitness.domain.record.ProgressPoint
 import com.scttech.android.kotlin.openfitness.domain.model.Exercise
 import com.scttech.android.kotlin.openfitness.ui.navigation.ExerciseDetailRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -28,6 +32,8 @@ sealed interface ExerciseDetailUiState {
         val exercise: Exercise,
         /** The active profile's bests on this exercise, empty until they log a set of it. */
         val records: List<PersonalRecord> = emptyList(),
+        /** Per-day series for the progress chart, only the metrics the history has. */
+        val progress: Map<ProgressMetric, List<ProgressPoint>> = emptyMap(),
     ) : ExerciseDetailUiState
     data object NotFound : ExerciseDetailUiState
 }
@@ -51,8 +57,13 @@ class ExerciseDetailViewModel @Inject constructor(
                 if (profileId == null) {
                     flowOf(ExerciseDetailUiState.Success(exercise))
                 } else {
-                    personalRecordTracker.observeRecordsFor(profileId, exercise.name)
-                        .map<List<PersonalRecord>, ExerciseDetailUiState> { ExerciseDetailUiState.Success(exercise, it) }
+                    personalRecordTracker.observeLoggedSets(profileId).map { sets ->
+                        ExerciseDetailUiState.Success(
+                            exercise = exercise,
+                            records = PersonalRecords.recordsFor(exercise.name, sets),
+                            progress = ExerciseProgress.seriesFor(exercise.name, sets),
+                        )
+                    }
                 }
             }
         }

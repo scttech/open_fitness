@@ -10,7 +10,6 @@ import com.scttech.android.kotlin.openfitness.domain.record.PersonalRecords
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.datetime.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -28,9 +27,6 @@ class PersonalRecordTracker @Inject constructor(
         programRepository.observeProgramsForProfile(profileId),
         PersonalRecords::setsFrom,
     )
-
-    fun observeRecordsFor(profileId: Long, exerciseName: String): Flow<List<PersonalRecord>> =
-        observeLoggedSets(profileId).map { PersonalRecords.recordsFor(exerciseName, it) }
 
     /** Call before the session is saved, so its own sets are not part of the history it is compared with. */
     suspend fun newRecordsIn(profileId: Long, sets: List<PerformedSet>): List<PersonalRecord> {
