@@ -56,6 +56,7 @@ import com.scttech.android.kotlin.openfitness.domain.model.MAX_TIMER_COUNTDOWN_S
 import com.scttech.android.kotlin.openfitness.domain.model.MIN_TIMER_COUNTDOWN_SECONDS
 import com.scttech.android.kotlin.openfitness.domain.model.ModelGender
 import com.scttech.android.kotlin.openfitness.domain.model.SkinTone
+import com.scttech.android.kotlin.openfitness.domain.model.SpeechCue
 import com.scttech.android.kotlin.openfitness.domain.model.ThemeMode
 import com.scttech.android.kotlin.openfitness.domain.model.WeightUnit
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
@@ -74,7 +75,7 @@ internal fun SettingsRoute(
         uiState = uiState,
         onBackClick = onBackClick,
         onTimerSoundEnabledChange = viewModel::setTimerSoundEnabled,
-        onSpeechCuesEnabledChange = viewModel::setSpeechCuesEnabled,
+        onSpeechCueChange = viewModel::setSpeechCueEnabled,
         onTimerCountdownSecondsChange = viewModel::setTimerCountdownSeconds,
         onTimerWorkColorChange = viewModel::setTimerWorkColor,
         onTimerRestColorChange = viewModel::setTimerRestColor,
@@ -92,7 +93,7 @@ internal fun SettingsScreen(
     uiState: SettingsUiState,
     onBackClick: () -> Unit,
     onTimerSoundEnabledChange: (Boolean) -> Unit,
-    onSpeechCuesEnabledChange: (Boolean) -> Unit,
+    onSpeechCueChange: (SpeechCue, Boolean) -> Unit,
     onTimerCountdownSecondsChange: (Int) -> Unit,
     onTimerWorkColorChange: (Color) -> Unit,
     onTimerRestColorChange: (Color) -> Unit,
@@ -257,22 +258,7 @@ internal fun SettingsScreen(
                         }
                     }
                     item {
-                        Card(modifier = Modifier.fillMaxWidth()) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-                                    Text(stringResource(R.string.speech_cues), style = MaterialTheme.typography.titleMedium)
-                                    Text(
-                                        stringResource(R.string.speech_cues_description),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                Switch(checked = uiState.speechCuesEnabled, onCheckedChange = onSpeechCuesEnabledChange)
-                            }
-                        }
+                        SpeechCuesCard(enabled = uiState.speechCues, onChange = onSpeechCueChange)
                     }
                     item {
                         Card(modifier = Modifier.fillMaxWidth()) {
@@ -373,6 +359,30 @@ private fun SkinToneRow(
                         tint = if (color.luminance() > 0.5f) Color.Black else Color.White,
                         modifier = Modifier.size(18.dp),
                     )
+                }
+            }
+        }
+    }
+}
+
+/** A switch for each kind of spoken cue, so a profile can hear exercise names but not rests, and so on. */
+@Composable
+private fun SpeechCuesCard(enabled: Set<SpeechCue>, onChange: (SpeechCue, Boolean) -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(stringResource(R.string.speech_cues), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.speech_cues_description),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            SpeechCue.entries.forEach { cue ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(cue.labelRes), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    Switch(checked = cue in enabled, onCheckedChange = { onChange(cue, it) })
                 }
             }
         }

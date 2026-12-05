@@ -10,8 +10,8 @@ data class Profile(
     val createdAt: Instant,
     /** Whether workout/program timers play tick and phase-change sounds for this profile. */
     val timerSoundEnabled: Boolean = true,
-    /** Whether workout/program timers speak exercise names, rests and halfway calls. Off until the profile turns it on. */
-    val speechCuesEnabled: Boolean = false,
+    /** The kinds of spoken cue workout/program timers give. Empty until the profile turns some on. */
+    val speechCues: Set<SpeechCue> = emptySet(),
     /** Tick sounds play during the last this-many seconds of a countdown. */
     val timerCountdownSeconds: Int = DEFAULT_TIMER_COUNTDOWN_SECONDS,
     /** Null means "use the default" - see [com.scttech.android.kotlin.openfitness.ui.theme.DefaultTimerWorkColor]. */

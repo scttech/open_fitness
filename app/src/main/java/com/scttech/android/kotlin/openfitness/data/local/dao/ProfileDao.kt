@@ -35,8 +35,8 @@ interface ProfileDao {
     @Query("UPDATE profiles SET timerSoundEnabled = :enabled WHERE id = :profileId")
     suspend fun updateTimerSoundEnabled(profileId: Long, enabled: Boolean)
 
-    @Query("UPDATE profiles SET speechCuesEnabled = :enabled WHERE id = :profileId")
-    suspend fun updateSpeechCuesEnabled(profileId: Long, enabled: Boolean)
+    @Query("UPDATE profiles SET speechCues = :cues WHERE id = :profileId")
+    suspend fun updateSpeechCues(profileId: Long, cues: String)
 
     @Query("UPDATE profiles SET timerWorkColorArgb = :argb WHERE id = :profileId")
     suspend fun updateTimerWorkColorArgb(profileId: Long, argb: Int)

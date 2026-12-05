@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.scttech.android.kotlin.openfitness.domain.model.DEFAULT_TIMER_COUNTDOWN_SECONDS
 import com.scttech.android.kotlin.openfitness.domain.model.Profile
+import com.scttech.android.kotlin.openfitness.domain.model.SpeechCue
 import com.scttech.android.kotlin.openfitness.domain.model.WeightUnit
 import kotlinx.datetime.Instant
 
@@ -14,7 +15,10 @@ data class ProfileEntity(
     val colorIndex: Int,
     val createdAtEpochMillis: Long,
     val timerSoundEnabled: Boolean = true,
+    /** Replaced by [speechCues] in version 14 and no longer read; kept because SQLite on API 33 can't drop a column. */
     val speechCuesEnabled: Boolean = false,
+    /** Comma-separated [SpeechCue] names. */
+    val speechCues: String = "",
     val timerCountdownSeconds: Int = DEFAULT_TIMER_COUNTDOWN_SECONDS,
     val timerWorkColorArgb: Int? = null,
     val timerRestColorArgb: Int? = null,
@@ -30,7 +34,7 @@ fun ProfileEntity.asDomainModel() = Profile(
     colorIndex = colorIndex,
     createdAt = Instant.fromEpochMilliseconds(createdAtEpochMillis),
     timerSoundEnabled = timerSoundEnabled,
-    speechCuesEnabled = speechCuesEnabled,
+    speechCues = SpeechCue.fromStorage(speechCues),
     timerCountdownSeconds = timerCountdownSeconds,
     timerWorkColorArgb = timerWorkColorArgb,
     timerRestColorArgb = timerRestColorArgb,
@@ -46,7 +50,7 @@ fun Profile.asEntity() = ProfileEntity(
     colorIndex = colorIndex,
     createdAtEpochMillis = createdAt.toEpochMilliseconds(),
     timerSoundEnabled = timerSoundEnabled,
-    speechCuesEnabled = speechCuesEnabled,
+    speechCues = SpeechCue.toStorage(speechCues),
     timerCountdownSeconds = timerCountdownSeconds,
     timerWorkColorArgb = timerWorkColorArgb,
     timerRestColorArgb = timerRestColorArgb,

@@ -37,6 +37,7 @@ import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
 import com.patrykandpatrick.vico.compose.common.ProvideVicoTheme
 import com.patrykandpatrick.vico.compose.m3.common.rememberM3VicoTheme
 import com.scttech.android.kotlin.openfitness.R
+import com.scttech.android.kotlin.openfitness.ui.common.rememberLatestFirstScrollState
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 import com.scttech.android.kotlin.openfitness.ui.common.amount
 import com.scttech.android.kotlin.openfitness.ui.common.formattedMonthDay
@@ -158,6 +159,7 @@ private fun HistoryChart(
                 bottomAxis = HorizontalAxis.rememberBottom(valueFormatter = bottomFormatter),
             ),
             modelProducer = modelProducer,
+            scrollState = rememberLatestFirstScrollState(),
             modifier = modifier,
         )
     }

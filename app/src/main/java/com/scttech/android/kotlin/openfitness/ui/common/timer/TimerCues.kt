@@ -1,8 +1,12 @@
 package com.scttech.android.kotlin.openfitness.ui.common.timer
 
 import com.scttech.android.kotlin.openfitness.R
+import com.scttech.android.kotlin.openfitness.domain.model.SpeechCue
 import com.scttech.android.kotlin.openfitness.ui.common.UiText
 import kotlin.random.Random
+
+/** Something a timer could say aloud, tagged with its [kind] so a profile can turn that kind off. */
+data class Cue(val kind: SpeechCue, val text: UiText)
 
 /** What a timer says aloud, and when. Kept apart from the speech engine so it can be tested. */
 object TimerCues {
@@ -39,10 +43,10 @@ object TimerCues {
     )
 
     /** The exercise name for a work phase; for a rest, the rest and what comes after it. */
-    fun phaseStart(phase: TimerPhase, next: TimerPhase?): UiText = when {
-        phase.kind == TimerPhaseKind.WORK -> phase.label
-        next?.kind == TimerPhaseKind.WORK -> UiText.Resource(R.string.cue_rest_next, phase.label, next.label)
-        else -> phase.label
+    fun phaseStart(phase: TimerPhase, next: TimerPhase?): Cue = when {
+        phase.kind == TimerPhaseKind.WORK -> Cue(SpeechCue.EXERCISE, phase.label)
+        next?.kind == TimerPhaseKind.WORK -> Cue(SpeechCue.REST, UiText.Resource(R.string.cue_rest_next, phase.label, next.label))
+        else -> Cue(SpeechCue.REST, phase.label)
     }
 
     /**
@@ -50,7 +54,7 @@ object TimerCues {
      * before the countdown beeps of a long one. A call that would land inside the beeps, or too close to the
      * other call, is skipped, so cues never talk over each other or the beeps.
      */
-    fun tick(secondsRemaining: Int, phase: TimerPhase, countdownSeconds: Int, random: Random = Random.Default): UiText? {
+    fun tick(secondsRemaining: Int, phase: TimerPhase, countdownSeconds: Int, random: Random = Random.Default): Cue? {
         if (phase.kind != TimerPhaseKind.WORK) return null
         val half = phase.seconds / 2
         val almostThereAt = countdownSeconds + ALMOST_THERE_LEAD_SECONDS
@@ -59,13 +63,13 @@ object TimerCues {
             half - almostThereAt >= MIN_SECONDS_BETWEEN_CUES &&
             secondsRemaining == almostThereAt
         return when {
-            isHalfway -> UiText.Resource(halfwayCues.random(random))
-            isAlmostThere -> UiText.Resource(almostThereCues.random(random))
+            isHalfway -> Cue(SpeechCue.HALFWAY, UiText.Resource(halfwayCues.random(random)))
+            isAlmostThere -> Cue(SpeechCue.ALMOST_THERE, UiText.Resource(almostThereCues.random(random)))
             else -> null
         }
     }
 
-    val restOver: UiText = UiText.Resource(R.string.cue_next_set)
+    val restOver = Cue(SpeechCue.REST, UiText.Resource(R.string.cue_next_set))
 
-    val workoutComplete: UiText = UiText.Resource(R.string.cue_workout_complete)
+    val workoutComplete = Cue(SpeechCue.WORKOUT_COMPLETE, UiText.Resource(R.string.cue_workout_complete))
 }

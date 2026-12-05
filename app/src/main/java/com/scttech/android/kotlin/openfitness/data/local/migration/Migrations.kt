@@ -326,3 +326,16 @@ val MIGRATION_12_13 = object : Migration(12, 13) {
         db.execSQL("ALTER TABLE `profiles` ADD COLUMN `speechCuesEnabled` INTEGER NOT NULL DEFAULT 0")
     }
 }
+
+/**
+ * Splits the single spoken-cues switch into one per kind of cue. A profile that had cues on keeps all of them on.
+ * The old column stays (SQLite on API 33 can't drop a column) but is no longer read.
+ */
+val MIGRATION_13_14 = object : Migration(13, 14) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `profiles` ADD COLUMN `speechCues` TEXT NOT NULL DEFAULT ''")
+        db.execSQL(
+            "UPDATE `profiles` SET `speechCues` = 'EXERCISE,REST,HALFWAY,ALMOST_THERE,WORKOUT_COMPLETE' WHERE `speechCuesEnabled` = 1",
+        )
+    }
+}

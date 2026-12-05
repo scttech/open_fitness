@@ -3,7 +3,7 @@ package com.scttech.android.kotlin.openfitness.ui.common.timer
 import android.content.Context
 import com.scttech.android.kotlin.openfitness.domain.model.DEFAULT_TIMER_COUNTDOWN_SECONDS
 import com.scttech.android.kotlin.openfitness.domain.model.Profile
-import com.scttech.android.kotlin.openfitness.ui.common.UiText
+import com.scttech.android.kotlin.openfitness.domain.model.SpeechCue
 
 /**
  * The sounds a session's timers make: countdown beeps and, when the profile turns them on, spoken cues.
@@ -15,12 +15,12 @@ class TimerAudio(private val context: Context) {
     private val speech = SpeechCuePlayer(context)
 
     private var soundEnabled = true
-    private var speechEnabled = false
+    private var speechCues = emptySet<SpeechCue>()
     private var countdownSeconds = DEFAULT_TIMER_COUNTDOWN_SECONDS
 
     fun applyPreferences(profile: Profile?) {
         soundEnabled = profile?.timerSoundEnabled ?: true
-        speechEnabled = profile?.speechCuesEnabled ?: false
+        speechCues = profile?.speechCues.orEmpty()
         countdownSeconds = profile?.timerCountdownSeconds ?: DEFAULT_TIMER_COUNTDOWN_SECONDS
     }
 
@@ -42,8 +42,8 @@ class TimerAudio(private val context: Context) {
 
     fun onWorkoutComplete() = say(TimerCues.workoutComplete)
 
-    private fun say(cue: UiText) {
-        if (speechEnabled) speech.speak(cue.resolve(context))
+    private fun say(cue: Cue) {
+        if (cue.kind in speechCues) speech.speak(cue.text.resolve(context))
     }
 
     fun release() {

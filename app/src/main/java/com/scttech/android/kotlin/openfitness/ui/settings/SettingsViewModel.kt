@@ -9,6 +9,7 @@ import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
 import com.scttech.android.kotlin.openfitness.domain.model.Profile
 import com.scttech.android.kotlin.openfitness.domain.model.ModelGender
 import com.scttech.android.kotlin.openfitness.domain.model.SkinTone
+import com.scttech.android.kotlin.openfitness.domain.model.SpeechCue
 import com.scttech.android.kotlin.openfitness.domain.model.ThemeMode
 import com.scttech.android.kotlin.openfitness.domain.model.WeightUnit
 import com.scttech.android.kotlin.openfitness.ui.common.timer.timerColorPrefs
@@ -41,7 +42,7 @@ class SettingsViewModel @Inject constructor(
             SettingsUiState.Success(
                 currentProfile = profile,
                 timerSoundEnabled = profile.timerSoundEnabled,
-                speechCuesEnabled = profile.speechCuesEnabled,
+                speechCues = profile.speechCues,
                 timerCountdownSeconds = profile.timerCountdownSeconds,
                 timerWorkColor = colors.workColor,
                 timerRestColor = colors.restColor,
@@ -90,10 +91,11 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun setSpeechCuesEnabled(enabled: Boolean) {
+    fun setSpeechCueEnabled(cue: SpeechCue, enabled: Boolean) {
         viewModelScope.launch {
-            val profileId = profileRepository.currentProfileId.filterNotNull().first()
-            profileRepository.setSpeechCuesEnabled(profileId, enabled)
+            val profile = profileRepository.observeCurrentProfile().filterNotNull().first()
+            val cues = if (enabled) profile.speechCues + cue else profile.speechCues - cue
+            profileRepository.setSpeechCues(profile.id, cues)
         }
     }
 

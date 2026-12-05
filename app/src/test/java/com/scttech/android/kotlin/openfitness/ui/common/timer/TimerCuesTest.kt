@@ -1,6 +1,7 @@
 package com.scttech.android.kotlin.openfitness.ui.common.timer
 
 import com.scttech.android.kotlin.openfitness.R
+import com.scttech.android.kotlin.openfitness.domain.model.SpeechCue
 import com.scttech.android.kotlin.openfitness.ui.common.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -15,26 +16,27 @@ class TimerCuesTest {
 
     @Test
     fun `a work phase announces the exercise`() {
-        assertEquals(UiText.Raw("Push-Up"), TimerCues.phaseStart(pushUps, next = rest))
+        assertEquals(Cue(SpeechCue.EXERCISE, UiText.Raw("Push-Up")), TimerCues.phaseStart(pushUps, next = rest))
     }
 
     @Test
     fun `a rest announces what comes next`() {
         assertEquals(
-            UiText.Resource(R.string.cue_rest_next, rest.label, pushUps.label),
+            Cue(SpeechCue.REST, UiText.Resource(R.string.cue_rest_next, rest.label, pushUps.label)),
             TimerCues.phaseStart(rest, next = pushUps),
         )
     }
 
     @Test
     fun `a rest with nothing after it announces only the rest`() {
-        assertEquals(rest.label, TimerCues.phaseStart(rest, next = null))
+        assertEquals(Cue(SpeechCue.REST, rest.label), TimerCues.phaseStart(rest, next = null))
     }
 
     @Test
     fun `halfway is called at the midpoint of a work phase`() {
-        val cue = TimerCues.tick(20, pushUps, countdownSeconds = 5) as UiText.Resource
-        assertTrue(cue.id in TimerCues.halfwayCues)
+        val cue = TimerCues.tick(20, pushUps, countdownSeconds = 5)!!
+        assertEquals(SpeechCue.HALFWAY, cue.kind)
+        assertTrue((cue.text as UiText.Resource).id in TimerCues.halfwayCues)
         assertNull(TimerCues.tick(21, pushUps, countdownSeconds = 5))
         assertNull(TimerCues.tick(19, pushUps, countdownSeconds = 5))
     }
@@ -42,14 +44,15 @@ class TimerCuesTest {
     @Test
     fun `the halfway call varies`() {
         val random = Random(seed = 1)
-        val cues = List(20) { (TimerCues.tick(20, pushUps, countdownSeconds = 5, random) as UiText.Resource).id }.toSet()
+        val cues = List(20) { (TimerCues.tick(20, pushUps, countdownSeconds = 5, random)!!.text as UiText.Resource).id }.toSet()
         assertTrue(cues.size > 1)
     }
 
     @Test
     fun `almost there is called just before the countdown beeps of a long work phase`() {
-        val cue = TimerCues.tick(8, pushUps, countdownSeconds = 5) as UiText.Resource
-        assertTrue(cue.id in TimerCues.almostThereCues)
+        val cue = TimerCues.tick(8, pushUps, countdownSeconds = 5)!!
+        assertEquals(SpeechCue.ALMOST_THERE, cue.kind)
+        assertTrue((cue.text as UiText.Resource).id in TimerCues.almostThereCues)
         assertNull(TimerCues.tick(7, pushUps, countdownSeconds = 5))
         assertNull(TimerCues.tick(9, pushUps, countdownSeconds = 5))
     }
@@ -69,8 +72,7 @@ class TimerCuesTest {
         // Halfway at 20 seconds left, almost there would be at 18: too close.
         assertNull(TimerCues.tick(18, pushUps, countdownSeconds = 15))
         // A 60-second interval leaves room: halfway at 30, almost there at 18.
-        val cue = TimerCues.tick(18, pushUps.copy(seconds = 60), countdownSeconds = 15) as UiText.Resource
-        assertTrue(cue.id in TimerCues.almostThereCues)
+        assertEquals(SpeechCue.ALMOST_THERE, TimerCues.tick(18, pushUps.copy(seconds = 60), countdownSeconds = 15)?.kind)
     }
 
     @Test

@@ -42,6 +42,9 @@ import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
 import com.patrykandpatrick.vico.compose.common.ProvideVicoTheme
 import com.patrykandpatrick.vico.compose.m3.common.rememberM3VicoTheme
 import com.scttech.android.kotlin.openfitness.R
+import com.scttech.android.kotlin.openfitness.ui.common.formattedMonthDay
+import com.scttech.android.kotlin.openfitness.ui.common.currentLocale
+import com.scttech.android.kotlin.openfitness.ui.common.rememberLatestFirstScrollState
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 import com.scttech.android.kotlin.openfitness.ui.common.asString
 
@@ -148,8 +151,9 @@ private fun FrequencyChart(buckets: List<WeekBucket>, modifier: Modifier = Modif
         }
     }
 
-    val bottomFormatter = remember(buckets) {
-        CartesianValueFormatter { _, value, _ -> buckets.getOrNull(value.toInt())?.weekStart?.toString().orEmpty() }
+    val locale = currentLocale()
+    val bottomFormatter = remember(buckets, locale) {
+        CartesianValueFormatter { _, value, _ -> buckets.getOrNull(value.toInt())?.weekStart?.formattedMonthDay(locale).orEmpty() }
     }
 
     ProvideVicoTheme(rememberM3VicoTheme()) {
@@ -160,6 +164,7 @@ private fun FrequencyChart(buckets: List<WeekBucket>, modifier: Modifier = Modif
                 bottomAxis = HorizontalAxis.rememberBottom(valueFormatter = bottomFormatter),
             ),
             modelProducer = modelProducer,
+            scrollState = rememberLatestFirstScrollState(),
             modifier = modifier,
         )
     }

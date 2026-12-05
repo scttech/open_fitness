@@ -13,6 +13,7 @@ import com.scttech.android.kotlin.openfitness.domain.model.MIN_WEEKLY_SESSION_GO
 import com.scttech.android.kotlin.openfitness.domain.model.AnimationSpeed
 import com.scttech.android.kotlin.openfitness.domain.model.ModelGender
 import com.scttech.android.kotlin.openfitness.domain.model.Profile
+import com.scttech.android.kotlin.openfitness.domain.model.SpeechCue
 import com.scttech.android.kotlin.openfitness.domain.model.SkinTone
 import com.scttech.android.kotlin.openfitness.domain.model.ThemeMode
 import com.scttech.android.kotlin.openfitness.domain.model.WeightUnit
@@ -108,8 +109,8 @@ class ProfileRepositoryImpl @Inject constructor(
         profileDao.updateTimerSoundEnabled(profileId, enabled)
     }
 
-    override suspend fun setSpeechCuesEnabled(profileId: Long, enabled: Boolean) {
-        profileDao.updateSpeechCuesEnabled(profileId, enabled)
+    override suspend fun setSpeechCues(profileId: Long, cues: Set<SpeechCue>) {
+        profileDao.updateSpeechCues(profileId, SpeechCue.toStorage(cues))
     }
 
     override suspend fun setTimerCountdownSeconds(profileId: Long, seconds: Int) {

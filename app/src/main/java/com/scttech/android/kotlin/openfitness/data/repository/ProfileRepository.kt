@@ -4,6 +4,7 @@ import android.net.Uri
 import com.scttech.android.kotlin.openfitness.domain.model.AnimationSpeed
 import com.scttech.android.kotlin.openfitness.domain.model.ModelGender
 import com.scttech.android.kotlin.openfitness.domain.model.Profile
+import com.scttech.android.kotlin.openfitness.domain.model.SpeechCue
 import com.scttech.android.kotlin.openfitness.domain.model.SkinTone
 import com.scttech.android.kotlin.openfitness.domain.model.ThemeMode
 import com.scttech.android.kotlin.openfitness.domain.model.WeightUnit
@@ -40,7 +41,8 @@ interface ProfileRepository {
     /** Sessions per week to aim for; null turns the goal off. Clamped to 1..14. */
     suspend fun setWeeklySessionGoal(profileId: Long, goal: Int?)
     suspend fun setTimerSoundEnabled(profileId: Long, enabled: Boolean)
-    suspend fun setSpeechCuesEnabled(profileId: Long, enabled: Boolean)
+    /** Which kinds of spoken cue the profile's timers give; an empty set keeps them silent. */
+    suspend fun setSpeechCues(profileId: Long, cues: Set<SpeechCue>)
     /** How many seconds before a countdown ends the tick sounds begin. */
     suspend fun setTimerCountdownSeconds(profileId: Long, seconds: Int)
     suspend fun setTimerWorkColor(profileId: Long, argb: Int)

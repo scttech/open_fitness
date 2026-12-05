@@ -16,6 +16,7 @@ import com.scttech.android.kotlin.openfitness.domain.model.ProgramGoalType
 import com.scttech.android.kotlin.openfitness.domain.model.RepStrategy
 import com.scttech.android.kotlin.openfitness.domain.model.ScheduledEventKind
 import com.scttech.android.kotlin.openfitness.domain.model.SkinTone
+import com.scttech.android.kotlin.openfitness.domain.model.SpeechCue
 import com.scttech.android.kotlin.openfitness.domain.model.TemplateCategory
 import com.scttech.android.kotlin.openfitness.domain.model.WeightUnit
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutStyle
@@ -118,6 +119,16 @@ val Badge.descriptionRes: Int
         Badge.FIRST_PERSONAL_RECORD -> R.string.badge_first_personal_record_description
         Badge.PERSONAL_RECORDS_10 -> R.string.badge_personal_records_10_description
         Badge.PERSONAL_RECORDS_25 -> R.string.badge_personal_records_25_description
+    }
+
+@get:StringRes
+val SpeechCue.labelRes: Int
+    get() = when (this) {
+        SpeechCue.EXERCISE -> R.string.speech_cue_exercise
+        SpeechCue.REST -> R.string.speech_cue_rest
+        SpeechCue.HALFWAY -> R.string.speech_cue_halfway
+        SpeechCue.ALMOST_THERE -> R.string.speech_cue_almost_there
+        SpeechCue.WORKOUT_COMPLETE -> R.string.speech_cue_workout_complete
     }
 
 @get:StringRes

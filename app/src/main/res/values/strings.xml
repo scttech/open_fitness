@@ -22,7 +22,12 @@
     <string name="countdown_sounds">Countdown sounds</string>
     <string name="start_countdown_sounds">Start countdown sounds</string>
     <string name="speech_cues">Spoken cues</string>
-    <string name="speech_cues_description">Announce each exercise, rests, and the halfway point</string>
+    <string name="speech_cues_description">Choose what timed workouts say aloud</string>
+    <string name="speech_cue_exercise">Exercise names</string>
+    <string name="speech_cue_rest">Rests and what\'s next</string>
+    <string name="speech_cue_halfway">Halfway encouragement</string>
+    <string name="speech_cue_almost_there">Almost there encouragement</string>
+    <string name="speech_cue_workout_complete">Workout complete</string>
     <!-- Spoken aloud during a timed workout. %1$s is the rest's label, %2$s the exercise that follows. -->
     <string name="cue_rest_next">%1$s. Next up: %2$s</string>
     <!-- Halfway through a work interval; one is picked at random each time. -->
