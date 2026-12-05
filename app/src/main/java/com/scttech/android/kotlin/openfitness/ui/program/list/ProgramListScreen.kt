@@ -12,6 +12,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -29,13 +31,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.scttech.android.kotlin.openfitness.domain.model.Program
-import com.scttech.android.kotlin.openfitness.ui.common.EmptyState
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 
 @Composable
 internal fun ProgramListRoute(
     onProgramClick: (Long) -> Unit,
     onNewProgram: () -> Unit,
+    onBrowseStarters: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProgramListViewModel = hiltViewModel(),
 ) {
@@ -44,6 +46,7 @@ internal fun ProgramListRoute(
         uiState = uiState,
         onProgramClick = onProgramClick,
         onNewProgram = onNewProgram,
+        onBrowseStarters = onBrowseStarters,
         onDeleteProgram = viewModel::deleteProgram,
         modifier = modifier,
     )
@@ -54,12 +57,20 @@ internal fun ProgramListScreen(
     uiState: ProgramListUiState,
     onProgramClick: (Long) -> Unit,
     onNewProgram: () -> Unit,
+    onBrowseStarters: () -> Unit,
     onDeleteProgram: (Program) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text("Programs") }) },
+        topBar = {
+            TopAppBar(
+                title = { Text("Programs") },
+                actions = {
+                    TextButton(onClick = onBrowseStarters) { Text("Starters") }
+                },
+            )
+        },
         floatingActionButton = {
             FloatingActionButton(onClick = onNewProgram) {
                 Icon(Icons.Filled.Add, contentDescription = "New program")
@@ -70,10 +81,18 @@ internal fun ProgramListScreen(
             ProgramListUiState.Loading -> FullScreenLoading(Modifier.padding(padding))
             is ProgramListUiState.Success -> {
                 if (uiState.programs.isEmpty()) {
-                    EmptyState(
-                        message = "No programs yet. Tap + to set a goal like \"100 push-ups\" and start testing your progress.",
-                        modifier = Modifier.padding(padding),
-                    )
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(padding).padding(32.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            "No programs yet. Tap + to set a goal like \"100 push-ups\", or start from a ready-made program or multi-week plan.",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Button(onClick = onBrowseStarters) { Text("Browse starter programs") }
+                    }
                 } else {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize().padding(padding),
