@@ -61,13 +61,11 @@ internal class ExerciseAnimationPlayer(model: ByteBuffer) {
 
     private val choreographer = Choreographer.getInstance()
     private var running = false
-    private var paused = false
     private var destroyed = false
 
     private var clipIndex = -1
     private var clipDuration = 0f
-    private var clockStartNanos = 0L
-    private var pausedAtSeconds = 0f
+    private val clock = PlaybackClock()
     private val propEntities: Map<AnimationProp, IntArray>
 
     private var azimuthDegrees = DEFAULT_AZIMUTH_DEGREES
@@ -173,8 +171,7 @@ internal class ExerciseAnimationPlayer(model: ByteBuffer) {
         }
         clipIndex = index
         clipDuration = animator.getAnimationDuration(index)
-        clockStartNanos = System.nanoTime()
-        pausedAtSeconds = 0f
+        clock.restart()
         val wanted = propsFor(animationName)
         propEntities.forEach { (prop, entities) ->
             entities.forEach { if (prop in wanted) scene.addEntity(it) else scene.remove(it) }
@@ -217,13 +214,11 @@ internal class ExerciseAnimationPlayer(model: ByteBuffer) {
         updateCamera()
     }
 
-    fun togglePaused() {
-        if (paused) {
-            clockStartNanos = System.nanoTime() - (pausedAtSeconds * 1e9f).toLong()
-        } else {
-            pausedAtSeconds = elapsedSeconds()
-        }
-        paused = !paused
+    fun togglePaused() = clock.togglePaused()
+
+    /** Playback rate, 1 being the speed the clip was authored at. Keeps the figure where it is. */
+    fun setSpeed(multiplier: Float) {
+        clock.speed = multiplier
     }
 
     /** Drag to look around the figure; only the horizontal axis, so it can never end up upside down. */
@@ -256,8 +251,7 @@ internal class ExerciseAnimationPlayer(model: ByteBuffer) {
         if (!uiHelper.isReadyToRender) return
         val animator = animator()
         if (animator != null && clipIndex >= 0) {
-            val seconds = if (paused) pausedAtSeconds else elapsedSeconds()
-            animator.applyAnimation(clipIndex, loopTime(seconds, clipDuration))
+            animator.applyAnimation(clipIndex, loopTime(clock.seconds, clipDuration))
             animator.updateBoneMatrices()
         }
         if (renderer.beginFrame(chain, frameTimeNanos)) {
@@ -271,8 +265,6 @@ internal class ExerciseAnimationPlayer(model: ByteBuffer) {
             }
         }
     }
-
-    private fun elapsedSeconds() = (System.nanoTime() - clockStartNanos) / 1e9f
 
     private fun updateCamera() {
         val aspect = if (viewportHeight > 0) viewportWidth.toDouble() / viewportHeight else DEFAULT_ASPECT

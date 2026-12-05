@@ -7,9 +7,12 @@ import android.view.MotionEvent
 import android.view.TextureView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -51,7 +54,8 @@ internal val ModelGender.animationAsset: String
 
 /**
  * A looping 3D demonstration of one exercise. The caller decides the size (the figure is framed to
- * fit any shape from wide to square, so it only needs a bounded width and height). Drag sideways to look around the figure, tap to pause.
+ * fit any shape from wide to square, so it only needs a bounded width and height). Drag sideways to look around the figure, tap to pause,
+ * and tap the speed chip in the corner to play it slower or faster.
  * Switching [animationName] reuses the loaded model, so a timer can change clips without a reload; changing
  * the body in settings loads the other model.
  * Draws nothing if the clip is missing from the bundled file.
@@ -95,6 +99,8 @@ fun ExerciseAnimationView(
 
     val current = player
     LaunchedEffect(current, skinTone) { current?.setSkinTone(skinTone) }
+    val speed by appearance.speed.collectAsStateWithLifecycle()
+    LaunchedEffect(current, speed) { current?.setSpeed(speed.multiplier) }
     var clipFound by remember { mutableStateOf(true) }
     var rendered by remember(current) { mutableStateOf(false) }
     DisposableEffect(current) {
@@ -145,7 +151,25 @@ fun ExerciseAnimationView(
                 onRelease = { current.detach() },
             )
         }
-        if (!rendered) CircularProgressIndicator()
+        if (!rendered) {
+            CircularProgressIndicator()
+        } else {
+            Surface(
+                onClick = appearance::cycleSpeed,
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(8.dp)
+                    .semantics { this.contentDescription = "Playback speed ${speed.label}, tap to change" },
+            ) {
+                Text(
+                    speed.label,
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                )
+            }
+        }
     }
 }
 

@@ -32,7 +32,8 @@ class SettingsViewModel @Inject constructor(
         profileRepository.themeMode,
         profileRepository.skinTone,
         profileRepository.modelGender,
-    ) { profile: Profile?, themeMode: ThemeMode, skinTone: SkinTone, modelGender: ModelGender ->
+        profileRepository.sessionAnimationsEnabled,
+    ) { profile: Profile?, themeMode: ThemeMode, skinTone: SkinTone, modelGender: ModelGender, sessionAnimations: Boolean ->
         if (profile == null) {
             SettingsUiState.Loading
         } else {
@@ -46,6 +47,7 @@ class SettingsViewModel @Inject constructor(
                 themeMode = themeMode,
                 skinTone = skinTone,
                 modelGender = modelGender,
+                sessionAnimationsEnabled = sessionAnimations,
             )
         }
     }
@@ -123,6 +125,12 @@ class SettingsViewModel @Inject constructor(
     fun setModelGender(gender: ModelGender) {
         viewModelScope.launch {
             profileRepository.setModelGender(gender)
+        }
+    }
+
+    fun setSessionAnimationsEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            profileRepository.setSessionAnimationsEnabled(enabled)
         }
     }
 

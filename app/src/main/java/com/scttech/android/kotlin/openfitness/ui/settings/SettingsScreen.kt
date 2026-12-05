@@ -75,6 +75,7 @@ internal fun SettingsRoute(
         onThemeModeChange = viewModel::setThemeMode,
         onSkinToneChange = viewModel::setSkinTone,
         onModelGenderChange = viewModel::setModelGender,
+        onSessionAnimationsEnabledChange = viewModel::setSessionAnimationsEnabled,
         onWeightUnitChange = viewModel::setWeightUnit,
         modifier = modifier,
     )
@@ -91,6 +92,7 @@ internal fun SettingsScreen(
     onThemeModeChange: (ThemeMode) -> Unit,
     onSkinToneChange: (SkinTone) -> Unit,
     onModelGenderChange: (ModelGender) -> Unit,
+    onSessionAnimationsEnabledChange: (Boolean) -> Unit,
     onWeightUnitChange: (WeightUnit) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -180,6 +182,27 @@ internal fun SettingsScreen(
                                 )
                                 Spacer(Modifier.height(8.dp))
                                 SkinToneRow(selected = uiState.skinTone, onSelect = onSkinToneChange)
+                            }
+                        }
+                    }
+                    item {
+                        Card(modifier = Modifier.fillMaxWidth()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Animations during workouts", style = MaterialTheme.typography.titleMedium)
+                                    Text(
+                                        "Show the exercise model while a workout or program is running",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Switch(
+                                    checked = uiState.sessionAnimationsEnabled,
+                                    onCheckedChange = onSessionAnimationsEnabledChange,
+                                )
                             }
                         }
                     }

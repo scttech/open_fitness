@@ -20,5 +20,6 @@ sealed interface SettingsUiState {
         val themeMode: ThemeMode = ThemeMode.SYSTEM,
         val skinTone: SkinTone = SkinTone.ORIGINAL,
         val modelGender: ModelGender = ModelGender.MALE,
+        val sessionAnimationsEnabled: Boolean = true,
     ) : SettingsUiState
 }

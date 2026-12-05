@@ -2,9 +2,11 @@ package com.scttech.android.kotlin.openfitness.data.datastore
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.scttech.android.kotlin.openfitness.domain.model.AnimationSpeed
 import com.scttech.android.kotlin.openfitness.domain.model.ModelGender
 import com.scttech.android.kotlin.openfitness.domain.model.SkinTone
 import com.scttech.android.kotlin.openfitness.domain.model.ThemeMode
@@ -17,6 +19,8 @@ private val CURRENT_PROFILE_ID = longPreferencesKey("current_profile_id")
 private val THEME_MODE = stringPreferencesKey("theme_mode")
 private val SKIN_TONE = stringPreferencesKey("skin_tone")
 private val MODEL_GENDER = stringPreferencesKey("model_gender")
+private val SESSION_ANIMATIONS = booleanPreferencesKey("session_animations")
+private val ANIMATION_SPEED = stringPreferencesKey("animation_speed")
 
 /** Remembers which profile ("save slot") was last active, so the app can resume into it. */
 @Singleton
@@ -56,5 +60,21 @@ class UserPreferencesDataSource @Inject constructor(
 
     suspend fun setModelGender(gender: ModelGender) {
         dataStore.edit { prefs -> prefs[MODEL_GENDER] = gender.name }
+    }
+
+    /** App-wide: whether workout and program sessions show the exercise animation. On unless turned off. */
+    val sessionAnimationsEnabled: Flow<Boolean> = dataStore.data.map { prefs -> prefs[SESSION_ANIMATIONS] ?: true }
+
+    suspend fun setSessionAnimationsEnabled(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[SESSION_ANIMATIONS] = enabled }
+    }
+
+    /** App-wide playback speed of the exercise animations. */
+    val animationSpeed: Flow<AnimationSpeed> = dataStore.data.map { prefs ->
+        prefs[ANIMATION_SPEED]?.let { name -> runCatching { AnimationSpeed.valueOf(name) }.getOrNull() } ?: AnimationSpeed.NORMAL
+    }
+
+    suspend fun setAnimationSpeed(speed: AnimationSpeed) {
+        dataStore.edit { prefs -> prefs[ANIMATION_SPEED] = speed.name }
     }
 }

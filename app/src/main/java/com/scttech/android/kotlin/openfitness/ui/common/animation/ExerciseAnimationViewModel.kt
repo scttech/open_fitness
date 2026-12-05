@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.scttech.android.kotlin.openfitness.data.repository.ExerciseRepository
+import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -19,16 +20,22 @@ import javax.inject.Inject
 @HiltViewModel
 class ExerciseAnimationViewModel @Inject constructor(
     exerciseRepository: ExerciseRepository,
+    profileRepository: ProfileRepository,
 ) : ViewModel() {
 
     val clips: StateFlow<ExerciseClips> = exerciseRepository.observeExercises()
         .map { ExerciseClips(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ExerciseClips.Empty)
+
+    /** Null until the setting has been read, so a session the user turned this off for never flashes the figure. */
+    val enabled: StateFlow<Boolean?> = profileRepository.sessionAnimationsEnabled
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
 
 /**
  * Shows the animation for an exercise in a workout or program, or nothing when the library has no clip
  * for it. [exerciseId] is the library link when there is one; [exerciseName] covers template workouts that have none.
+ * Also shows nothing when the user has turned session animations off in settings.
  */
 @Composable
 fun ExerciseAnimationFor(
@@ -37,6 +44,8 @@ fun ExerciseAnimationFor(
     modifier: Modifier,
     viewModel: ExerciseAnimationViewModel = hiltViewModel(),
 ) {
+    val enabled by viewModel.enabled.collectAsStateWithLifecycle()
+    if (enabled != true) return
     val clips by viewModel.clips.collectAsStateWithLifecycle()
     val clip = clips.resolve(exerciseId, exerciseName) ?: return
     ExerciseAnimationView(
