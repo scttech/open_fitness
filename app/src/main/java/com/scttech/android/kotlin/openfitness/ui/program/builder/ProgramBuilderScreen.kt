@@ -38,12 +38,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.model.Exercise
 import com.scttech.android.kotlin.openfitness.domain.model.ProgramDayType
 import com.scttech.android.kotlin.openfitness.domain.model.ProgramGoalType
@@ -51,7 +54,12 @@ import com.scttech.android.kotlin.openfitness.domain.model.ProgramWeekSchedule
 import com.scttech.android.kotlin.openfitness.domain.model.RepStrategy
 import com.scttech.android.kotlin.openfitness.ui.common.ExercisePickerDialog
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
+import com.scttech.android.kotlin.openfitness.ui.common.descriptionRes
+import com.scttech.android.kotlin.openfitness.ui.common.displayName
+import com.scttech.android.kotlin.openfitness.ui.common.labelRes
+import com.scttech.android.kotlin.openfitness.ui.common.unitRes
 import com.scttech.android.kotlin.openfitness.ui.theme.OpenFitnessTheme
+import java.time.format.TextStyle
 import kotlinx.datetime.DayOfWeek
 
 @Composable
@@ -112,15 +120,18 @@ internal fun ProgramBuilderScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(if (uiState is ProgramBuilderUiState.Loaded && uiState.programId != 0L) "Edit Program" else "New Program") },
+                title = {
+                    val isEditing = uiState is ProgramBuilderUiState.Loaded && uiState.programId != 0L
+                    Text(stringResource(if (isEditing) R.string.edit_program else R.string.new_program_title))
+                },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
                     if (uiState is ProgramBuilderUiState.Loaded) {
-                        TextButton(onClick = onSave, enabled = uiState.canSave) { Text("Save") }
+                        TextButton(onClick = onSave, enabled = uiState.canSave) { Text(stringResource(R.string.save)) }
                     }
                 },
             )
@@ -137,8 +148,7 @@ internal fun ProgramBuilderScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(
-                        "Set a long-term goal, like \"100 push-ups\". Periodically record a max-effort test and the app " +
-                            "will recalculate your training sets from it.",
+                        stringResource(R.string.program_builder_intro),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -146,7 +156,7 @@ internal fun ProgramBuilderScreen(
                     OutlinedTextField(
                         value = uiState.name,
                         onValueChange = onNameChange,
-                        label = { Text("Program name") },
+                        label = { Text(stringResource(R.string.program_name)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                     )
@@ -156,12 +166,12 @@ internal fun ProgramBuilderScreen(
                             value = uiState.exerciseName,
                             onValueChange = {},
                             readOnly = true,
-                            label = { Text("Exercise") },
+                            label = { Text(stringResource(R.string.exercise)) },
                             modifier = Modifier.weight(1f),
                             singleLine = true,
                         )
                         IconButton(onClick = { showExercisePicker = true }) {
-                            Icon(Icons.AutoMirrored.Filled.LibraryBooks, contentDescription = "Pick from exercise library")
+                            Icon(Icons.AutoMirrored.Filled.LibraryBooks, contentDescription = stringResource(R.string.pick_from_exercise_library))
                         }
                     }
 
@@ -174,7 +184,7 @@ internal fun ProgramBuilderScreen(
                                 onClick = { onGoalTypeChange(type) },
                                 shape = SegmentedButtonDefaults.itemShape(index, ProgramGoalType.entries.size),
                             ) {
-                                Text(type.unitLabel)
+                                Text(stringResource(type.unitRes))
                             }
                         }
                     }
@@ -182,7 +192,7 @@ internal fun ProgramBuilderScreen(
                     OutlinedTextField(
                         value = uiState.goalTarget,
                         onValueChange = onGoalTargetChange,
-                        label = { Text("Goal target (${uiState.goalType.unitLabel})") },
+                        label = { Text(stringResource(R.string.goal_target_with_unit, stringResource(uiState.goalType.unitRes))) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
@@ -198,7 +208,7 @@ internal fun ProgramBuilderScreen(
                     if (uiState.repStrategy == RepStrategy.CUSTOM_MANUAL) {
                         CustomSetTargetsEditor(
                             targets = uiState.customSetTargets,
-                            unitLabel = uiState.goalType.unitLabel,
+                            unitLabel = stringResource(uiState.goalType.unitRes),
                             onTargetChange = onCustomSetTargetChange,
                             onAddSet = onAddCustomSet,
                             onRemoveSet = onRemoveCustomSet,
@@ -215,7 +225,7 @@ internal fun ProgramBuilderScreen(
                     OutlinedTextField(
                         value = uiState.retestEveryWeeks,
                         onValueChange = onRetestEveryWeeksChange,
-                        label = { Text("Retest every (weeks)") },
+                        label = { Text(stringResource(R.string.retest_every_weeks)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
@@ -224,14 +234,14 @@ internal fun ProgramBuilderScreen(
                     OutlinedTextField(
                         value = uiState.restSeconds,
                         onValueChange = onRestSecondsChange,
-                        label = { Text("Rest between sets (seconds)") },
+                        label = { Text(stringResource(R.string.rest_between_sets_seconds)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                     )
 
                     Button(onClick = onSave, enabled = uiState.canSave, modifier = Modifier.fillMaxWidth()) {
-                        Text("Save program")
+                        Text(stringResource(R.string.save_program))
                     }
                 }
             }
@@ -256,9 +266,9 @@ private fun WeekSchedulePicker(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Weekly schedule", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.weekly_schedule), style = MaterialTheme.typography.titleMedium)
         Text(
-            "Tap a day to cycle it through Workout, Rest, and Test.",
+            stringResource(R.string.weekly_schedule_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -268,7 +278,7 @@ private fun WeekSchedulePicker(
                 FilterChip(
                     selected = dayType != ProgramDayType.REST,
                     onClick = { onCycleDayType(day) },
-                    label = { Text(day.shortLabel()) },
+                    label = { Text(day.displayName(TextStyle.SHORT)) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = if (dayType == ProgramDayType.TEST) {
                             MaterialTheme.colorScheme.tertiaryContainer
@@ -284,34 +294,19 @@ private fun WeekSchedulePicker(
                 )
             }
         }
+        val testDay = weekSchedule.testDay
         Text(
-            "${weekSchedule.workoutDayCount} workout day(s)/week" +
-                (weekSchedule.testDay?.let { " · Test day: ${it.fullLabel()}" } ?: " · No test day set"),
+            stringResource(
+                R.string.dot_separated,
+                pluralStringResource(R.plurals.workout_days_per_week, weekSchedule.workoutDayCount, weekSchedule.workoutDayCount),
+                if (testDay != null) stringResource(R.string.test_day_named, testDay.displayName()) else stringResource(R.string.no_test_day),
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
-private fun DayOfWeek.shortLabel(): String = when (this) {
-    DayOfWeek.MONDAY -> "Mon"
-    DayOfWeek.TUESDAY -> "Tue"
-    DayOfWeek.WEDNESDAY -> "Wed"
-    DayOfWeek.THURSDAY -> "Thu"
-    DayOfWeek.FRIDAY -> "Fri"
-    DayOfWeek.SATURDAY -> "Sat"
-    DayOfWeek.SUNDAY -> "Sun"
-}
-
-private fun DayOfWeek.fullLabel(): String = when (this) {
-    DayOfWeek.MONDAY -> "Monday"
-    DayOfWeek.TUESDAY -> "Tuesday"
-    DayOfWeek.WEDNESDAY -> "Wednesday"
-    DayOfWeek.THURSDAY -> "Thursday"
-    DayOfWeek.FRIDAY -> "Friday"
-    DayOfWeek.SATURDAY -> "Saturday"
-    DayOfWeek.SUNDAY -> "Sunday"
-}
 
 @Composable
 private fun RepStrategyPicker(
@@ -320,7 +315,7 @@ private fun RepStrategyPicker(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Rep strategy", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.rep_strategy), style = MaterialTheme.typography.titleMedium)
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
             RepStrategy.entries.forEachIndexed { index, strategy ->
                 SegmentedButton(
@@ -331,7 +326,7 @@ private fun RepStrategyPicker(
                     icon = {},
                 ) {
                     Text(
-                        strategy.displayName.asTwoLineLabel(),
+                        stringResource(strategy.labelRes).asTwoLineLabel(),
                         style = MaterialTheme.typography.labelSmall,
                         maxLines = 2,
                         textAlign = TextAlign.Center,
@@ -340,7 +335,7 @@ private fun RepStrategyPicker(
             }
         }
         Text(
-            selected.shortDescription,
+            stringResource(selected.descriptionRes),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -394,19 +389,19 @@ private fun CustomSetTargetsEditor(
                 OutlinedTextField(
                     value = target,
                     onValueChange = { onTargetChange(index, it) },
-                    label = { Text("Set ${index + 1} target ($unitLabel)") },
+                    label = { Text(stringResource(R.string.set_target_with_unit, index + 1, unitLabel)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f),
                     singleLine = true,
                 )
                 IconButton(onClick = { onRemoveSet(index) }, enabled = targets.size > 1) {
-                    Icon(Icons.Filled.Close, contentDescription = "Remove set ${index + 1}")
+                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.remove_set, index + 1))
                 }
             }
         }
         TextButton(onClick = onAddSet) {
             Icon(Icons.Filled.Add, contentDescription = null)
-            Text("Add set")
+            Text(stringResource(R.string.add_set))
         }
     }
 }

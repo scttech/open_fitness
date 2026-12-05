@@ -3,6 +3,7 @@ package com.scttech.android.kotlin.openfitness.notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.model.AlertDestinationType
 import com.scttech.android.kotlin.openfitness.domain.model.Program
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -24,10 +25,10 @@ class ProgramDayAlertNotifier @Inject constructor(
     fun ensureChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Workout & test day alerts",
+            context.getString(R.string.channel_program_days),
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
-            description = "Lets you know when today is a scheduled workout or test day for one of your programs."
+            description = context.getString(R.string.channel_program_days_description)
         }
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
@@ -37,8 +38,8 @@ class ProgramDayAlertNotifier @Inject constructor(
         notificationTag = TAG_WORKOUT,
         profileId = program.profileId,
         dedupeKey = "program_workout:${program.id}:${date.toEpochDays()}",
-        title = "Workout day: “${program.name}”",
-        body = "Today's a scheduled workout day for this program.",
+        title = context.getString(R.string.workout_day_title, program.name),
+        body = context.getString(R.string.workout_day_body),
         destinationType = AlertDestinationType.PROGRAM,
         destinationId = program.id,
     )
@@ -48,8 +49,8 @@ class ProgramDayAlertNotifier @Inject constructor(
         notificationTag = TAG_TEST,
         profileId = program.profileId,
         dedupeKey = "program_test:${program.id}:${date.toEpochDays()}",
-        title = "Test day: “${program.name}”",
-        body = "Today's your scheduled retest day - log a new max-effort test.",
+        title = context.getString(R.string.test_day_title, program.name),
+        body = context.getString(R.string.test_day_body),
         destinationType = AlertDestinationType.PROGRAM_TEST,
         destinationId = program.id,
     )

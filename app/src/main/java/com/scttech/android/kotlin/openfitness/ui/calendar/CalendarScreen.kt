@@ -61,16 +61,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.model.CalendarItem
 import com.scttech.android.kotlin.openfitness.domain.model.CalendarItemStatus
 import com.scttech.android.kotlin.openfitness.domain.model.CalendarItemType
 import com.scttech.android.kotlin.openfitness.ui.common.ConfirmDialog
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
+import com.scttech.android.kotlin.openfitness.ui.common.displaySubtitle
+import com.scttech.android.kotlin.openfitness.ui.common.displayTitle
+import com.scttech.android.kotlin.openfitness.ui.common.formatMinutes
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
@@ -160,21 +166,21 @@ internal fun CalendarScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Calendar") },
+                title = { Text(stringResource(R.string.calendar)) },
                 actions = {
                     if (uiState.streak > 0) {
                         AssistChip(
                             onClick = {},
-                            label = { Text("${uiState.streak}-day streak") },
+                            label = { Text(pluralStringResource(R.plurals.day_streak, uiState.streak, uiState.streak)) },
                             leadingIcon = { Icon(Icons.Filled.LocalFireDepartment, contentDescription = null, modifier = Modifier.size(18.dp)) },
                         )
                     }
-                    IconButton(onClick = onToday) { Icon(Icons.Filled.Today, contentDescription = "Go to today") }
+                    IconButton(onClick = onToday) { Icon(Icons.Filled.Today, contentDescription = stringResource(R.string.go_to_today)) }
                 },
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAddEvent) { Icon(Icons.Filled.Add, contentDescription = "Schedule") }
+            FloatingActionButton(onClick = onAddEvent) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.schedule)) }
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
@@ -184,7 +190,7 @@ internal fun CalendarScreen(
                         selected = uiState.mode == mode,
                         onClick = { onModeChange(mode) },
                         shape = SegmentedButtonDefaults.itemShape(index, CalendarMode.entries.size),
-                    ) { Text(mode.label) }
+                    ) { Text(stringResource(mode.labelRes)) }
                 }
             }
             PeriodHeader(uiState, onStep)
@@ -226,7 +232,7 @@ private fun PeriodHeader(uiState: CalendarUiState, onStep: (Int) -> Unit) {
         CalendarMode.DAY -> uiState.selectedDate.format(FormatStyle.FULL)
         CalendarMode.WEEK -> {
             val range = uiState.visibleRange
-            "${range.start.formatShort()} – ${range.endInclusive.formatShort()}"
+            stringResource(R.string.date_range, range.start.formatShort(), range.endInclusive.formatShort())
         }
         CalendarMode.MONTH -> uiState.selectedDate.toJavaLocalDate()
             .format(DateTimeFormatter.ofPattern("LLLL yyyy", currentLocale()))
@@ -235,7 +241,7 @@ private fun PeriodHeader(uiState: CalendarUiState, onStep: (Int) -> Unit) {
         Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = { onStep(-1) }) { Icon(Icons.Filled.ChevronLeft, contentDescription = "Previous") }
+        IconButton(onClick = { onStep(-1) }) { Icon(Icons.Filled.ChevronLeft, contentDescription = stringResource(R.string.previous)) }
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
@@ -243,7 +249,7 @@ private fun PeriodHeader(uiState: CalendarUiState, onStep: (Int) -> Unit) {
             maxLines = 1,
             textAlign = TextAlign.Center,
         )
-        IconButton(onClick = { onStep(1) }) { Icon(Icons.Filled.ChevronRight, contentDescription = "Next") }
+        IconButton(onClick = { onStep(1) }) { Icon(Icons.Filled.ChevronRight, contentDescription = stringResource(R.string.next)) }
     }
 }
 
@@ -251,7 +257,7 @@ private fun PeriodHeader(uiState: CalendarUiState, onStep: (Int) -> Unit) {
 private fun DayView(uiState: CalendarUiState, onItemClick: (CalendarItem) -> Unit) {
     val items = uiState.items.filter { it.date == uiState.selectedDate }
     if (items.isEmpty()) {
-        EmptyDay("Nothing scheduled. Tap + to add a workout or event.")
+        EmptyDay(stringResource(R.string.nothing_scheduled_hint))
     } else {
         LazyColumn(contentPadding = FAB_CLEARANCE_PADDING, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(items) { CalendarItemCard(it, onClick = { onItemClick(it) }) }
@@ -354,7 +360,7 @@ private fun MonthView(
             )
         }
         if (selectedItems.isEmpty()) {
-            item { Text("Nothing scheduled.", Modifier.padding(8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            item { Text(stringResource(R.string.nothing_scheduled), Modifier.padding(8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
         } else {
             items(selectedItems, key = { "sel-${it.eventId}-${it.programId}-${it.type}-${it.title}-${it.startMinutes}" }) {
                 CalendarItemCard(it, onClick = { onItemClick(it) }, modifier = Modifier.padding(horizontal = 8.dp))
@@ -403,7 +409,7 @@ private fun MonthCell(
             }
         }
         if (dayItems.size > 3) {
-            Text("+${dayItems.size - 3}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+            Text(stringResource(R.string.more_items, dayItems.size - 3), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
     }
 }
@@ -428,7 +434,7 @@ private fun CalendarItemCard(item: CalendarItem, onClick: () -> Unit, modifier: 
             Box(Modifier.width(4.dp).height(40.dp).background(item.status.color(), MaterialTheme.shapes.extraSmall))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(item.title, style = MaterialTheme.typography.titleMedium)
+                Text(item.displayTitle(), style = MaterialTheme.typography.titleMedium)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     item.startMinutes?.let {
                         Icon(Icons.Filled.Schedule, contentDescription = null, modifier = Modifier.size(14.dp))
@@ -436,16 +442,16 @@ private fun CalendarItemCard(item: CalendarItem, onClick: () -> Unit, modifier: 
                         Text(formatMinutes(it), style = MaterialTheme.typography.bodySmall)
                         Spacer(Modifier.width(8.dp))
                     }
-                    Text(item.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(item.displaySubtitle(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (item.isRecurring) {
                         Spacer(Modifier.width(6.dp))
-                        Icon(Icons.Filled.Repeat, contentDescription = "Repeats", modifier = Modifier.size(14.dp))
+                        Icon(Icons.Filled.Repeat, contentDescription = stringResource(R.string.repeats), modifier = Modifier.size(14.dp))
                     }
                 }
             }
             when (item.status) {
-                CalendarItemStatus.DONE -> Icon(Icons.Filled.CheckCircle, contentDescription = "Done", tint = MaterialTheme.colorScheme.primary)
-                CalendarItemStatus.MISSED -> Icon(Icons.Filled.Error, contentDescription = "Missed", tint = MaterialTheme.colorScheme.error)
+                CalendarItemStatus.DONE -> Icon(Icons.Filled.CheckCircle, contentDescription = stringResource(R.string.done), tint = MaterialTheme.colorScheme.primary)
+                CalendarItemStatus.MISSED -> Icon(Icons.Filled.Error, contentDescription = stringResource(R.string.missed), tint = MaterialTheme.colorScheme.error)
                 CalendarItemStatus.UPCOMING -> Unit
             }
         }
@@ -478,15 +484,11 @@ private fun CalendarItemSheet(
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.padding(bottom = 24.dp)) {
             ListItem(
-                headlineContent = { Text(item.title, style = MaterialTheme.typography.titleLarge) },
+                headlineContent = { Text(item.displayTitle(), style = MaterialTheme.typography.titleLarge) },
                 supportingContent = {
                     Column {
-                        Text(
-                            buildString {
-                                append(item.date.format(FormatStyle.MEDIUM))
-                                item.startMinutes?.let { append(" · ${formatMinutes(it)}") }
-                            },
-                        )
+                        val date = item.date.format(FormatStyle.MEDIUM)
+                        Text(item.startMinutes?.let { stringResource(R.string.date_and_time, date, formatMinutes(it)) } ?: date)
                         if (item.notes.isNotBlank()) Text(item.notes)
                     }
                 },
@@ -498,24 +500,29 @@ private fun CalendarItemSheet(
             }
             if (canStart) {
                 SheetAction(
-                    when (item.type) {
-                        CalendarItemType.PROGRAM_TEST -> "Record test"
-                        else -> "Start now"
-                    },
+                    stringResource(
+                        when (item.type) {
+                            CalendarItemType.PROGRAM_TEST -> R.string.record_test
+                            else -> R.string.start_now
+                        },
+                    ),
                     onStart,
                 )
             }
             if (item.eventId != null) {
-                SheetAction(if (item.isDone) "Mark as not done" else "Mark as done") { onSetDone(!item.isDone) }
+                SheetAction(stringResource(if (item.isDone) R.string.mark_as_not_done else R.string.mark_as_done)) {
+                    onSetDone(!item.isDone)
+                }
             }
             if (!item.isDone) {
-                SheetAction(if (item.status == CalendarItemStatus.MISSED) "Reschedule missed session" else "Move to another day") {
+                val moveLabel = if (item.status == CalendarItemStatus.MISSED) R.string.reschedule_missed_session else R.string.move_to_another_day
+                SheetAction(stringResource(moveLabel)) {
                     showDatePicker = true
                 }
             }
-            if (item.eventId != null) SheetAction("Edit", onEdit)
-            SheetAction(if (item.isRecurring) "Remove this occurrence" else "Remove") { confirmRemove = true }
-            if (item.isRecurring) SheetAction("Delete entire series") { confirmDeleteSeries = true }
+            if (item.eventId != null) SheetAction(stringResource(R.string.edit), onEdit)
+            SheetAction(stringResource(if (item.isRecurring) R.string.remove_this_occurrence else R.string.remove)) { confirmRemove = true }
+            if (item.isRecurring) SheetAction(stringResource(R.string.delete_entire_series)) { confirmDeleteSeries = true }
         }
     }
 
@@ -531,9 +538,9 @@ private fun CalendarItemSheet(
     }
     if (confirmRemove) {
         ConfirmDialog(
-            title = "Remove from calendar?",
-            text = if (item.eventId == null) "This program day will be hidden from the calendar. Your program isn't changed." else "This can't be undone.",
-            confirmLabel = "Remove",
+            title = stringResource(R.string.remove_from_calendar_title),
+            text = stringResource(if (item.eventId == null) R.string.remove_program_day_message else R.string.cannot_be_undone),
+            confirmLabel = stringResource(R.string.remove),
             onConfirm = {
                 confirmRemove = false
                 onRemoveOccurrence()
@@ -543,9 +550,9 @@ private fun CalendarItemSheet(
     }
     if (confirmDeleteSeries) {
         ConfirmDialog(
-            title = "Delete series?",
-            text = "Every occurrence of this repeating event will be removed.",
-            confirmLabel = "Delete",
+            title = stringResource(R.string.delete_series_title),
+            text = stringResource(R.string.delete_series_message),
+            confirmLabel = stringResource(R.string.delete),
             onConfirm = {
                 confirmDeleteSeries = false
                 onDeleteSeries()
@@ -576,17 +583,12 @@ internal fun MoveDatePickerDialog(
             TextButton(
                 enabled = state.selectedDateMillis != null,
                 onClick = { state.selectedDateMillis?.let { onConfirm(Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).date) } },
-            ) { Text("OK") }
+            ) { Text(stringResource(R.string.ok)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     ) { DatePicker(state = state) }
 }
 
-internal fun formatMinutes(minutes: Int): String {
-    val hour = minutes / 60
-    val displayHour = if (hour % 12 == 0) 12 else hour % 12
-    return "%d:%02d %s".format(displayHour, minutes % 60, if (hour < 12) "AM" else "PM")
-}
 
 @Composable
 @ReadOnlyComposable

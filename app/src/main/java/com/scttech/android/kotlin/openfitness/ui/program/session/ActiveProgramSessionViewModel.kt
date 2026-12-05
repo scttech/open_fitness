@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.data.record.PersonalRecordTracker
 import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
 import com.scttech.android.kotlin.openfitness.data.repository.ProgramRepository
@@ -14,6 +15,7 @@ import com.scttech.android.kotlin.openfitness.domain.model.Program
 import com.scttech.android.kotlin.openfitness.domain.model.ProgramGoalType
 import com.scttech.android.kotlin.openfitness.domain.model.ProgramSession
 import com.scttech.android.kotlin.openfitness.ui.common.MotivationalMessages
+import com.scttech.android.kotlin.openfitness.ui.common.UiText
 import com.scttech.android.kotlin.openfitness.ui.common.timer.PhaseTimerController
 import com.scttech.android.kotlin.openfitness.ui.common.timer.TimerColorPrefs
 import com.scttech.android.kotlin.openfitness.ui.common.timer.TimerPhase
@@ -116,7 +118,7 @@ class ActiveProgramSessionViewModel @Inject constructor(
             }
             val restSeconds = state.program.config.restSeconds
             if (restSeconds > 0) {
-                restTimer.start(listOf(TimerPhase(TimerPhaseKind.REST, "Rest", restSeconds)))
+                restTimer.start(listOf(TimerPhase(TimerPhaseKind.REST, UiText.Resource(R.string.rest), restSeconds)))
             }
         }
     }

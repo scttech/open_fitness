@@ -64,10 +64,10 @@ object StarterTemplates {
                 restBetweenCyclesSeconds = 60,
             ),
             exercises = listOf(
-                WorkoutExercise(order = 0, name = "Push-Up"),
-                WorkoutExercise(order = 1, name = "Air Squat"),
+                WorkoutExercise(order = 0, name = ExerciseNames.PUSH_UP),
+                WorkoutExercise(order = 1, name = ExerciseNames.AIR_SQUAT),
                 WorkoutExercise(order = 2, name = "Mountain Climber"),
-                WorkoutExercise(order = 3, name = "Plank"),
+                WorkoutExercise(order = 3, name = ExerciseNames.PLANK),
             ),
             notes = "4 exercises per round, 20s work / 10s rest between exercises, 60s rest between rounds, 4 rounds.",
             isTemplate = true,
@@ -93,12 +93,12 @@ object StarterTemplates {
             name = "Push-Up Endurance Grease",
             style = WorkoutStyle.GREASE_THE_GROOVE,
             styleConfig = WorkoutStyleConfig.GreaseTheGroove(
-                exerciseName = "Push-Up",
+                exerciseName = ExerciseNames.PUSH_UP,
                 repsPerSet = 10,
                 targetSetsPerDay = 8,
                 minRestMinutesBetweenSets = 20,
             ),
-            exercises = listOf(WorkoutExercise(order = 0, name = "Push-Up", targetReps = 10)),
+            exercises = listOf(WorkoutExercise(order = 0, name = ExerciseNames.PUSH_UP, targetReps = 10)),
             notes = "10 submaximal reps spread across the day.",
             isTemplate = true,
             createdAt = TEMPLATE_EPOCH,
@@ -113,7 +113,7 @@ object StarterTemplates {
                 stepReps = 2,
                 peakReps = 10,
             ),
-            exercises = listOf(WorkoutExercise(order = 0, name = "Kettlebell Swing")),
+            exercises = listOf(WorkoutExercise(order = 0, name = ExerciseNames.KETTLEBELL_SWING)),
             notes = "2-4-6-8-10-8-6-4-2 reps, resting as needed between sets.",
             isTemplate = true,
             createdAt = TEMPLATE_EPOCH,
@@ -128,7 +128,7 @@ object StarterTemplates {
                 stepReps = 1,
                 peakReps = 10,
             ),
-            exercises = listOf(WorkoutExercise(order = 0, name = "Burpee")),
+            exercises = listOf(WorkoutExercise(order = 0, name = ExerciseNames.BURPEE)),
             notes = "Climb 1 rep at a time up to 10.",
             isTemplate = true,
             createdAt = TEMPLATE_EPOCH,
@@ -139,8 +139,8 @@ object StarterTemplates {
             style = WorkoutStyle.DENSITY,
             styleConfig = WorkoutStyleConfig.Density(durationMinutes = 15, targetRounds = null),
             exercises = listOf(
-                WorkoutExercise(order = 0, name = "Air Squat", targetReps = 10),
-                WorkoutExercise(order = 1, name = "Push-Up", targetReps = 10),
+                WorkoutExercise(order = 0, name = ExerciseNames.AIR_SQUAT, targetReps = 10),
+                WorkoutExercise(order = 1, name = ExerciseNames.PUSH_UP, targetReps = 10),
                 WorkoutExercise(order = 2, name = "Sit-Up", targetReps = 10),
             ),
             notes = "As many quality rounds as possible in 15 minutes.",
@@ -187,7 +187,7 @@ object StarterTemplates {
                 repsPerSet = 3,
                 deloadEverySessions = null,
             ),
-            exercises = listOf(WorkoutExercise(order = 0, name = "Deadlift", targetReps = 3)),
+            exercises = listOf(WorkoutExercise(order = 0, name = ExerciseNames.DEADLIFT, targetReps = 3)),
             notes = "4 sets of 3, adding 15kg each set.",
             isTemplate = true,
             createdAt = TEMPLATE_EPOCH,
@@ -198,9 +198,9 @@ object StarterTemplates {
             style = WorkoutStyle.EMOM,
             styleConfig = WorkoutStyleConfig.Emom(repGoal = 12, rounds = 4, restBetweenRoundsSeconds = 30),
             exercises = listOf(
-                WorkoutExercise(order = 0, name = "Kettlebell Swing"),
-                WorkoutExercise(order = 1, name = "Push-Up"),
-                WorkoutExercise(order = 2, name = "Air Squat"),
+                WorkoutExercise(order = 0, name = ExerciseNames.KETTLEBELL_SWING),
+                WorkoutExercise(order = 1, name = ExerciseNames.PUSH_UP),
+                WorkoutExercise(order = 2, name = ExerciseNames.AIR_SQUAT),
             ),
             notes = "Every minute on the minute: hit 12 reps of each exercise, rest what's left, 4 rounds through.",
             isTemplate = true,
@@ -212,13 +212,13 @@ object StarterTemplates {
             style = WorkoutStyle.FOLLOW_ALONG,
             styleConfig = WorkoutStyleConfig.FollowAlong(defaultRestSeconds = 15),
             exercises = followAlongSequence(
-                "Jumping Jack" to 40, "Rest" to 15,
-                "Push-Up" to 40, "Rest" to 15,
-                "Air Squat" to 40, "Rest" to 15,
-                "Mountain Climber" to 40, "Rest" to 15,
-                "Plank" to 40, "Rest" to 15,
-                "Burpee" to 40, "Rest" to 20,
-                "Lunge" to 40, "Rest" to 15,
+                "Jumping Jack" to 40, REST to 15,
+                ExerciseNames.PUSH_UP to 40, REST to 15,
+                ExerciseNames.AIR_SQUAT to 40, REST to 15,
+                "Mountain Climber" to 40, REST to 15,
+                ExerciseNames.PLANK to 40, REST to 15,
+                ExerciseNames.BURPEE to 40, REST to 20,
+                ExerciseNames.LUNGE to 40, REST to 15,
                 "Bicycle Crunch" to 40,
             ),
             notes = "No equipment needed - work through each move for 40s, with rest wherever it's placed.",
@@ -231,11 +231,11 @@ object StarterTemplates {
             style = WorkoutStyle.FOLLOW_ALONG,
             styleConfig = WorkoutStyleConfig.FollowAlong(defaultRestSeconds = 15),
             exercises = followAlongSequence(
-                "Goblet Squat" to 40, "Rest" to 15,
-                "Dumbbell Shoulder Press" to 40, "Rest" to 15,
-                "Single-Arm Dumbbell Row" to 40, "Rest" to 15,
-                "Dumbbell Bicep Curl" to 40, "Rest" to 15,
-                "Dumbbell Fly" to 40, "Rest" to 15,
+                ExerciseNames.GOBLET_SQUAT to 40, REST to 15,
+                ExerciseNames.DUMBBELL_SHOULDER_PRESS to 40, REST to 15,
+                "Single-Arm Dumbbell Row" to 40, REST to 15,
+                "Dumbbell Bicep Curl" to 40, REST to 15,
+                "Dumbbell Fly" to 40, REST to 15,
                 "Dumbbell Shrug" to 40,
             ),
             notes = "A pair of dumbbells, one move at a time.",
@@ -248,11 +248,11 @@ object StarterTemplates {
             style = WorkoutStyle.FOLLOW_ALONG,
             styleConfig = WorkoutStyleConfig.FollowAlong(defaultRestSeconds = 15),
             exercises = followAlongSequence(
-                "Kettlebell Swing" to 40, "Rest" to 15,
-                "Goblet Squat" to 40, "Rest" to 15,
-                "Kettlebell Clean" to 40, "Rest" to 15,
-                "Turkish Get-Up" to 60, "Rest" to 20,
-                "Kettlebell Snatch" to 40, "Rest" to 15,
+                ExerciseNames.KETTLEBELL_SWING to 40, REST to 15,
+                ExerciseNames.GOBLET_SQUAT to 40, REST to 15,
+                "Kettlebell Clean" to 40, REST to 15,
+                "Turkish Get-Up" to 60, REST to 20,
+                "Kettlebell Snatch" to 40, REST to 15,
                 "Clean and Press" to 40,
             ),
             notes = "Just one kettlebell - Turkish Get-Up runs longer since it's a slower, more technical move.",
@@ -265,11 +265,11 @@ object StarterTemplates {
             style = WorkoutStyle.FOLLOW_ALONG,
             styleConfig = WorkoutStyleConfig.FollowAlong(defaultRestSeconds = 15),
             exercises = followAlongSequence(
-                "Mace 360 Swing" to 40, "Rest" to 15,
-                "Mace 10-to-2 Swing" to 40, "Rest" to 15,
-                "Mace Squat" to 40, "Rest" to 15,
-                "Mace Front Raise (Around the World)" to 40, "Rest" to 15,
-                "Mace 360 Swing" to 40, "Rest" to 15,
+                "Mace 360 Swing" to 40, REST to 15,
+                "Mace 10-to-2 Swing" to 40, REST to 15,
+                "Mace Squat" to 40, REST to 15,
+                "Mace Front Raise (Around the World)" to 40, REST to 15,
+                "Mace 360 Swing" to 40, REST to 15,
                 "Mace 10-to-2 Swing" to 40,
             ),
             notes = "One mace, both sides - the swings repeat a second time to cover the other side.",
@@ -281,9 +281,12 @@ object StarterTemplates {
     /** Builds an ordered Follow Along exercise list from (name, seconds) pairs - "Rest" names become rest steps. */
     internal fun followAlongSequence(vararg steps: Pair<String, Int>): List<WorkoutExercise> =
         steps.mapIndexed { index, (name, seconds) ->
-            val isRest = name == "Rest"
+            val isRest = name == REST
             WorkoutExercise(order = index, name = name, targetDurationSeconds = seconds, isRest = isRest)
         }
 
     private val TEMPLATE_EPOCH = Instant.fromEpochMilliseconds(0L)
 }
+
+/** Marks a rest step in [StarterTemplates.followAlongSequence]: `ExerciseNames.PUSH_UP to 40, REST to 15`. */
+internal const val REST = WorkoutExercise.REST_STEP_NAME

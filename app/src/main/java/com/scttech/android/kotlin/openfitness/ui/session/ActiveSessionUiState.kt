@@ -5,6 +5,7 @@ import com.scttech.android.kotlin.openfitness.domain.model.WorkoutExercise
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutStyle
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutStyleConfig
 import com.scttech.android.kotlin.openfitness.domain.record.PersonalRecord
+import com.scttech.android.kotlin.openfitness.ui.common.UiText
 import com.scttech.android.kotlin.openfitness.ui.common.timer.PhaseTimerState
 
 sealed interface ActiveSessionUiState {
@@ -16,7 +17,7 @@ sealed interface ActiveSessionUiState {
         val timerState: PhaseTimerState,
         val isFinished: Boolean,
         /** Set once [isFinished], so the screen can send the user off on a high note. */
-        val completionMessage: String? = null,
+        val completionMessage: UiText? = null,
     ) : ActiveSessionUiState
 
     /** Used for the three set-by-set logging styles: Grease the Groove, Pyramid, Step-Loading. */
@@ -25,7 +26,7 @@ sealed interface ActiveSessionUiState {
         val style: WorkoutStyle,
         val exerciseName: String,
         val exerciseId: Long?,
-        val targetDescription: String,
+        val targetDescription: UiText,
         val nextSetTargetReps: Int?,
         val nextSetTargetWeightKg: Double?,
         val loggedSets: List<PerformedSet>,
@@ -33,7 +34,7 @@ sealed interface ActiveSessionUiState {
         val weightInput: String,
         val isFinished: Boolean,
         /** Set once [isFinished], so the screen can send the user off on a high note. */
-        val completionMessage: String? = null,
+        val completionMessage: UiText? = null,
         /** Null for Grease the Groove, which has no fixed session-length - only a daily target. */
         val totalSets: Int? = null,
         /** Non-null while resting between sets; the rest duration behind it lives in [WorkoutStyleConfig]. */
@@ -51,7 +52,7 @@ sealed interface ActiveSessionUiState {
         val isRunning: Boolean,
         val isFinished: Boolean,
         /** Set once [isFinished], so the screen can send the user off on a high note. */
-        val completionMessage: String? = null,
+        val completionMessage: UiText? = null,
     ) : ActiveSessionUiState
 
     data class EmomSession(
@@ -60,7 +61,7 @@ sealed interface ActiveSessionUiState {
         val timerState: PhaseTimerState,
         val isFinished: Boolean,
         /** Set once [isFinished], so the screen can send the user off on a high note. */
-        val completionMessage: String? = null,
+        val completionMessage: UiText? = null,
     ) : ActiveSessionUiState
 
     data class FollowAlongSession(
@@ -68,6 +69,6 @@ sealed interface ActiveSessionUiState {
         val timerState: PhaseTimerState,
         val isFinished: Boolean,
         /** Set once [isFinished], so the screen can send the user off on a high note. */
-        val completionMessage: String? = null,
+        val completionMessage: UiText? = null,
     ) : ActiveSessionUiState
 }

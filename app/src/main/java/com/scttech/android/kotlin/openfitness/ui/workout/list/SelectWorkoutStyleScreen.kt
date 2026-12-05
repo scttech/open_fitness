@@ -18,8 +18,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutStyle
+import com.scttech.android.kotlin.openfitness.ui.common.descriptionRes
+import com.scttech.android.kotlin.openfitness.ui.common.labelRes
 
 @Composable
 internal fun SelectWorkoutStyleRoute(
@@ -31,10 +35,10 @@ internal fun SelectWorkoutStyleRoute(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Choose a Workout Style") },
+                title = { Text(stringResource(R.string.choose_a_workout_style)) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -60,9 +64,9 @@ private fun WorkoutStyleCard(
 ) {
     Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(style.displayName, style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(style.labelRes), style = MaterialTheme.typography.titleLarge)
             Text(
-                style.shortDescription,
+                stringResource(style.descriptionRes),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

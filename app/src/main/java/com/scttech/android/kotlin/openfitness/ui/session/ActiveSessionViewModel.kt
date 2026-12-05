@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
 import com.scttech.android.kotlin.openfitness.data.record.PersonalRecordTracker
 import com.scttech.android.kotlin.openfitness.data.repository.SessionRepository
@@ -18,6 +19,7 @@ import com.scttech.android.kotlin.openfitness.domain.model.WorkoutSession
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutStyle
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutStyleConfig
 import com.scttech.android.kotlin.openfitness.ui.common.MotivationalMessages
+import com.scttech.android.kotlin.openfitness.ui.common.UiText
 import com.scttech.android.kotlin.openfitness.ui.common.timer.PhaseTimerController
 import com.scttech.android.kotlin.openfitness.ui.common.timer.PhaseTimerState
 import com.scttech.android.kotlin.openfitness.ui.common.timer.TimerColorPrefs
@@ -170,7 +172,11 @@ class ActiveSessionViewModel @Inject constructor(
             style = WorkoutStyle.GREASE_THE_GROOVE,
             exerciseName = config.exerciseName,
             exerciseId = workout.exercises.firstOrNull()?.exerciseId,
-            targetDescription = "${config.repsPerSet} reps, target ${config.targetSetsPerDay} sets today",
+            targetDescription = UiText.Resource(
+                R.string.gtg_target,
+                UiText.Plural(R.plurals.reps_count, config.repsPerSet),
+                UiText.Plural(R.plurals.sets_count, config.targetSetsPerDay),
+            ),
             nextSetTargetReps = config.repsPerSet,
             nextSetTargetWeightKg = null,
             loggedSets = emptyList(),
@@ -186,7 +192,7 @@ class ActiveSessionViewModel @Inject constructor(
                 style = WorkoutStyle.PYRAMID,
                 exerciseName = workout.exercises.firstOrNull()?.name ?: workout.name,
                 exerciseId = workout.exercises.firstOrNull()?.exerciseId,
-                targetDescription = "Scheme: ${scheme.joinToString("-")} reps",
+                targetDescription = UiText.Resource(R.string.pyramid_scheme, scheme.joinToString("-")),
                 nextSetTargetReps = scheme.firstOrNull(),
                 nextSetTargetWeightKg = null,
                 loggedSets = emptyList(),
@@ -201,7 +207,11 @@ class ActiveSessionViewModel @Inject constructor(
             style = WorkoutStyle.STEP_LOADING,
             exerciseName = workout.exercises.firstOrNull()?.name ?: workout.name,
             exerciseId = workout.exercises.firstOrNull()?.exerciseId,
-            targetDescription = "${config.setCount} sets × ${config.repsPerSet} reps",
+            targetDescription = UiText.Resource(
+                R.string.step_loading_target,
+                UiText.Plural(R.plurals.sets_count, config.setCount),
+                UiText.Plural(R.plurals.reps_count, config.repsPerSet),
+            ),
             nextSetTargetReps = config.repsPerSet,
             nextSetTargetWeightKg = config.weightForSet(0),
             loggedSets = emptyList(),
@@ -237,17 +247,20 @@ class ActiveSessionViewModel @Inject constructor(
         val phases = mutableListOf<TimerPhase>()
         for (cycle in 1..config.cycles) {
             for (round in 1..config.roundsPerCycle) {
-                val roundLabel = "Round $round/${config.roundsPerCycle}" +
-                    if (config.cycles > 1) " · Cycle $cycle/${config.cycles}" else ""
+                val roundLabel = if (config.cycles > 1) {
+                    UiText.Resource(R.string.round_and_cycle, round, config.roundsPerCycle, cycle, config.cycles)
+                } else {
+                    UiText.Resource(R.string.round_of, round, config.roundsPerCycle)
+                }
                 exercises.forEachIndexed { index, exercise ->
-                    phases += TimerPhase(TimerPhaseKind.WORK, exercise.name, config.workSeconds, roundLabel, exercise.exerciseId)
+                    phases += TimerPhase(TimerPhaseKind.WORK, UiText.Raw(exercise.name), config.workSeconds, roundLabel, exercise.exerciseId)
                     if (index < exercises.lastIndex) {
-                        phases += TimerPhase(TimerPhaseKind.REST, "Rest", config.restSeconds, roundLabel)
+                        phases += TimerPhase(TimerPhaseKind.REST, UiText.Resource(R.string.rest), config.restSeconds, roundLabel)
                     }
                 }
                 val isLastRoundOfLastCycle = cycle == config.cycles && round == config.roundsPerCycle
                 if (!isLastRoundOfLastCycle) {
-                    phases += TimerPhase(TimerPhaseKind.REST, "Round rest", config.restBetweenCyclesSeconds, roundLabel)
+                    phases += TimerPhase(TimerPhaseKind.REST, UiText.Resource(R.string.round_rest), config.restBetweenCyclesSeconds, roundLabel)
                 }
             }
         }
@@ -290,12 +303,12 @@ class ActiveSessionViewModel @Inject constructor(
     private fun buildEmomPhases(config: WorkoutStyleConfig.Emom, exercises: List<WorkoutExercise>): List<TimerPhase> {
         val phases = mutableListOf<TimerPhase>()
         for (round in 1..config.rounds) {
-            val roundLabel = "Round $round/${config.rounds} · Goal: ${config.repGoal} reps"
+            val roundLabel = UiText.Plural(R.plurals.emom_round, config.repGoal, round, config.rounds, config.repGoal)
             exercises.forEach { exercise ->
-                phases += TimerPhase(TimerPhaseKind.WORK, exercise.name, EMOM_MINUTE_SECONDS, roundLabel, exercise.exerciseId)
+                phases += TimerPhase(TimerPhaseKind.WORK, UiText.Raw(exercise.name), EMOM_MINUTE_SECONDS, roundLabel, exercise.exerciseId)
             }
             if (round < config.rounds) {
-                phases += TimerPhase(TimerPhaseKind.REST, "Rest", config.restBetweenRoundsSeconds, roundLabel)
+                phases += TimerPhase(TimerPhaseKind.REST, UiText.Resource(R.string.rest), config.restBetweenRoundsSeconds, roundLabel)
             }
         }
         return phases
@@ -332,9 +345,9 @@ class ActiveSessionViewModel @Inject constructor(
     /** One phase per step, in order - no rounds/cycles multiplication, since each step already carries its own duration. */
     private fun buildFollowAlongPhases(exercises: List<WorkoutExercise>): List<TimerPhase> = exercises.map { exercise ->
         if (exercise.isRest) {
-            TimerPhase(TimerPhaseKind.REST, "Rest", exercise.targetDurationSeconds ?: 0)
+            TimerPhase(TimerPhaseKind.REST, UiText.Resource(R.string.rest), exercise.targetDurationSeconds ?: 0)
         } else {
-            TimerPhase(TimerPhaseKind.WORK, exercise.name, exercise.targetDurationSeconds ?: 30, exerciseId = exercise.exerciseId)
+            TimerPhase(TimerPhaseKind.WORK, UiText.Raw(exercise.name), exercise.targetDurationSeconds ?: 30, exerciseId = exercise.exerciseId)
         }
     }
 
@@ -445,7 +458,7 @@ class ActiveSessionViewModel @Inject constructor(
             }
             val restSeconds = restSecondsFor(workout.styleConfig)
             if (restSeconds > 0) {
-                restTimer.start(listOf(TimerPhase(TimerPhaseKind.REST, "Rest", restSeconds)))
+                restTimer.start(listOf(TimerPhase(TimerPhaseKind.REST, UiText.Resource(R.string.rest), restSeconds)))
             }
         }
     }

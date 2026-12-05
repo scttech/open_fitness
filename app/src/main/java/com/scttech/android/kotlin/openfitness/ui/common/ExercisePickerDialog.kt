@@ -25,10 +25,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.model.Exercise
+import com.scttech.android.kotlin.openfitness.ui.common.categoryAndEquipment
 import com.scttech.android.kotlin.openfitness.ui.exercise.list.ExerciseListUiState
 import com.scttech.android.kotlin.openfitness.ui.exercise.list.ExerciseListViewModel
 
@@ -49,7 +52,7 @@ fun ExercisePickerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
-        title = { Text("Pick an exercise") },
+        title = { Text(stringResource(R.string.pick_an_exercise)) },
         text = {
             Column {
                 OutlinedTextField(
@@ -58,7 +61,7 @@ fun ExercisePickerDialog(
                         query = it
                         viewModel.updateQuery(it)
                     },
-                    label = { Text("Search") },
+                    label = { Text(stringResource(R.string.search)) },
                     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -84,7 +87,7 @@ fun ExercisePickerDialog(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
-                                    "${exercise.category.displayName} · ${exercise.equipment.displayName}",
+                                    categoryAndEquipment(exercise.category, exercise.equipment),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
@@ -97,7 +100,7 @@ fun ExercisePickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
 }

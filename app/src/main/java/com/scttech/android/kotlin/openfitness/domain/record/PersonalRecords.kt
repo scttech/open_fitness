@@ -9,13 +9,13 @@ import com.scttech.android.kotlin.openfitness.domain.model.WorkoutSession
 import kotlinx.datetime.Instant
 
 /** The kinds of best a profile can set on an exercise. */
-enum class RecordKind(val label: String) {
+enum class RecordKind {
     /** Most reps in one set with no added weight: push-ups, pull-ups, and the like. */
-    MOST_REPS("Most reps"),
-    HEAVIEST_WEIGHT("Heaviest weight"),
+    MOST_REPS,
+    HEAVIEST_WEIGHT,
 
     /** Epley estimate, weight × (1 + reps / 30), from sets of up to [MAX_REPS_FOR_ESTIMATE] reps. */
-    ESTIMATED_ONE_REP_MAX("Estimated 1-rep max"),
+    ESTIMATED_ONE_REP_MAX,
 }
 
 /** One completed set from history, flattened out of whichever session logged it. */

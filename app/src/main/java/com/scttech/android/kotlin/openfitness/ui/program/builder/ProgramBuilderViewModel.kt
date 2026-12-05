@@ -1,9 +1,11 @@
 package com.scttech.android.kotlin.openfitness.ui.program.builder
 
+import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
 import com.scttech.android.kotlin.openfitness.data.repository.ProgramRepository
 import com.scttech.android.kotlin.openfitness.domain.model.Exercise
@@ -15,6 +17,7 @@ import com.scttech.android.kotlin.openfitness.domain.model.RepStrategy
 import com.scttech.android.kotlin.openfitness.domain.model.RepStrategyConfig
 import com.scttech.android.kotlin.openfitness.ui.navigation.ProgramBuilderRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,6 +34,7 @@ class ProgramBuilderViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val programRepository: ProgramRepository,
     private val profileRepository: ProfileRepository,
+    @param:ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     private val route: ProgramBuilderRoute = savedStateHandle.toRoute()
@@ -124,7 +128,8 @@ class ProgramBuilderViewModel @Inject constructor(
     }
 
     fun pickExercise(exercise: Exercise) = updateLoaded {
-        val newName = if (name.isBlank()) "${exercise.name} Goal" else name
+        // A starting name the user can change; it is saved, so it is written in their language now.
+        val newName = name.ifBlank { context.getString(R.string.default_program_name, exercise.name) }
         copy(exerciseId = exercise.id, exerciseName = exercise.name, name = newName)
     }
 

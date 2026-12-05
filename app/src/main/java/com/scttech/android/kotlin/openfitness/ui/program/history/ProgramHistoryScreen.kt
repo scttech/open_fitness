@@ -20,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,7 +36,10 @@ import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLa
 import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
 import com.patrykandpatrick.vico.compose.common.ProvideVicoTheme
 import com.patrykandpatrick.vico.compose.m3.common.rememberM3VicoTheme
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
+import com.scttech.android.kotlin.openfitness.ui.common.amount
+import com.scttech.android.kotlin.openfitness.ui.common.unitRes
 
 @Composable
 internal fun ProgramHistoryRoute(
@@ -57,10 +61,10 @@ internal fun ProgramHistoryScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Program history") },
+                title = { Text(stringResource(R.string.program_history)) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -70,7 +74,9 @@ internal fun ProgramHistoryScreen(
             ProgramHistoryUiState.Loading, ProgramHistoryUiState.NotFound ->
                 FullScreenLoading(Modifier.padding(padding))
             is ProgramHistoryUiState.Success -> {
-                val unit = uiState.program.goalType.unitLabel
+                val goalType = uiState.program.goalType
+                val unit = stringResource(goalType.unitRes)
+                val none = stringResource(R.string.no_value)
                 Column(
                     modifier = Modifier
                         .padding(padding)
@@ -80,14 +86,14 @@ internal fun ProgramHistoryScreen(
                 ) {
                     Text(uiState.program.name, style = MaterialTheme.typography.headlineSmall)
 
-                    Text("Personal bests", style = MaterialTheme.typography.titleLarge)
-                    Text("Highest session total: ${uiState.bestSessionTotal?.let { "$it $unit" } ?: "—"}")
-                    Text("Highest single set: ${uiState.bestSingleSet?.let { "$it $unit" } ?: "—"}")
+                    Text(stringResource(R.string.personal_bests), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.highest_session_total, uiState.bestSessionTotal?.let { goalType.amount(it) } ?: none))
+                    Text(stringResource(R.string.highest_single_set, uiState.bestSingleSet?.let { goalType.amount(it) } ?: none))
 
-                    Text("Test results ($unit)", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.test_results_with_unit, unit), style = MaterialTheme.typography.titleLarge)
                     if (uiState.tests.isEmpty()) {
                         Text(
-                            "Record a test to start charting your results.",
+                            stringResource(R.string.test_chart_empty),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     } else {
@@ -99,10 +105,10 @@ internal fun ProgramHistoryScreen(
                         )
                     }
 
-                    Text("Total ${uiState.program.exerciseName} $unit per session", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.total_per_session, uiState.program.exerciseName, unit), style = MaterialTheme.typography.titleLarge)
                     if (uiState.sessionTotals.isEmpty()) {
                         Text(
-                            "Complete a session to start charting your totals.",
+                            stringResource(R.string.session_chart_empty),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     } else {

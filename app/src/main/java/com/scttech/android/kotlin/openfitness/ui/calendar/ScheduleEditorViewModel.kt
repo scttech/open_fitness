@@ -142,7 +142,8 @@ class ScheduleEditorViewModel @Inject constructor(
             val title = state.title.ifBlank {
                 state.workouts.firstOrNull { it.id == state.workoutId }?.name
                     ?: state.programs.firstOrNull { it.id == state.programId }?.name
-                    ?: "Scheduled event"
+                    // Left blank: the calendar and reminders show "Scheduled event" in the current language.
+                    ?: ""
             }
             scheduleRepository.saveEvent(
                 base.copy(

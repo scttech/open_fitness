@@ -1,5 +1,6 @@
 package com.scttech.android.kotlin.openfitness.ui.exercise.builder
 
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,12 +29,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.model.ExerciseCategory
 import com.scttech.android.kotlin.openfitness.domain.model.ExerciseEquipment
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
+import com.scttech.android.kotlin.openfitness.ui.common.labelRes
 
 @Composable
 internal fun ExerciseBuilderRoute(
@@ -77,15 +81,18 @@ internal fun ExerciseBuilderScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(if (uiState is ExerciseBuilderUiState.Loaded && uiState.exerciseId != 0L) "Edit Exercise" else "New Exercise") },
+                title = {
+                    val isEditing = uiState is ExerciseBuilderUiState.Loaded && uiState.exerciseId != 0L
+                    Text(stringResource(if (isEditing) R.string.edit_exercise else R.string.new_exercise_title))
+                },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
                     if (uiState is ExerciseBuilderUiState.Loaded) {
-                        TextButton(onClick = onSave, enabled = uiState.canSave) { Text("Save") }
+                        TextButton(onClick = onSave, enabled = uiState.canSave) { Text(stringResource(R.string.save)) }
                     }
                 },
             )
@@ -104,24 +111,24 @@ internal fun ExerciseBuilderScreen(
                     OutlinedTextField(
                         value = uiState.name,
                         onValueChange = onNameChange,
-                        label = { Text("Exercise name") },
+                        label = { Text(stringResource(R.string.exercise_name)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                     )
 
                     EnumDropdown(
-                        label = "Category",
+                        label = stringResource(R.string.category),
                         options = ExerciseCategory.entries,
                         selected = uiState.category,
-                        displayName = { it.displayName },
+                        displayName = { it.labelRes },
                         onSelected = onCategoryChange,
                     )
 
                     EnumDropdown(
-                        label = "Equipment",
+                        label = stringResource(R.string.equipment),
                         options = ExerciseEquipment.entries,
                         selected = uiState.equipment,
-                        displayName = { it.displayName },
+                        displayName = { it.labelRes },
                         onSelected = onEquipmentChange,
                     )
 
@@ -130,13 +137,13 @@ internal fun ExerciseBuilderScreen(
                     OutlinedTextField(
                         value = uiState.formNotes,
                         onValueChange = onFormNotesChange,
-                        label = { Text("Form notes") },
+                        label = { Text(stringResource(R.string.form_notes)) },
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 4,
                     )
 
                     Button(onClick = onSave, enabled = uiState.canSave, modifier = Modifier.fillMaxWidth()) {
-                        Text("Save exercise")
+                        Text(stringResource(R.string.save_exercise))
                     }
                 }
             }
@@ -149,14 +156,15 @@ private fun <T> EnumDropdown(
     label: String,
     options: List<T>,
     selected: T,
-    displayName: (T) -> String,
+    /** The string resource naming an option. */
+    displayName: (T) -> Int,
     onSelected: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }, modifier = modifier.fillMaxWidth()) {
         OutlinedTextField(
-            value = displayName(selected),
+            value = stringResource(displayName(selected)),
             onValueChange = {},
             readOnly = true,
             label = { Text(label) },
@@ -166,7 +174,7 @@ private fun <T> EnumDropdown(
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             options.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(displayName(option)) },
+                    text = { Text(stringResource(displayName(option))) },
                     onClick = {
                         onSelected(option)
                         expanded = false

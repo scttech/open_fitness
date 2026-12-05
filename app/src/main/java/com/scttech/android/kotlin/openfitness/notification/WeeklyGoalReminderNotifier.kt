@@ -3,6 +3,7 @@ package com.scttech.android.kotlin.openfitness.notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.goal.WeeklyProgress
 import com.scttech.android.kotlin.openfitness.domain.model.AlertDestinationType
 import com.scttech.android.kotlin.openfitness.domain.model.Profile
@@ -20,10 +21,10 @@ class WeeklyGoalReminderNotifier @Inject constructor(
     fun ensureChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Weekly goal reminders",
+            context.getString(R.string.channel_weekly_goal),
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
-            description = "Lets you know when the week is running out before your weekly session goal is met."
+            description = context.getString(R.string.channel_weekly_goal_description)
         }
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
@@ -31,15 +32,21 @@ class WeeklyGoalReminderNotifier @Inject constructor(
     suspend fun showBehindReminder(profile: Profile, progress: WeeklyProgress) {
         val goal = progress.goal ?: return
         val toGo = progress.sessionsToGo
-        val sessions = if (toGo == 1) "1 more session" else "$toGo more sessions"
-        val days = if (progress.daysLeft == 1) "today is the last day of the week" else "${progress.daysLeft} days are left this week"
+        val resources = context.resources
+        val sessions = resources.getQuantityString(R.plurals.more_sessions_count, toGo, toGo)
+        val days = progress.daysLeft
+        val body = if (days == 1) {
+            resources.getString(R.string.weekly_goal_body_last_day, profile.name, sessions)
+        } else {
+            resources.getQuantityString(R.plurals.weekly_goal_body_days_left, days, days, profile.name, sessions)
+        }
         alertPoster.post(
             channelId = CHANNEL_ID,
             notificationTag = TAG,
             profileId = profile.id,
             dedupeKey = "weekly_goal_behind:${profile.id}:${progress.weekStart.toEpochDays()}",
-            title = "Weekly goal: ${progress.sessionsThisWeek} of $goal done",
-            body = "${profile.name}, $sessions to reach your goal, and $days.",
+            title = resources.getString(R.string.weekly_goal_title, progress.sessionsThisWeek, goal),
+            body = body,
             destinationType = AlertDestinationType.STATS,
             destinationId = null,
         )

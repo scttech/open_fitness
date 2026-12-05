@@ -27,11 +27,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.model.Program
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
+import com.scttech.android.kotlin.openfitness.ui.common.amount
 
 @Composable
 internal fun ProgramListRoute(
@@ -65,15 +68,15 @@ internal fun ProgramListScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Programs") },
+                title = { Text(stringResource(R.string.programs)) },
                 actions = {
-                    TextButton(onClick = onBrowseStarters) { Text("Starters") }
+                    TextButton(onClick = onBrowseStarters) { Text(stringResource(R.string.starters)) }
                 },
             )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onNewProgram) {
-                Icon(Icons.Filled.Add, contentDescription = "New program")
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.new_program))
             }
         },
     ) { padding ->
@@ -87,11 +90,11 @@ internal fun ProgramListScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
-                            "No programs yet. Tap + to set a goal like \"100 push-ups\", or start from a ready-made program or multi-week plan.",
+                            stringResource(R.string.no_programs_hint),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Button(onClick = onBrowseStarters) { Text("Browse starter programs") }
+                        Button(onClick = onBrowseStarters) { Text(stringResource(R.string.browse_starter_programs)) }
                     }
                 } else {
                     LazyColumn(
@@ -126,13 +129,13 @@ private fun ProgramRow(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(program.name, style = MaterialTheme.typography.titleLarge)
                     Text(
-                        "Goal: ${program.goalTarget} ${program.goalType.unitLabel} · ${program.exerciseName}",
+                        stringResource(R.string.program_goal_list_summary, program.goalType.amount(program.goalTarget), program.exerciseName),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 IconButton(onClick = onDelete) {
-                    Icon(Icons.Filled.Delete, contentDescription = "Delete ${program.name}")
+                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete_item, program.name))
                 }
             }
             val lastResult = program.lastTestResult
@@ -140,13 +143,13 @@ private fun ProgramRow(
                 val progress = (lastResult.toFloat() / program.goalTarget).coerceIn(0f, 1f)
                 LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
                 Text(
-                    "Last test: $lastResult ${program.goalType.unitLabel}",
+                    stringResource(R.string.last_test, program.goalType.amount(lastResult)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
                 Text(
-                    "No test recorded yet",
+                    stringResource(R.string.no_test_recorded_yet),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -1,5 +1,6 @@
 package com.scttech.android.kotlin.openfitness.ui.common
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +19,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.scttech.android.kotlin.openfitness.R
 
 @Composable
 fun FullScreenLoading(modifier: Modifier = Modifier) {
@@ -45,7 +48,7 @@ fun EmptyState(
 fun ConfirmDialog(
     title: String,
     text: String,
-    confirmLabel: String = "Confirm",
+    confirmLabel: String = stringResource(R.string.confirm),
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -57,7 +60,7 @@ fun ConfirmDialog(
             TextButton(onClick = onConfirm) { Text(confirmLabel) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
 }
@@ -67,26 +70,26 @@ fun ConfirmDialog(
 fun RestGuidanceDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("How much rest do I need?") },
+        title = { Text(stringResource(R.string.how_much_rest_do_i_need)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                RestGuidanceRow("Muscular Endurance", "30–60 seconds between sets")
-                RestGuidanceRow("Hypertrophy", "30–90 seconds between sets")
-                RestGuidanceRow("Strength & Power", "At least 2 minutes between sets")
-                RestGuidanceRow("1-Rep Max Testing", "Up to 5 minutes for full recovery")
+                RestGuidanceRow(R.string.goal_muscular_endurance, R.string.rest_guidance_endurance)
+                RestGuidanceRow(R.string.goal_hypertrophy, R.string.rest_guidance_hypertrophy)
+                RestGuidanceRow(R.string.goal_strength_power, R.string.rest_guidance_strength)
+                RestGuidanceRow(R.string.goal_one_rep_max_testing, R.string.rest_guidance_max_testing)
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Got it") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.got_it)) }
         },
     )
 }
 
 @Composable
-private fun RestGuidanceRow(label: String, detail: String) {
+private fun RestGuidanceRow(@StringRes label: Int, @StringRes detail: Int) {
     Column {
-        Text(label, style = MaterialTheme.typography.titleSmall)
-        Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(label), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(detail), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -95,17 +98,17 @@ private fun RestGuidanceRow(label: String, detail: String) {
 fun SetsRepsGuidanceDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("How many sets and reps do I need?") },
+        title = { Text(stringResource(R.string.how_many_sets_and_reps)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                RestGuidanceRow("Muscular Endurance", "2–3 sets of 15+ reps")
-                RestGuidanceRow("Hypertrophy", "3–4 sets of 8–12 reps")
-                RestGuidanceRow("Strength & Power", "3–5 sets of 3–6 reps")
-                RestGuidanceRow("1-Rep Max Testing", "Single all-out attempt after a full warm-up")
+                RestGuidanceRow(R.string.goal_muscular_endurance, R.string.sets_reps_guidance_endurance)
+                RestGuidanceRow(R.string.goal_hypertrophy, R.string.sets_reps_guidance_hypertrophy)
+                RestGuidanceRow(R.string.goal_strength_power, R.string.sets_reps_guidance_strength)
+                RestGuidanceRow(R.string.goal_one_rep_max_testing, R.string.sets_reps_guidance_max_testing)
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Got it") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.got_it)) }
         },
     )
 }
@@ -114,8 +117,8 @@ fun SetsRepsGuidanceDialog(onDismiss: () -> Unit) {
 fun TextInputDialog(
     title: String,
     initialValue: String = "",
-    label: String = "Name",
-    confirmLabel: String = "Save",
+    label: String = stringResource(R.string.name),
+    confirmLabel: String = stringResource(R.string.save),
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -140,7 +143,7 @@ fun TextInputDialog(
             ) { Text(confirmLabel) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
 }

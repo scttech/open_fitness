@@ -3,10 +3,12 @@ package com.scttech.android.kotlin.openfitness.ui.common.animation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.data.repository.ExerciseRepository
 import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -50,7 +52,7 @@ fun ExerciseAnimationFor(
     val clip = clips.resolve(exerciseId, exerciseName) ?: return
     ExerciseAnimationView(
         animationName = clip,
-        contentDescription = "Animated demonstration of $exerciseName",
+        contentDescription = stringResource(R.string.animated_demonstration_of, exerciseName),
         modifier = modifier,
     )
 }

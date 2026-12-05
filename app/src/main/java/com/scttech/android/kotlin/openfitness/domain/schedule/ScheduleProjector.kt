@@ -90,12 +90,6 @@ object ScheduleProjector {
                     date = day,
                     startMinutes = event.startMinutes,
                     title = event.title,
-                    subtitle = when (event.kind) {
-                        ScheduledEventKind.WORKOUT -> "Workout"
-                        ScheduledEventKind.PROGRAM_SESSION -> "Program session"
-                        ScheduledEventKind.PROGRAM_TEST -> "Program test"
-                        ScheduledEventKind.CUSTOM -> "Custom"
-                    },
                     type = when (event.kind) {
                         ScheduledEventKind.WORKOUT -> CalendarItemType.WORKOUT
                         ScheduledEventKind.PROGRAM_SESSION -> CalendarItemType.PROGRAM_SESSION
@@ -130,10 +124,10 @@ object ScheduleProjector {
                             date = day,
                             startMinutes = null,
                             title = program.name,
-                            subtitle = "Program workout · ${program.exerciseName}",
                             type = CalendarItemType.PROGRAM_SESSION,
                             status = statusFor(key in completedProgramDays, day),
                             programId = program.id,
+                            exerciseName = program.exerciseName,
                         )
                     }
                     ProgramDayType.TEST -> {
@@ -144,11 +138,11 @@ object ScheduleProjector {
                             items += CalendarItem(
                                 date = day,
                                 startMinutes = null,
-                                title = "Test: ${program.name}",
-                                subtitle = "Max-effort ${program.exerciseName} test",
+                                title = program.name,
                                 type = CalendarItemType.PROGRAM_TEST,
                                 status = statusFor(tested, day),
                                 programId = program.id,
+                                exerciseName = program.exerciseName,
                             )
                         }
                     }
@@ -162,11 +156,11 @@ object ScheduleProjector {
                     items += CalendarItem(
                         date = day,
                         startMinutes = null,
-                        title = "Test: ${program.name}",
-                        subtitle = "Max-effort ${program.exerciseName} test",
+                        title = program.name,
                         type = CalendarItemType.PROGRAM_TEST,
                         status = CalendarItemStatus.DONE,
                         programId = program.id,
+                        exerciseName = program.exerciseName,
                     )
                 }
             }

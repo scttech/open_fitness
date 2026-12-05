@@ -5,12 +5,12 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
 /** What a progress chart can plot for one exercise; weight metrics are kilograms, converted for display. */
-enum class ProgressMetric(val label: String, val isWeight: Boolean) {
-    BEST_SET_REPS("Best set", isWeight = false),
-    TOTAL_REPS("Total reps", isWeight = false),
-    ESTIMATED_ONE_REP_MAX("Est. 1-rep max", isWeight = true),
-    TOP_WEIGHT("Top weight", isWeight = true),
-    VOLUME("Volume", isWeight = true),
+enum class ProgressMetric(val isWeight: Boolean) {
+    BEST_SET_REPS(isWeight = false),
+    TOTAL_REPS(isWeight = false),
+    ESTIMATED_ONE_REP_MAX(isWeight = true),
+    TOP_WEIGHT(isWeight = true),
+    VOLUME(isWeight = true),
 }
 
 /** One day's value of a [ProgressMetric]. */

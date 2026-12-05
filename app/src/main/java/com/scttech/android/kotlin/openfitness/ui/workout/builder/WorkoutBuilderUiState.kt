@@ -2,6 +2,7 @@ package com.scttech.android.kotlin.openfitness.ui.workout.builder
 
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutExercise
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutStyle
+import com.scttech.android.kotlin.openfitness.ui.common.UiText
 
 /** One slot in a circuit-style workout (Tabata, Density, EMOM) - always picked from the exercise library. */
 data class CircuitExerciseField(
@@ -22,7 +23,7 @@ fun List<FollowAlongStepField>.toWorkoutExercises(): List<WorkoutExercise> =
         .mapIndexed { i, step ->
             WorkoutExercise(
                 order = i,
-                name = if (step.isRest) "Rest" else step.name,
+                name = if (step.isRest) WorkoutExercise.REST_STEP_NAME else step.name,
                 exerciseId = if (step.isRest) null else step.exerciseId,
                 targetDurationSeconds = step.seconds.toIntOrNull() ?: if (step.isRest) 15 else 30,
                 isRest = step.isRest,
@@ -43,7 +44,7 @@ sealed interface WorkoutBuilderUiState {
         val fields: StyleFormFields,
         val saved: Boolean = false,
         /** Set after a save attempt collides with an existing workout's name for this profile. */
-        val nameError: String? = null,
+        val nameError: UiText? = null,
     ) : WorkoutBuilderUiState {
         val usesCircuitExercises: Boolean get() = fields is StyleFormFields.TabataFields ||
             fields is StyleFormFields.DensityFields ||

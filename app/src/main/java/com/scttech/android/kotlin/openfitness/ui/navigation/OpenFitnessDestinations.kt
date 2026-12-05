@@ -1,5 +1,6 @@
 package com.scttech.android.kotlin.openfitness.ui.navigation
 
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -7,6 +8,7 @@ import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.scttech.android.kotlin.openfitness.R
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -97,12 +99,12 @@ data object MessageCenterRoute
 data object SettingsRoute
 
 enum class TopLevelDestination(
-    val label: String,
+    @param:StringRes val labelRes: Int,
     val icon: ImageVector,
 ) {
-    PROGRAMS("Programs", Icons.Filled.EmojiEvents),
-    CALENDAR("Calendar", Icons.Filled.CalendarMonth),
-    WORKOUTS("Workouts", Icons.Filled.FitnessCenter),
-    EXERCISES("Exercises", Icons.AutoMirrored.Filled.MenuBook),
-    PROFILE("Profile", Icons.Filled.Person),
+    PROGRAMS(R.string.programs, Icons.Filled.EmojiEvents),
+    CALENDAR(R.string.calendar, Icons.Filled.CalendarMonth),
+    WORKOUTS(R.string.workouts, Icons.Filled.FitnessCenter),
+    EXERCISES(R.string.exercises, Icons.AutoMirrored.Filled.MenuBook),
+    PROFILE(R.string.profile, Icons.Filled.Person),
 }

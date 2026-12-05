@@ -1,5 +1,7 @@
 package com.scttech.android.kotlin.openfitness.ui.workout.builder
 
+import androidx.compose.ui.res.stringResource
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.ui.common.LocalWeightUnit
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,6 +49,9 @@ import com.scttech.android.kotlin.openfitness.ui.common.ExercisePickerDialog
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 import com.scttech.android.kotlin.openfitness.ui.common.RestGuidanceDialog
 import com.scttech.android.kotlin.openfitness.ui.common.SetsRepsGuidanceDialog
+import com.scttech.android.kotlin.openfitness.ui.common.asString
+import com.scttech.android.kotlin.openfitness.ui.common.descriptionRes
+import com.scttech.android.kotlin.openfitness.ui.common.labelRes
 
 @Composable
 internal fun WorkoutBuilderRoute(
@@ -104,15 +109,18 @@ internal fun WorkoutBuilderScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(if (uiState is WorkoutBuilderUiState.Loaded && !uiState.isNew) "Edit Workout" else "New Workout") },
+                title = {
+                    val isEditing = uiState is WorkoutBuilderUiState.Loaded && !uiState.isNew
+                    Text(stringResource(if (isEditing) R.string.edit_workout else R.string.new_workout_title))
+                },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
                     if (uiState is WorkoutBuilderUiState.Loaded) {
-                        TextButton(onClick = onSave, enabled = uiState.canSave) { Text("Save") }
+                        TextButton(onClick = onSave, enabled = uiState.canSave) { Text(stringResource(R.string.save)) }
                     }
                 },
             )
@@ -128,15 +136,15 @@ internal fun WorkoutBuilderScreen(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Text(uiState.style.displayName, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                    Text(uiState.style.shortDescription, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(uiState.style.labelRes), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(uiState.style.descriptionRes), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
                     OutlinedTextField(
                         value = uiState.name,
                         onValueChange = onNameChange,
-                        label = { Text("Workout name") },
+                        label = { Text(stringResource(R.string.workout_name)) },
                         isError = uiState.nameError != null,
-                        supportingText = uiState.nameError?.let { { Text(it) } },
+                        supportingText = uiState.nameError?.let { error -> { Text(error.asString()) } },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                     )
@@ -165,13 +173,13 @@ internal fun WorkoutBuilderScreen(
                     OutlinedTextField(
                         value = uiState.notes,
                         onValueChange = onNotesChange,
-                        label = { Text("Notes (optional)") },
+                        label = { Text(stringResource(R.string.notes_optional)) },
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 2,
                     )
 
                     Button(onClick = onSave, enabled = uiState.canSave, modifier = Modifier.fillMaxWidth()) {
-                        Text("Save workout")
+                        Text(stringResource(R.string.save_workout))
                     }
                 }
             }
@@ -207,25 +215,25 @@ private fun StyleFieldsForm(
     when (fields) {
         is StyleFormFields.TabataFields -> {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumberField("Work (sec)", fields.workSeconds, Modifier.weight(1f)) { onFieldsChange(fields.copy(workSeconds = it)) }
+                NumberField(stringResource(R.string.field_work_sec), fields.workSeconds, Modifier.weight(1f)) { onFieldsChange(fields.copy(workSeconds = it)) }
                 NumberField(
-                    "Rest (sec)",
+                    stringResource(R.string.field_rest_sec),
                     fields.restSeconds,
                     Modifier.weight(1f),
                     onHelpClick = { showRestGuidance = true },
-                    helpContentDescription = "How much rest do I need?",
+                    helpContentDescription = stringResource(R.string.how_much_rest_do_i_need),
                 ) { onFieldsChange(fields.copy(restSeconds = it)) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumberField("Rounds/cycle", fields.roundsPerCycle, Modifier.weight(1f)) { onFieldsChange(fields.copy(roundsPerCycle = it)) }
-                NumberField("Cycles", fields.cycles, Modifier.weight(1f)) { onFieldsChange(fields.copy(cycles = it)) }
+                NumberField(stringResource(R.string.field_rounds_per_cycle), fields.roundsPerCycle, Modifier.weight(1f)) { onFieldsChange(fields.copy(roundsPerCycle = it)) }
+                NumberField(stringResource(R.string.field_cycles), fields.cycles, Modifier.weight(1f)) { onFieldsChange(fields.copy(cycles = it)) }
             }
             NumberField(
-                "Rest between cycles (sec)",
+                stringResource(R.string.field_rest_between_cycles_sec),
                 fields.restBetweenCyclesSeconds,
                 Modifier.fillMaxWidth(),
                 onHelpClick = { showRestGuidance = true },
-                helpContentDescription = "How much rest do I need?",
+                helpContentDescription = stringResource(R.string.how_much_rest_do_i_need),
             ) {
                 onFieldsChange(fields.copy(restBetweenCyclesSeconds = it))
             }
@@ -234,7 +242,7 @@ private fun StyleFieldsForm(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Countdown sound at 10s remaining")
+                Text(stringResource(R.string.countdown_sound_at_10s))
                 Switch(
                     checked = fields.countdownSoundEnabled,
                     onCheckedChange = { onFieldsChange(fields.copy(countdownSoundEnabled = it)) },
@@ -248,20 +256,20 @@ private fun StyleFieldsForm(
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NumberField(
-                    "Reps/set",
+                    stringResource(R.string.field_reps_per_set),
                     fields.repsPerSet,
                     Modifier.weight(1f),
                     onHelpClick = { showSetsRepsGuidance = true },
-                    helpContentDescription = "How many sets and reps do I need?",
+                    helpContentDescription = stringResource(R.string.how_many_sets_and_reps),
                 ) { onFieldsChange(fields.copy(repsPerSet = it)) }
-                NumberField("Sets/day", fields.targetSetsPerDay, Modifier.weight(1f)) { onFieldsChange(fields.copy(targetSetsPerDay = it)) }
+                NumberField(stringResource(R.string.field_sets_per_day), fields.targetSetsPerDay, Modifier.weight(1f)) { onFieldsChange(fields.copy(targetSetsPerDay = it)) }
             }
             NumberField(
-                "Min rest between sets (min)",
+                stringResource(R.string.field_min_rest_between_sets_min),
                 fields.minRestMinutesBetweenSets,
                 Modifier.fillMaxWidth(),
                 onHelpClick = { showRestGuidance = true },
-                helpContentDescription = "How much rest do I need?",
+                helpContentDescription = stringResource(R.string.how_much_rest_do_i_need),
             ) {
                 onFieldsChange(fields.copy(minRestMinutesBetweenSets = it))
             }
@@ -278,35 +286,35 @@ private fun StyleFieldsForm(
                         onClick = { onFieldsChange(fields.copy(direction = direction)) },
                         shape = SegmentedButtonDefaults.itemShape(index, WorkoutStyleConfig.PyramidDirection.entries.size),
                     ) {
-                        Text(direction.name.replace('_', '/'))
+                        Text(stringResource(direction.labelRes))
                     }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NumberField(
-                    "Start reps",
+                    stringResource(R.string.field_start_reps),
                     fields.startReps,
                     Modifier.weight(1f),
                     onHelpClick = { showSetsRepsGuidance = true },
-                    helpContentDescription = "How many sets and reps do I need?",
+                    helpContentDescription = stringResource(R.string.how_many_sets_and_reps),
                 ) { onFieldsChange(fields.copy(startReps = it)) }
-                NumberField("Step", fields.stepReps, Modifier.weight(1f)) { onFieldsChange(fields.copy(stepReps = it)) }
-                NumberField("Peak reps", fields.peakReps, Modifier.weight(1f)) { onFieldsChange(fields.copy(peakReps = it)) }
+                NumberField(stringResource(R.string.field_step), fields.stepReps, Modifier.weight(1f)) { onFieldsChange(fields.copy(stepReps = it)) }
+                NumberField(stringResource(R.string.field_peak_reps), fields.peakReps, Modifier.weight(1f)) { onFieldsChange(fields.copy(peakReps = it)) }
             }
             NumberField(
-                "Rest between sets (sec)",
+                stringResource(R.string.field_rest_between_sets_sec),
                 fields.restSeconds,
                 Modifier.fillMaxWidth(),
                 onHelpClick = { showRestGuidance = true },
-                helpContentDescription = "How much rest do I need?",
+                helpContentDescription = stringResource(R.string.how_much_rest_do_i_need),
             ) {
                 onFieldsChange(fields.copy(restSeconds = it))
             }
         }
         is StyleFormFields.DensityFields -> {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumberField("Duration (min)", fields.durationMinutes, Modifier.weight(1f)) { onFieldsChange(fields.copy(durationMinutes = it)) }
-                NumberField("Target rounds (optional)", fields.targetRounds, Modifier.weight(1f)) { onFieldsChange(fields.copy(targetRounds = it)) }
+                NumberField(stringResource(R.string.field_duration_min), fields.durationMinutes, Modifier.weight(1f)) { onFieldsChange(fields.copy(durationMinutes = it)) }
+                NumberField(stringResource(R.string.field_target_rounds_optional), fields.targetRounds, Modifier.weight(1f)) { onFieldsChange(fields.copy(targetRounds = it)) }
             }
         }
         is StyleFormFields.StepLoadingFields -> {
@@ -318,7 +326,7 @@ private fun StyleFieldsForm(
                 OutlinedTextField(
                     value = fields.startWeight,
                     onValueChange = { onFieldsChange(fields.copy(startWeight = it)) },
-                    label = { Text("Start weight (${LocalWeightUnit.current.label})") },
+                    label = { Text(stringResource(R.string.field_start_weight, LocalWeightUnit.current.label)) },
                     keyboardOptions = decimalOptions,
                     modifier = Modifier.weight(1f),
                     singleLine = true,
@@ -326,63 +334,63 @@ private fun StyleFieldsForm(
                 OutlinedTextField(
                     value = fields.stepWeight,
                     onValueChange = { onFieldsChange(fields.copy(stepWeight = it)) },
-                    label = { Text("Step (${LocalWeightUnit.current.label})") },
+                    label = { Text(stringResource(R.string.field_step_weight, LocalWeightUnit.current.label)) },
                     keyboardOptions = decimalOptions,
                     modifier = Modifier.weight(1f),
                     singleLine = true,
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumberField("Sets", fields.setCount, Modifier.weight(1f)) { onFieldsChange(fields.copy(setCount = it)) }
+                NumberField(stringResource(R.string.field_sets), fields.setCount, Modifier.weight(1f)) { onFieldsChange(fields.copy(setCount = it)) }
                 NumberField(
-                    "Reps/set",
+                    stringResource(R.string.field_reps_per_set),
                     fields.repsPerSet,
                     Modifier.weight(1f),
                     onHelpClick = { showSetsRepsGuidance = true },
-                    helpContentDescription = "How many sets and reps do I need?",
+                    helpContentDescription = stringResource(R.string.how_many_sets_and_reps),
                 ) { onFieldsChange(fields.copy(repsPerSet = it)) }
             }
             NumberField(
-                "Rest between sets (sec)",
+                stringResource(R.string.field_rest_between_sets_sec),
                 fields.restSeconds,
                 Modifier.fillMaxWidth(),
                 onHelpClick = { showRestGuidance = true },
-                helpContentDescription = "How much rest do I need?",
+                helpContentDescription = stringResource(R.string.how_much_rest_do_i_need),
             ) {
                 onFieldsChange(fields.copy(restSeconds = it))
             }
-            NumberField("Deload every N sessions (optional)", fields.deloadEverySessions, Modifier.fillMaxWidth()) {
+            NumberField(stringResource(R.string.field_deload_every_optional), fields.deloadEverySessions, Modifier.fillMaxWidth()) {
                 onFieldsChange(fields.copy(deloadEverySessions = it))
             }
         }
         is StyleFormFields.EmomFields -> {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NumberField(
-                    "Rep goal",
+                    stringResource(R.string.field_rep_goal),
                     fields.repGoal,
                     Modifier.weight(1f),
                     onHelpClick = { showSetsRepsGuidance = true },
-                    helpContentDescription = "How many sets and reps do I need?",
+                    helpContentDescription = stringResource(R.string.how_many_sets_and_reps),
                 ) { onFieldsChange(fields.copy(repGoal = it)) }
-                NumberField("Rounds", fields.rounds, Modifier.weight(1f)) { onFieldsChange(fields.copy(rounds = it)) }
+                NumberField(stringResource(R.string.field_rounds), fields.rounds, Modifier.weight(1f)) { onFieldsChange(fields.copy(rounds = it)) }
             }
             NumberField(
-                "Rest between rounds (sec)",
+                stringResource(R.string.field_rest_between_rounds_sec),
                 fields.restBetweenRoundsSeconds,
                 Modifier.fillMaxWidth(),
                 onHelpClick = { showRestGuidance = true },
-                helpContentDescription = "How much rest do I need?",
+                helpContentDescription = stringResource(R.string.how_much_rest_do_i_need),
             ) {
                 onFieldsChange(fields.copy(restBetweenRoundsSeconds = it))
             }
         }
         is StyleFormFields.FollowAlongFields -> {
             NumberField(
-                "Default rest (sec)",
+                stringResource(R.string.field_default_rest_sec),
                 fields.defaultRestSeconds,
                 Modifier.fillMaxWidth(),
                 onHelpClick = { showRestGuidance = true },
-                helpContentDescription = "How much rest do I need?",
+                helpContentDescription = stringResource(R.string.how_much_rest_do_i_need),
             ) {
                 onFieldsChange(fields.copy(defaultRestSeconds = it))
             }
@@ -390,41 +398,41 @@ private fun StyleFieldsForm(
     }
 
     if (usesCircuitExercises) {
-        Text("Exercises", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.exercises), style = MaterialTheme.typography.titleLarge)
         circuitExercises.forEachIndexed { index, circuitExercise ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = circuitExercise.name,
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("Exercise ${index + 1}") },
+                    label = { Text(stringResource(R.string.exercise_number, index + 1)) },
                     modifier = Modifier.weight(1f),
                     singleLine = true,
                 )
                 IconButton(onClick = { circuitPickerIndex = index }) {
-                    Icon(Icons.AutoMirrored.Filled.LibraryBooks, contentDescription = "Pick exercise ${index + 1} from library")
+                    Icon(Icons.AutoMirrored.Filled.LibraryBooks, contentDescription = stringResource(R.string.pick_exercise_number, index + 1))
                 }
                 IconButton(onClick = { onRemoveCircuitExercise(index) }, enabled = circuitExercises.size > 1) {
-                    Icon(Icons.Filled.Delete, contentDescription = "Remove exercise ${index + 1}")
+                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.remove_exercise_number, index + 1))
                 }
             }
         }
         TextButton(onClick = onAddCircuitExercise) {
             Icon(Icons.Filled.Add, contentDescription = null)
-            Text("Add exercise")
+            Text(stringResource(R.string.add_exercise))
         }
     }
 
     if (usesFollowAlongSteps) {
-        Text("Sequence", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.sequence), style = MaterialTheme.typography.titleLarge)
         followAlongSteps.forEachIndexed { index, step ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (step.isRest) {
                     OutlinedTextField(
-                        value = "Rest",
+                        value = stringResource(R.string.rest),
                         onValueChange = {},
                         readOnly = true,
-                        label = { Text("Step ${index + 1}") },
+                        label = { Text(stringResource(R.string.step_number, index + 1)) },
                         modifier = Modifier.weight(1f),
                         singleLine = true,
                     )
@@ -433,35 +441,35 @@ private fun StyleFieldsForm(
                         value = step.name,
                         onValueChange = {},
                         readOnly = true,
-                        label = { Text("Step ${index + 1}") },
+                        label = { Text(stringResource(R.string.step_number, index + 1)) },
                         modifier = Modifier.weight(1f),
                         singleLine = true,
                     )
                     IconButton(onClick = { followAlongPickerIndex = index }) {
-                        Icon(Icons.AutoMirrored.Filled.LibraryBooks, contentDescription = "Pick exercise for step ${index + 1}")
+                        Icon(Icons.AutoMirrored.Filled.LibraryBooks, contentDescription = stringResource(R.string.pick_exercise_for_step, index + 1))
                     }
                 }
                 OutlinedTextField(
                     value = step.seconds,
                     onValueChange = { onUpdateFollowAlongSeconds(index, it) },
-                    label = { Text(if (step.isRest) "Rest (sec)" else "Work (sec)") },
+                    label = { Text(stringResource(if (step.isRest) R.string.field_rest_sec else R.string.field_work_sec)) },
                     keyboardOptions = numberOptions,
                     modifier = Modifier.width(110.dp),
                     singleLine = true,
                 )
                 IconButton(onClick = { onRemoveFollowAlongStep(index) }, enabled = followAlongSteps.size > 1) {
-                    Icon(Icons.Filled.Delete, contentDescription = "Remove step ${index + 1}")
+                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.remove_step_number, index + 1))
                 }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = onAddFollowAlongExercise) {
                 Icon(Icons.Filled.Add, contentDescription = null)
-                Text("Add exercise")
+                Text(stringResource(R.string.add_exercise))
             }
             TextButton(onClick = onAddFollowAlongRest) {
                 Icon(Icons.Filled.Add, contentDescription = null)
-                Text("Add rest")
+                Text(stringResource(R.string.add_rest))
             }
         }
     }
@@ -518,12 +526,12 @@ private fun ExerciseNameField(
             value = name,
             onValueChange = {},
             readOnly = true,
-            label = { Text("Exercise") },
+            label = { Text(stringResource(R.string.exercise)) },
             modifier = Modifier.weight(1f),
             singleLine = true,
         )
         IconButton(onClick = onPickClick) {
-            Icon(Icons.AutoMirrored.Filled.LibraryBooks, contentDescription = "Pick from exercise library")
+            Icon(Icons.AutoMirrored.Filled.LibraryBooks, contentDescription = stringResource(R.string.pick_from_exercise_library))
         }
     }
 }
@@ -534,7 +542,7 @@ private fun NumberField(
     value: String,
     modifier: Modifier = Modifier,
     onHelpClick: (() -> Unit)? = null,
-    helpContentDescription: String = "Help",
+    helpContentDescription: String = stringResource(R.string.help),
     onValueChange: (String) -> Unit,
 ) {
     OutlinedTextField(

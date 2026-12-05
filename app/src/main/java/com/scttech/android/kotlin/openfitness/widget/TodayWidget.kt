@@ -2,6 +2,7 @@ package com.scttech.android.kotlin.openfitness.widget
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -30,6 +31,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextDecoration
 import androidx.glance.text.TextStyle
 import com.scttech.android.kotlin.openfitness.MainActivity
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
 import com.scttech.android.kotlin.openfitness.data.schedule.ScheduleInputsSource
 import com.scttech.android.kotlin.openfitness.domain.model.AlertDestinationType
@@ -37,6 +39,7 @@ import com.scttech.android.kotlin.openfitness.domain.model.CalendarItem
 import com.scttech.android.kotlin.openfitness.domain.model.CalendarItemType
 import com.scttech.android.kotlin.openfitness.domain.widget.TodaySummary
 import com.scttech.android.kotlin.openfitness.notification.AlertExtras
+import com.scttech.android.kotlin.openfitness.ui.common.displayTitle
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -99,8 +102,8 @@ private fun NoProfileContent(context: Context) {
         modifier = widgetModifier().clickable(openApp(context, profileId = null, destination = null)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("Open Fitness", style = TextStyle(fontWeight = FontWeight.Bold, color = GlanceTheme.colors.onSurface))
-        Text("Pick a profile to see today's plan.", style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant))
+        Text(context.getString(R.string.app_name), style = TextStyle(fontWeight = FontWeight.Bold, color = GlanceTheme.colors.onSurface))
+        Text(context.getString(R.string.widget_pick_profile), style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant))
     }
 }
 
@@ -110,7 +113,7 @@ private fun SummaryContent(context: Context, summary: TodaySummary) {
     Column(modifier = widgetModifier().clickable(openCalendar)) {
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "Today",
+                context.getString(R.string.today),
                 style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 16.sp, color = GlanceTheme.colors.onSurface),
                 modifier = GlanceModifier.defaultWeight(),
             )
@@ -118,15 +121,15 @@ private fun SummaryContent(context: Context, summary: TodaySummary) {
         }
         Spacer(GlanceModifier.height(6.dp))
         if (summary.items.isEmpty()) {
-            Text("Nothing scheduled", style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant))
+            Text(context.getString(R.string.nothing_scheduled_short), style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant))
         } else {
             summary.items.take(MAX_ITEMS).forEach { item -> ItemRow(context, summary.profileId, item) }
             val more = summary.items.size - MAX_ITEMS
-            if (more > 0) Text("+$more more", style = TextStyle(fontSize = 12.sp, color = GlanceTheme.colors.onSurfaceVariant))
+            if (more > 0) Text(context.getString(R.string.more_count, more), style = TextStyle(fontSize = 12.sp, color = GlanceTheme.colors.onSurfaceVariant))
         }
         Spacer(GlanceModifier.defaultWeight())
         Text(
-            summary.weekLine,
+            weekLine(context.resources, summary),
             style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, color = GlanceTheme.colors.primary),
         )
     }
@@ -144,7 +147,7 @@ private fun ItemRow(context: Context, profileId: Long, item: CalendarItem) {
         )
         Spacer(GlanceModifier.width(6.dp))
         Text(
-            item.title,
+            item.displayTitle(context.resources),
             maxLines = 1,
             style = TextStyle(
                 color = if (item.isDone) GlanceTheme.colors.onSurfaceVariant else GlanceTheme.colors.onSurface,
@@ -193,3 +196,14 @@ private fun openApp(context: Context, profileId: Long?, destination: Pair<AlertD
 private fun formatTime(minutes: Int): String =
     LocalTime(minutes / 60, minutes % 60).toJavaLocalTime()
         .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Locale.getDefault()))
+
+/** The footer line: progress toward the weekly goal, or just the count without one. */
+private fun weekLine(resources: Resources, summary: TodaySummary): String {
+    val count = summary.sessionsThisWeek
+    val goal = summary.weeklyProgress.goal
+    return when {
+        goal == null -> resources.getQuantityString(R.plurals.sessions_this_week, count, count)
+        summary.weeklyProgress.isGoalMet -> resources.getString(R.string.sessions_of_goal_met, count, goal)
+        else -> resources.getString(R.string.sessions_of_goal_this_week, count, goal)
+    }
+}

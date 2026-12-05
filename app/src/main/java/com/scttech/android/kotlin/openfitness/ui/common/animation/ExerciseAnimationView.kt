@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -35,6 +36,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.model.ModelGender
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -65,7 +67,7 @@ internal val ModelGender.animationAsset: String
 fun ExerciseAnimationView(
     animationName: String,
     modifier: Modifier,
-    contentDescription: String = "Animated demonstration of the exercise",
+    contentDescription: String = stringResource(R.string.animated_demonstration),
 ) {
     val context = LocalContext.current
     val appearance: FigureAppearanceViewModel = hiltViewModel()
@@ -100,6 +102,7 @@ fun ExerciseAnimationView(
     val current = player
     LaunchedEffect(current, skinTone) { current?.setSkinTone(skinTone) }
     val speed by appearance.speed.collectAsStateWithLifecycle()
+    val speedDescription = stringResource(R.string.playback_speed, speed.label)
     LaunchedEffect(current, speed) { current?.setSpeed(speed.multiplier) }
     var clipFound by remember { mutableStateOf(true) }
     var rendered by remember(current) { mutableStateOf(false) }
@@ -161,7 +164,7 @@ fun ExerciseAnimationView(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(8.dp)
-                    .semantics { this.contentDescription = "Playback speed ${speed.label}, tap to change" },
+                    .semantics { this.contentDescription = speedDescription },
             ) {
                 Text(
                     speed.label,

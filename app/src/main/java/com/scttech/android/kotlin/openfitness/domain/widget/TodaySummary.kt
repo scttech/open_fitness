@@ -20,17 +20,6 @@ data class TodaySummary(
     /** Completed workout and program sessions since Monday, today included. */
     val sessionsThisWeek: Int get() = weeklyProgress.sessionsThisWeek
 
-    /** The footer line: progress toward the weekly goal, or just the count without one. */
-    val weekLine: String
-        get() {
-            val count = sessionsThisWeek
-            val goal = weeklyProgress.goal
-            return when {
-                goal == null -> "$count ${if (count == 1) "session" else "sessions"} this week"
-                weeklyProgress.isGoalMet -> "$count of $goal this week · goal met"
-                else -> "$count of $goal this week"
-            }
-        }
 
     companion object {
         fun from(

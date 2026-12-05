@@ -29,13 +29,21 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.model.Program
+import com.scttech.android.kotlin.openfitness.domain.model.ProgramGoalType
 import com.scttech.android.kotlin.openfitness.domain.model.ProgramTest
 import com.scttech.android.kotlin.openfitness.ui.common.ConfirmDialog
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
+import com.scttech.android.kotlin.openfitness.ui.common.amount
+import com.scttech.android.kotlin.openfitness.ui.common.displayName
+import com.scttech.android.kotlin.openfitness.ui.common.labelRes
+import com.scttech.android.kotlin.openfitness.ui.common.unitRes
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
@@ -86,19 +94,19 @@ internal fun ProgramDetailScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Program") },
+                title = { Text(stringResource(R.string.program)) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
                     if (uiState is ProgramDetailUiState.Success) {
                         IconButton(onClick = { onEditClick(uiState.program.id) }) {
-                            Icon(Icons.Filled.Edit, contentDescription = "Edit")
+                            Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.edit))
                         }
                         IconButton(onClick = { showDeleteConfirm = true }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Delete")
+                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete))
                         }
                     }
                 },
@@ -119,33 +127,41 @@ internal fun ProgramDetailScreen(
                 ) {
                     Text(program.name, style = MaterialTheme.typography.headlineSmall)
                     Text(
-                        "Goal: ${program.goalTarget} ${program.goalType.unitLabel} of ${program.exerciseName}",
+                        stringResource(R.string.program_goal_summary, program.goalType.amount(program.goalTarget), program.exerciseName),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
 
                     HorizontalDivider()
 
-                    Text("Current prescription", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.current_prescription), style = MaterialTheme.typography.titleLarge)
                     Text(
-                        program.config.repStrategyConfig.strategy.displayName,
+                        stringResource(program.config.repStrategyConfig.strategy.labelRes),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     val prescription = program.currentPrescription
                     if (prescription != null) {
                         Text(
-                            "Training max: ${prescription.trainingMax} ${program.goalType.unitLabel} " +
-                                "(from a test of ${prescription.basedOnTestResult})",
+                            stringResource(
+                                R.string.training_max,
+                                program.goalType.amount(prescription.trainingMax),
+                                prescription.basedOnTestResult,
+                            ),
                             style = MaterialTheme.typography.bodyLarge,
                         )
                         prescription.sets.forEach { set ->
-                            val target = if (set.isAmrap) "${set.targetValue}+ (AMRAP)" else "${set.targetValue}"
-                            Text("Set ${set.setIndex + 1}: $target ${program.goalType.unitLabel}")
+                            Text(
+                                if (set.isAmrap) {
+                                    stringResource(R.string.set_target_amrap, set.setIndex + 1, set.targetValue, stringResource(program.goalType.unitRes))
+                                } else {
+                                    stringResource(R.string.set_target, set.setIndex + 1, program.goalType.amount(set.targetValue))
+                                },
+                            )
                         }
                     } else {
                         Text(
-                            "Record your first test to get a training prescription.",
+                            stringResource(R.string.record_first_test_prompt),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -153,17 +169,23 @@ internal fun ProgramDetailScreen(
 
                     HorizontalDivider()
 
-                    Text("Testing", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.testing), style = MaterialTheme.typography.titleLarge)
+                    val weeks = program.config.retestEveryWeeks
+                    val testDay = program.config.weekSchedule.testDay
+                    val retest = if (testDay != null) {
+                        pluralStringResource(R.plurals.retest_every_on, weeks, weeks, testDay.displayName())
+                    } else {
+                        pluralStringResource(R.plurals.retest_every, weeks, weeks)
+                    }
+                    val nextDue = program.nextTestDueAt?.toLocalDateTime(TimeZone.currentSystemDefault())?.date
                     Text(
-                        "Retest every ${program.config.retestEveryWeeks} week(s)" +
-                            (program.config.weekSchedule.testDay?.let { " on ${it.name.lowercase().replaceFirstChar(Char::uppercase)}" } ?: "") +
-                            (program.nextTestDueAt?.let { ", next due ${it.toLocalDateTime(TimeZone.currentSystemDefault()).date}" } ?: ""),
+                        if (nextDue != null) stringResource(R.string.retest_next_due, retest, nextDue.toString()) else retest,
                         style = MaterialTheme.typography.bodyLarge,
                     )
 
                     if (uiState.tests.isNotEmpty()) {
-                        Text("Test history", style = MaterialTheme.typography.titleMedium)
-                        uiState.tests.forEach { test -> TestRow(test, program.goalType.unitLabel) }
+                        Text(stringResource(R.string.test_history), style = MaterialTheme.typography.titleMedium)
+                        uiState.tests.forEach { test -> TestRow(test, program.goalType) }
                     }
 
                     Button(
@@ -172,15 +194,15 @@ internal fun ProgramDetailScreen(
                         enabled = prescription != null,
                     ) {
                         Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                        Text("Start session")
+                        Text(stringResource(R.string.start_session))
                     }
                     OutlinedButton(onClick = { onRecordTest(program.id) }, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Filled.Timeline, contentDescription = null)
-                        Text("Record a test")
+                        Text(stringResource(R.string.record_a_test))
                     }
                     OutlinedButton(onClick = { onHistoryClick(program.id) }, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Filled.BarChart, contentDescription = null)
-                        Text("History")
+                        Text(stringResource(R.string.history))
                     }
                 }
             }
@@ -189,9 +211,9 @@ internal fun ProgramDetailScreen(
 
     if (showDeleteConfirm) {
         ConfirmDialog(
-            title = "Delete program?",
-            text = "This deletes its test history and sessions too. This can't be undone.",
-            confirmLabel = "Delete",
+            title = stringResource(R.string.delete_program_title),
+            text = stringResource(R.string.delete_program_message),
+            confirmLabel = stringResource(R.string.delete),
             onConfirm = {
                 showDeleteConfirm = false
                 onDeleteClick()
@@ -202,9 +224,9 @@ internal fun ProgramDetailScreen(
 
     if (showRestDayWarning && uiState is ProgramDetailUiState.Success) {
         ConfirmDialog(
-            title = "Start on a rest day?",
-            text = "Today is marked as a rest day for this program. Start a session anyway?",
-            confirmLabel = "Start anyway",
+            title = stringResource(R.string.rest_day_start_title),
+            text = stringResource(R.string.rest_day_start_message),
+            confirmLabel = stringResource(R.string.start_anyway),
             onConfirm = {
                 showRestDayWarning = false
                 onStartSession(uiState.program.id)
@@ -215,7 +237,7 @@ internal fun ProgramDetailScreen(
 }
 
 @Composable
-private fun TestRow(test: ProgramTest, unitLabel: String, modifier: Modifier = Modifier) {
+private fun TestRow(test: ProgramTest, goalType: ProgramGoalType, modifier: Modifier = Modifier) {
     val localDate = test.testedAt.toLocalDateTime(TimeZone.currentSystemDefault()).date
-    Text("$localDate — ${test.result} $unitLabel", modifier = modifier)
+    Text(stringResource(R.string.test_result_row, localDate.toString(), goalType.amount(test.result)), modifier = modifier)
 }

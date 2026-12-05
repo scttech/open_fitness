@@ -1,5 +1,8 @@
 package com.scttech.android.kotlin.openfitness.ui.session
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.ui.common.LocalWeightUnit
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -47,6 +50,7 @@ import com.scttech.android.kotlin.openfitness.ui.common.LocalWeightUnit
 import com.scttech.android.kotlin.openfitness.ui.common.NewPersonalRecords
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 import com.scttech.android.kotlin.openfitness.ui.common.KeepScreenOn
+import com.scttech.android.kotlin.openfitness.ui.common.asString
 import com.scttech.android.kotlin.openfitness.ui.common.timer.PhaseTimerDisplay
 import com.scttech.android.kotlin.openfitness.ui.common.timer.TimerColorPrefs
 import com.scttech.android.kotlin.openfitness.ui.common.timer.TimerPhaseKind
@@ -118,7 +122,7 @@ internal fun ActiveSessionScreen(
                 title = { Text(sessionTitle(uiState)) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -169,13 +173,14 @@ internal fun ActiveSessionScreen(
     }
 }
 
+@Composable
 private fun sessionTitle(uiState: ActiveSessionUiState): String = when (uiState) {
     is ActiveSessionUiState.TabataSession -> uiState.workoutName
     is ActiveSessionUiState.DensitySession -> uiState.workoutName
     is ActiveSessionUiState.SetLoggingSession -> uiState.workoutName
     is ActiveSessionUiState.EmomSession -> uiState.workoutName
     is ActiveSessionUiState.FollowAlongSession -> uiState.workoutName
-    ActiveSessionUiState.Loading -> "Session"
+    ActiveSessionUiState.Loading -> stringResource(R.string.session)
 }
 
 @Composable
@@ -190,8 +195,8 @@ private fun TabataSessionContent(
     if (state.isFinished) {
         val workIntervals = state.timerState.phases.count { it.kind == TimerPhaseKind.WORK }
         SessionCompleteContent(
-            message = state.completionMessage.orEmpty(),
-            summary = "$workIntervals ${if (workIntervals == 1) "interval" else "intervals"} completed.",
+            message = state.completionMessage?.asString().orEmpty(),
+            summary = pluralStringResource(R.plurals.intervals_completed, workIntervals, workIntervals),
             onDone = onDone,
             modifier = modifier,
         )
@@ -225,8 +230,8 @@ private fun EmomSessionContent(
 ) {
     if (state.isFinished) {
         SessionCompleteContent(
-            message = state.completionMessage.orEmpty(),
-            summary = "${state.config.rounds} ${if (state.config.rounds == 1) "round" else "rounds"} completed.",
+            message = state.completionMessage?.asString().orEmpty(),
+            summary = pluralStringResource(R.plurals.rounds_completed_sentence, state.config.rounds, state.config.rounds),
             onDone = onDone,
             modifier = modifier,
         )
@@ -238,7 +243,7 @@ private fun EmomSessionContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text("Rep goal: ${state.config.repGoal}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.rep_goal, state.config.repGoal), color = MaterialTheme.colorScheme.onSurfaceVariant)
         PhaseTimerDisplay(
             state = state.timerState,
             workColor = timerColors.workColor,
@@ -262,8 +267,8 @@ private fun FollowAlongSessionContent(
     if (state.isFinished) {
         val completed = state.timerState.phases.count { it.kind == TimerPhaseKind.WORK }
         SessionCompleteContent(
-            message = state.completionMessage.orEmpty(),
-            summary = "$completed ${if (completed == 1) "exercise" else "exercises"} completed.",
+            message = state.completionMessage?.asString().orEmpty(),
+            summary = pluralStringResource(R.plurals.exercises_completed_sentence, completed, completed),
             onDone = onDone,
             modifier = modifier,
         )
@@ -296,8 +301,13 @@ private fun DensitySessionContent(
 ) {
     if (state.isFinished) {
         SessionCompleteContent(
-            message = state.completionMessage.orEmpty(),
-            summary = "${state.roundsCompleted} ${if (state.roundsCompleted == 1) "round" else "rounds"} in ${formatElapsed(state.elapsedSeconds)}.",
+            message = state.completionMessage?.asString().orEmpty(),
+            summary = pluralStringResource(
+                R.plurals.rounds_in_elapsed,
+                state.roundsCompleted,
+                state.roundsCompleted,
+                formatElapsed(state.elapsedSeconds),
+            ),
             onDone = onDone,
             modifier = modifier,
         )
@@ -309,23 +319,23 @@ private fun DensitySessionContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text("Target: ${state.config.durationMinutes} min", style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.target_minutes, state.config.durationMinutes), style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(8.dp))
         Text(formatElapsed(state.elapsedSeconds), fontSize = 64.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(24.dp))
         DensityExerciseList(exercises = state.exercises, onExerciseClick = onExerciseClick)
         Spacer(Modifier.height(24.dp))
-        Text("Rounds completed: ${state.roundsCompleted}", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.rounds_completed_count, state.roundsCompleted), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
-        Button(onClick = actions.onIncrementRounds) { Text("+1 round") }
+        Button(onClick = actions.onIncrementRounds) { Text(stringResource(R.string.add_one_round)) }
         Spacer(Modifier.height(24.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             FilledTonalButton(onClick = actions.onToggleRunning) {
                 Icon(if (state.isRunning) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text(if (state.isRunning) "Pause" else "Start")
+                Text(stringResource(if (state.isRunning) R.string.pause else R.string.start))
             }
-            OutlinedButton(onClick = actions.onFinish) { Text("Finish") }
+            OutlinedButton(onClick = actions.onFinish) { Text(stringResource(R.string.finish)) }
         }
     }
 }
@@ -338,11 +348,11 @@ private fun DensityExerciseList(
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier) {
-        Text("Exercises: ", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.exercises_prefix), color = MaterialTheme.colorScheme.onSurfaceVariant)
         exercises.forEachIndexed { index, exercise ->
             val exerciseId = exercise.exerciseId
             Text(
-                exercise.name + if (index < exercises.lastIndex) ", " else "",
+                exercise.name + if (index < exercises.lastIndex) stringResource(R.string.list_separator) else "",
                 color = if (exerciseId != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = if (exerciseId != null) Modifier.clickable { onExerciseClick(exerciseId) } else Modifier,
             )
@@ -362,8 +372,8 @@ private fun SetLoggingSessionContent(
     if (state.isFinished) {
         val setsLogged = state.loggedSets.size
         SessionCompleteContent(
-            message = state.completionMessage.orEmpty(),
-            summary = "$setsLogged ${if (setsLogged == 1) "set" else "sets"} logged.",
+            message = state.completionMessage?.asString().orEmpty(),
+            summary = pluralStringResource(R.plurals.sets_logged, setsLogged, setsLogged),
             onDone = onDone,
             modifier = modifier,
             newRecords = state.newRecords,
@@ -380,7 +390,7 @@ private fun SetLoggingSessionContent(
                 restColor = timerColors.restColor,
                 onPauseResume = actions.onToggleRestRunning,
                 onSkip = actions.onSkipRest,
-                skipLabel = "Skip rest",
+                skipLabel = stringResource(R.string.skip_rest),
                 comingUpLabel = state.exerciseName,
             )
         }
@@ -401,17 +411,17 @@ private fun SetLoggingSessionContent(
             exerciseName = state.exerciseName,
             modifier = Modifier.fillMaxWidth().height(180.dp),
         )
-        Text(state.targetDescription, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(state.targetDescription.asString(), color = MaterialTheme.colorScheme.onSurfaceVariant)
         val weightUnit = LocalWeightUnit.current
         if (totalSets != null) {
-            Text("Set ${state.loggedSets.size + 1} of $totalSets", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.set_of_total, state.loggedSets.size + 1, totalSets), style = MaterialTheme.typography.labelLarge)
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = state.repsInput,
                 onValueChange = actions.onRepsInputChange,
-                label = { Text("Reps") },
+                label = { Text(stringResource(R.string.reps)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.weight(1f),
                 singleLine = true,
@@ -419,7 +429,7 @@ private fun SetLoggingSessionContent(
             OutlinedTextField(
                 value = state.weightInput,
                 onValueChange = actions.onWeightInputChange,
-                label = { Text("Weight (${weightUnit.label}, optional)") },
+                label = { Text(stringResource(R.string.weight_optional, weightUnit.label)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.weight(1f),
                 singleLine = true,
@@ -429,23 +439,25 @@ private fun SetLoggingSessionContent(
         Button(onClick = actions.onLogSet, modifier = Modifier.fillMaxWidth()) {
             Text(
                 if (totalSets != null && state.loggedSets.size + 1 >= totalSets) {
-                    "Log final set"
+                    stringResource(R.string.log_final_set)
                 } else {
-                    "Log set ${state.loggedSets.size + 1}"
+                    stringResource(R.string.log_set_number, state.loggedSets.size + 1)
                 },
             )
         }
 
-        Text("Logged sets", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.logged_sets), style = MaterialTheme.typography.titleLarge)
         LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(state.loggedSets) { set ->
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Set ${set.setIndex + 1}")
+                        Text(stringResource(R.string.set_number, set.setIndex + 1))
+                        val reps = set.reps?.let { pluralStringResource(R.plurals.reps_count, it, it) }
+                        val weight = set.weightKg?.let { weightUnit.format(it) }
                         Text(
-                            buildString {
-                                set.reps?.let { append("$it reps") }
-                                set.weightKg?.let { append(if (isNotEmpty()) " · ${weightUnit.format(it)}" else weightUnit.format(it)) }
+                            when {
+                                reps != null && weight != null -> stringResource(R.string.dot_separated, reps, weight)
+                                else -> reps ?: weight.orEmpty()
                             },
                         )
                     }
@@ -454,7 +466,7 @@ private fun SetLoggingSessionContent(
         }
 
         OutlinedButton(onClick = actions.onFinish, modifier = Modifier.fillMaxWidth()) {
-            Text("Finish session")
+            Text(stringResource(R.string.finish_session))
         }
     }
 }
@@ -472,7 +484,7 @@ private fun SessionCompleteContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text("Session complete! 🎉", style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.session_complete), style = MaterialTheme.typography.headlineSmall)
         Text(
             summary,
             style = MaterialTheme.typography.bodyLarge,
@@ -486,7 +498,7 @@ private fun SessionCompleteContent(
         )
         NewPersonalRecords(newRecords, LocalWeightUnit.current, Modifier.padding(bottom = 32.dp))
         Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
-            Text("Done")
+            Text(stringResource(R.string.done))
         }
     }
 }

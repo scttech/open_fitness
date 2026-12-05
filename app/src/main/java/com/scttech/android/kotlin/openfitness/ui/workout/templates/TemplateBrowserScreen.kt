@@ -11,8 +11,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.res.stringResource
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.ui.common.LocalWeightUnit
-import com.scttech.android.kotlin.openfitness.ui.workout.detail.exerciseDetail
+import com.scttech.android.kotlin.openfitness.ui.common.descriptionRes
+import com.scttech.android.kotlin.openfitness.ui.common.labelRes
+import com.scttech.android.kotlin.openfitness.ui.workout.detail.exerciseLine
 import com.scttech.android.kotlin.openfitness.ui.workout.detail.styleSummary
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -99,10 +103,10 @@ internal fun TemplateBrowserScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Starter Templates") },
+                title = { Text(stringResource(R.string.starter_templates)) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -115,12 +119,12 @@ internal fun TemplateBrowserScreen(
                     value = uiState.query,
                     onValueChange = onQueryChange,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                    placeholder = { Text("Search workouts or exercises") },
+                    placeholder = { Text(stringResource(R.string.search_workouts_or_exercises)) },
                     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                     trailingIcon = {
                         if (uiState.query.isNotEmpty()) {
                             IconButton(onClick = { onQueryChange("") }) {
-                                Icon(Icons.Filled.Clear, contentDescription = "Clear search")
+                                Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.clear_search))
                             }
                         }
                     },
@@ -134,19 +138,19 @@ internal fun TemplateBrowserScreen(
                         FilterChip(
                             selected = uiState.selectedCategory == null,
                             onClick = { onCategorySelected(null) },
-                            label = { Text("All") },
+                            label = { Text(stringResource(R.string.all)) },
                         )
                     }
                     items(uiState.availableCategories) { category ->
                         FilterChip(
                             selected = uiState.selectedCategory == category,
                             onClick = { onCategorySelected(category) },
-                            label = { Text(category.displayName) },
+                            label = { Text(stringResource(category.labelRes)) },
                         )
                     }
                 }
                 if (uiState.isEmpty) {
-                    EmptyState("No templates match your search.")
+                    EmptyState(stringResource(R.string.no_templates_match))
                 } else {
                     LazyColumn(
                         contentPadding = PaddingValues(16.dp),
@@ -174,9 +178,9 @@ internal fun TemplateBrowserScreen(
 @Composable
 private fun CategoryHeader(category: TemplateCategory, modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxWidth().padding(top = 8.dp)) {
-        Text(category.displayName, style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(category.labelRes), style = MaterialTheme.typography.headlineSmall)
         Text(
-            category.description,
+            stringResource(category.descriptionRes),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -192,7 +196,7 @@ private fun TemplateCard(
 ) {
     Card(modifier = modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(template.style.displayName, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(template.style.labelRes), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             Text(template.name, style = MaterialTheme.typography.titleLarge)
             if (template.notes.isNotBlank()) {
                 Text(
@@ -209,12 +213,12 @@ private fun TemplateCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Tap for details",
+                    stringResource(R.string.tap_for_details),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
-                Button(onClick = onUseTemplate) { Text("Add to my workouts") }
+                Button(onClick = onUseTemplate) { Text(stringResource(R.string.add_to_my_workouts)) }
             }
         }
     }
@@ -236,25 +240,25 @@ private fun TemplatePreviewSheet(
                 .padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(template.style.displayName, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(template.style.labelRes), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             Text(template.name, style = MaterialTheme.typography.headlineSmall)
             if (template.notes.isNotBlank()) {
                 Text(template.notes, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             HorizontalDivider()
-            Text("Plan", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.plan), style = MaterialTheme.typography.titleMedium)
             Text(styleSummary(template, unit), style = MaterialTheme.typography.bodyLarge)
 
             HorizontalDivider()
-            Text("Exercises", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.exercises), style = MaterialTheme.typography.titleMedium)
             template.exercises.sortedBy { it.order }.forEach { exercise ->
-                Text("• ${exercise.name}" + exerciseDetail(exercise, unit), style = MaterialTheme.typography.bodyLarge)
+                Text(exerciseLine(exercise, unit), style = MaterialTheme.typography.bodyLarge)
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("Close") }
-                Button(onClick = onUseTemplate, modifier = Modifier.weight(1f)) { Text("Add to my workouts") }
+                OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.close)) }
+                Button(onClick = onUseTemplate, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.add_to_my_workouts)) }
             }
         }
     }

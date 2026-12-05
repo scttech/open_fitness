@@ -1,5 +1,6 @@
 package com.scttech.android.kotlin.openfitness.ui.exercise.list
 
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -34,14 +35,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.model.Exercise
 import com.scttech.android.kotlin.openfitness.domain.model.ExerciseCategory
 import com.scttech.android.kotlin.openfitness.domain.model.ExerciseEquipment
 import com.scttech.android.kotlin.openfitness.ui.common.EmptyState
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
+import com.scttech.android.kotlin.openfitness.ui.common.categoryAndEquipment
+import com.scttech.android.kotlin.openfitness.ui.common.labelRes
 
 @Composable
 internal fun ExerciseListRoute(
@@ -77,14 +82,14 @@ internal fun ExerciseListScreen(
 ) {
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text("Exercises") },                 navigationIcon = {
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.exercises)) },                 navigationIcon = {
             IconButton(onClick = onBackClick) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
             }
         },) },
         floatingActionButton = {
             FloatingActionButton(onClick = onNewExercise) {
-                Icon(Icons.Filled.Add, contentDescription = "New exercise")
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.new_exercise))
             }
         },
     ) { padding ->
@@ -95,7 +100,7 @@ internal fun ExerciseListScreen(
                     OutlinedTextField(
                         value = uiState.query,
                         onValueChange = onQueryChange,
-                        label = { Text("Search exercises") },
+                        label = { Text(stringResource(R.string.search_exercises)) },
                         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -105,24 +110,24 @@ internal fun ExerciseListScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         EnumFilterDropdown(
-                            label = "Category",
+                            label = stringResource(R.string.category),
                             options = ExerciseCategory.entries,
                             selected = uiState.selectedCategory,
-                            optionLabel = { it.displayName },
+                            optionLabel = { it.labelRes },
                             onSelected = onCategoryFilterChange,
                             modifier = Modifier.weight(1f),
                         )
                         EnumFilterDropdown(
-                            label = "Equipment",
+                            label = stringResource(R.string.equipment),
                             options = ExerciseEquipment.entries,
                             selected = uiState.selectedEquipment,
-                            optionLabel = { it.displayName },
+                            optionLabel = { it.labelRes },
                             onSelected = onEquipmentFilterChange,
                             modifier = Modifier.weight(1f),
                         )
                     }
                     if (uiState.exercises.isEmpty()) {
-                        EmptyState("No exercises found.")
+                        EmptyState(stringResource(R.string.no_exercises_found))
                     } else {
                         LazyColumn(
                             contentPadding = PaddingValues(16.dp),
@@ -145,7 +150,8 @@ private fun <T> EnumFilterDropdown(
     label: String,
     options: List<T>,
     selected: T?,
-    optionLabel: (T) -> String,
+    /** The string resource naming an option. */
+    optionLabel: (T) -> Int,
     onSelected: (T?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -156,7 +162,7 @@ private fun <T> EnumFilterDropdown(
         modifier = modifier,
     ) {
         OutlinedTextField(
-            value = selected?.let(optionLabel) ?: "All",
+            value = stringResource(selected?.let(optionLabel) ?: R.string.all),
             onValueChange = {},
             readOnly = true,
             label = { Text(label) },
@@ -169,7 +175,7 @@ private fun <T> EnumFilterDropdown(
             onDismissRequest = { expanded = false },
         ) {
             DropdownMenuItem(
-                text = { Text("All") },
+                text = { Text(stringResource(R.string.all)) },
                 onClick = {
                     onSelected(null)
                     expanded = false
@@ -177,7 +183,7 @@ private fun <T> EnumFilterDropdown(
             )
             options.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(optionLabel(option)) },
+                    text = { Text(stringResource(optionLabel(option))) },
                     onClick = {
                         onSelected(option)
                         expanded = false
@@ -199,7 +205,7 @@ internal fun ExerciseRow(exercise: Exercise, onClick: () -> Unit, modifier: Modi
             Column(modifier = Modifier.weight(1f)) {
                 Text(exercise.name, style = MaterialTheme.typography.titleLarge)
                 Text(
-                    "${exercise.category.displayName} · ${exercise.equipment.displayName}",
+                    categoryAndEquipment(exercise.category, exercise.equipment),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -207,7 +213,7 @@ internal fun ExerciseRow(exercise: Exercise, onClick: () -> Unit, modifier: Modi
             if (exercise.animationName != null) {
                 Icon(
                     Icons.Filled.PlayCircleOutline,
-                    contentDescription = "Has an animated demonstration",
+                    contentDescription = stringResource(R.string.has_an_animated_demonstration),
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }

@@ -1,4 +1,753 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Open Fitness</string>
     <string name="today_widget_description">Workouts scheduled for today and sessions this week</string>
+    <string name="weight">Weight</string>
+    <string name="back">Back</string>
+    <string name="log_weight">Log weight</string>
+    <string name="delete_entry">Delete entry</string>
+    <string name="profile">Profile</string>
+    <string name="data_and_history">Data &amp; History</string>
+    <string name="change_avatar">Change avatar</string>
+    <string name="rename_profile">Rename profile</string>
+    <string name="delete_profile">Delete profile</string>
+    <string name="settings">Settings</string>
+    <string name="weight_unit">Weight unit</string>
+    <string name="appearance">Appearance</string>
+    <string name="theme">Theme</string>
+    <string name="exercise_model">Exercise model</string>
+    <string name="skin_tone">Skin tone</string>
+    <string name="animations_during_workouts">Animations during workouts</string>
+    <string name="show_model_during_workouts">Show the exercise model while a workout or program is running</string>
+    <string name="timer">Timer</string>
+    <string name="countdown_sounds">Countdown sounds</string>
+    <string name="start_countdown_sounds">Start countdown sounds</string>
+    <string name="work_color">Work color</string>
+    <string name="rest_color">Rest color</string>
+    <string name="color_selected">Selected</string>
+    <string name="message_center">Message Center</string>
+    <string name="mark_all_read">Mark all read</string>
+    <string name="clear_all">Clear all</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="save">Save</string>
+    <string name="title">Title</string>
+    <string name="repeat_weekly_on">Repeat weekly on</string>
+    <string name="clear">Clear</string>
+    <string name="notes">Notes</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="calendar">Calendar</string>
+    <string name="nothing_scheduled">Nothing scheduled.</string>
+    <string name="go_to_today">Go to today</string>
+    <string name="schedule">Schedule</string>
+    <string name="previous">Previous</string>
+    <string name="next">Next</string>
+    <string name="repeats">Repeats</string>
+    <string name="done">Done</string>
+    <string name="missed">Missed</string>
+    <string name="pick_an_exercise">Pick an exercise</string>
+    <string name="search">Search</string>
+    <string name="set_avatar">Set avatar</string>
+    <string name="choose_from_presets">Choose from presets</string>
+    <string name="choose_from_gallery">Choose from gallery</string>
+    <string name="take_a_photo">Take a photo</string>
+    <string name="choose_a_preset">Choose a preset</string>
+    <string name="how_much_rest_do_i_need">How much rest do I need?</string>
+    <string name="got_it">Got it</string>
+    <string name="how_many_sets_and_reps">How many sets and reps do I need?</string>
+    <string name="new_profile">New profile</string>
+    <string name="whos_training_today">Who\'s training today?</string>
+    <string name="history">History</string>
+    <string name="badges">Badges</string>
+    <string name="stats">Stats</string>
+    <string name="stats_empty">Complete a session to start seeing stats here.</string>
+    <string name="total_sessions">Total sessions</string>
+    <string name="sessions_per_week">Sessions per week</string>
+    <string name="by_style">By style</string>
+    <string name="this_week">This week</string>
+    <string name="weekly_goal_prompt">Set a weekly goal to track your progress and get a reminder when you fall behind.</string>
+    <string name="weekly_goal">Weekly goal</string>
+    <string name="weekly_goal_description">Sessions to complete each week, Monday to Sunday.</string>
+    <string name="turn_off">Turn off</string>
+    <string name="fewer_sessions">Fewer sessions</string>
+    <string name="more_sessions">More sessions</string>
+    <string name="add_one_round">+1 round</string>
+    <string name="finish">Finish</string>
+    <string name="exercises_prefix">"Exercises: "</string>
+    <string name="reps">Reps</string>
+    <string name="logged_sets">Logged sets</string>
+    <string name="finish_session">Finish session</string>
+    <string name="session_complete">Session complete! 🎉</string>
+    <string name="coming_up">Coming up…</string>
+    <string name="workout">Workout</string>
+    <string name="plan">Plan</string>
+    <string name="exercises">Exercises</string>
+    <string name="start_session">Start session</string>
+    <string name="edit">Edit</string>
+    <string name="my_workouts">My Workouts</string>
+    <string name="browse_templates">Browse templates</string>
+    <string name="new_workout">New workout</string>
+    <string name="choose_a_workout_style">Choose a Workout Style</string>
+    <string name="starter_templates">Starter Templates</string>
+    <string name="search_workouts_or_exercises">Search workouts or exercises</string>
+    <string name="all">All</string>
+    <string name="tap_for_details">Tap for details</string>
+    <string name="add_to_my_workouts">Add to my workouts</string>
+    <string name="close">Close</string>
+    <string name="clear_search">Clear search</string>
+    <string name="workout_name">Workout name</string>
+    <string name="notes_optional">Notes (optional)</string>
+    <string name="save_workout">Save workout</string>
+    <string name="countdown_sound_at_10s">Countdown sound at 10s remaining</string>
+    <string name="add_exercise">Add exercise</string>
+    <string name="sequence">Sequence</string>
+    <string name="add_rest">Add rest</string>
+    <string name="exercise">Exercise</string>
+    <string name="pick_from_exercise_library">Pick from exercise library</string>
+    <string name="personal_records">Personal records</string>
+    <string name="progress">Progress</string>
+    <string name="form_and_notes">Form &amp; notes</string>
+    <string name="progress_needs_more_sessions">Log this exercise on another day to see a trend.</string>
+    <string name="search_exercises">Search exercises</string>
+    <string name="new_exercise">New exercise</string>
+    <string name="has_an_animated_demonstration">Has an animated demonstration</string>
+    <string name="exercise_name">Exercise name</string>
+    <string name="form_notes">Form notes</string>
+    <string name="save_exercise">Save exercise</string>
+    <string name="record_a_test_title">Record a Test</string>
+    <string name="save_test_and_recalculate">Save test &amp; recalculate</string>
+    <string name="program">Program</string>
+    <string name="current_prescription">Current prescription</string>
+    <string name="record_first_test_prompt">Record your first test to get a training prescription.</string>
+    <string name="testing">Testing</string>
+    <string name="test_history">Test history</string>
+    <string name="record_a_test">Record a test</string>
+    <string name="starter_programs">Starter Programs</string>
+    <string name="add_program">Add program</string>
+    <string name="start">Start</string>
+    <string name="plan_already_scheduled">This plan is already on your calendar. Starting it again adds a second copy.</string>
+    <string name="start_plan">Start plan</string>
+    <string name="programs">Programs</string>
+    <string name="starters">Starters</string>
+    <string name="browse_starter_programs">Browse starter programs</string>
+    <string name="no_test_recorded_yet">No test recorded yet</string>
+    <string name="new_program">New program</string>
+    <string name="program_history">Program history</string>
+    <string name="personal_bests">Personal bests</string>
+    <string name="test_chart_empty">Record a test to start charting your results.</string>
+    <string name="session_chart_empty">Complete a session to start charting your totals.</string>
+    <string name="program_name">Program name</string>
+    <string name="retest_every_weeks">Retest every (weeks)</string>
+    <string name="rest_between_sets_seconds">Rest between sets (seconds)</string>
+    <string name="save_program">Save program</string>
+    <string name="weekly_schedule">Weekly schedule</string>
+    <string name="weekly_schedule_hint">Tap a day to cycle it through Workout, Rest, and Test.</string>
+    <string name="rep_strategy">Rep strategy</string>
+    <string name="add_set">Add set</string>
+
+    <!-- Labels for domain types (see ui/common/DomainLabels.kt) -->
+    <string name="exercise_category_chest">Chest</string>
+    <string name="exercise_category_back">Back</string>
+    <string name="exercise_category_shoulders">Shoulders</string>
+    <string name="exercise_category_arms">Arms</string>
+    <string name="exercise_category_legs">Legs</string>
+    <string name="exercise_category_core">Core</string>
+    <string name="exercise_category_full_body">Full Body</string>
+    <string name="exercise_category_cardio">Cardio</string>
+    <string name="exercise_category_mobility">Mobility</string>
+    <string name="exercise_category_martial_arts">Martial Arts</string>
+    <string name="equipment_bodyweight">Bodyweight</string>
+    <string name="equipment_barbell">Barbell</string>
+    <string name="equipment_dumbbell">Dumbbell</string>
+    <string name="equipment_kettlebell">Kettlebell</string>
+    <string name="equipment_mace">Steel Mace</string>
+    <string name="equipment_machine">Machine</string>
+    <string name="equipment_band">Band</string>
+    <string name="equipment_grappling_dummy">BJJ Dummy</string>
+    <string name="equipment_cardio_machine">Cardio Machine</string>
+    <string name="equipment_other">Other</string>
+    <string name="badge_category_workouts">Workouts</string>
+    <string name="badge_category_programs">Programs</string>
+    <string name="badge_category_body">Body</string>
+    <string name="badge_category_streaks">Streaks</string>
+    <string name="badge_category_records">Personal Records</string>
+    <string name="badge_first_workout">First Workout</string>
+    <string name="badge_first_workout_description">Complete your first workout.</string>
+    <string name="badge_workouts_10">Getting Going</string>
+    <string name="badge_workouts_10_description">Complete 10 workouts.</string>
+    <string name="badge_workouts_25">Regular</string>
+    <string name="badge_workouts_25_description">Complete 25 workouts.</string>
+    <string name="badge_workouts_50">Dedicated</string>
+    <string name="badge_workouts_50_description">Complete 50 workouts.</string>
+    <string name="badge_workouts_100">Centurion</string>
+    <string name="badge_workouts_100_description">Complete 100 workouts.</string>
+    <string name="badge_style_sampler">Style Sampler</string>
+    <string name="badge_style_sampler_description">Complete workouts in 4 different styles.</string>
+    <string name="badge_first_program">Goal Setter</string>
+    <string name="badge_first_program_description">Create your first program.</string>
+    <string name="badge_first_test">Put to the Test</string>
+    <string name="badge_first_test_description">Record your first program test.</string>
+    <string name="badge_first_program_session">Program Started</string>
+    <string name="badge_first_program_session_description">Complete your first program session.</string>
+    <string name="badge_program_sessions_10">Program Regular</string>
+    <string name="badge_program_sessions_10_description">Complete 10 program sessions.</string>
+    <string name="badge_program_sessions_25">Program Devotee</string>
+    <string name="badge_program_sessions_25_description">Complete 25 program sessions.</string>
+    <string name="badge_program_complete_1">Goal Crusher</string>
+    <string name="badge_program_complete_1_description">Reach the goal of a program.</string>
+    <string name="badge_program_complete_3">Hat Trick</string>
+    <string name="badge_program_complete_3_description">Reach the goal of 3 programs.</string>
+    <string name="badge_first_weight_entry">On the Scale</string>
+    <string name="badge_first_weight_entry_description">Log your body weight for the first time.</string>
+    <string name="badge_day_streak_3">On a Roll</string>
+    <string name="badge_day_streak_3_description">Train 3 days in a row.</string>
+    <string name="badge_day_streak_7">Week Warrior</string>
+    <string name="badge_day_streak_7_description">Train 7 days in a row.</string>
+    <string name="badge_week_streak_4">Consistent</string>
+    <string name="badge_week_streak_4_description">Train in 4 weeks in a row.</string>
+    <string name="badge_week_streak_8">Habit Formed</string>
+    <string name="badge_week_streak_8_description">Train in 8 weeks in a row.</string>
+    <string name="badge_week_streak_12">Iron Habit</string>
+    <string name="badge_week_streak_12_description">Train in 12 weeks in a row.</string>
+    <string name="badge_first_personal_record">Record Breaker</string>
+    <string name="badge_first_personal_record_description">Beat one of your personal records.</string>
+    <string name="badge_personal_records_10">Always Improving</string>
+    <string name="badge_personal_records_10_description">Beat your personal records 10 times.</string>
+    <string name="badge_personal_records_25">Personal Best</string>
+    <string name="badge_personal_records_25_description">Beat your personal records 25 times.</string>
+    <string name="workout_style_tabata">Tabata</string>
+    <string name="workout_style_tabata_description">Short, high-intensity work/rest intervals repeated for several rounds.</string>
+    <string name="workout_style_grease_the_groove">Grease the Groove</string>
+    <string name="workout_style_grease_the_groove_description">Frequent, submaximal sets of one movement spread across the day.</string>
+    <string name="workout_style_pyramid">Pyramid Protocol</string>
+    <string name="workout_style_pyramid_description">Reps climb up, come back down, or both, set after set.</string>
+    <string name="workout_style_density">Density Training</string>
+    <string name="workout_style_density_description">Pack as much quality volume as possible into a fixed time window.</string>
+    <string name="workout_style_step_loading">Step-Loading</string>
+    <string name="workout_style_step_loading_description">Load increases in steps across sets or successive sessions.</string>
+    <string name="workout_style_emom">EMOM</string>
+    <string name="workout_style_emom_description">Every Minute on the Minute: cycle through your exercises in 60-second windows.</string>
+    <string name="workout_style_follow_along">Follow Along</string>
+    <string name="workout_style_follow_along_description">Move from exercise to exercise on a timer, with rest wherever you want it.</string>
+    <string name="template_category_bone_health">Bone Health &amp; Menopause</string>
+    <string name="template_category_bone_health_description">Weight-bearing, resistance and gentle-impact work to help maintain bone density and muscle through menopause and beyond. If you have osteoporosis or a fracture history, check with your doctor first and avoid loaded spinal twisting or forward bending.</string>
+    <string name="template_category_fat_loss">Fat Loss</string>
+    <string name="template_category_fat_loss_description">Higher-intensity circuits and intervals that burn a lot in a short time. Pair with strength work and good nutrition - the workout alone rarely does it all.</string>
+    <string name="template_category_muscle_gain">Muscle Gain</string>
+    <string name="template_category_muscle_gain_description">Higher-volume sessions that target muscle growth. Use a weight you can control for the target reps, and add a little over time.</string>
+    <string name="template_category_strength">Strength</string>
+    <string name="template_category_strength_description">Heavy, low-rep progressions on the big lifts. Warm up first and stop a rep or two shy of failing.</string>
+    <string name="template_category_conditioning">Cardio &amp; Conditioning</string>
+    <string name="template_category_conditioning_description">Build heart and lung fitness, from gentle walk-jog intervals to all-out sprints.</string>
+    <string name="template_category_martial_arts">Martial Arts</string>
+    <string name="template_category_martial_arts_description">Solo Brazilian jiu-jitsu training: movement drills and conditioning on your own, and technique and cardio rounds with a grappling dummy. Drill slowly first and add speed as the movements get smooth. Not a replacement for training with a qualified coach and partners.</string>
+    <string name="template_category_mobility">Mobility &amp; Recovery</string>
+    <string name="template_category_mobility_description">Stretching and movement prep for warm-ups, cool-downs and rest days.</string>
+    <string name="template_category_back_posture">Back, Posture &amp; Core</string>
+    <string name="template_category_back_posture_description">Counter the effects of sitting and build a stable trunk. Not a substitute for care if you have ongoing back pain.</string>
+    <string name="template_category_balance_aging">Balance &amp; Healthy Aging</string>
+    <string name="template_category_balance_aging_description">Balance, leg strength and low-impact conditioning to stay independent and reduce fall risk.</string>
+    <string name="template_category_general">General Fitness</string>
+    <string name="template_category_general_description">Well-rounded full-body routines, including ones built around a single piece of equipment.</string>
+    <string name="rep_strategy_percentage_ladder">Percentage ladder</string>
+    <string name="rep_strategy_percentage_ladder_description">One set per rung, climbing from 50% to 90% of your training max.</string>
+    <string name="rep_strategy_straight_sets">Straight sets</string>
+    <string name="rep_strategy_straight_sets_description">The same target across a fixed number of sets, e.g. 5 sets at 70%.</string>
+    <string name="rep_strategy_amrap_finisher">AMRAP finisher</string>
+    <string name="rep_strategy_amrap_finisher_description">A few fixed-target sets, then a final set pushed to failure.</string>
+    <string name="rep_strategy_custom_manual">Custom sets</string>
+    <string name="rep_strategy_custom_manual_description">You set each set\'s target by hand, ignoring the test result.</string>
+    <string name="skin_tone_original">Original</string>
+    <string name="skin_tone_light">Light</string>
+    <string name="skin_tone_fair">Fair</string>
+    <string name="skin_tone_medium">Medium</string>
+    <string name="skin_tone_tan">Tan</string>
+    <string name="skin_tone_brown">Brown</string>
+    <string name="skin_tone_dark">Dark</string>
+    <string name="model_gender_male">Male</string>
+    <string name="model_gender_female">Female</string>
+    <string name="event_kind_workout">Workout</string>
+    <string name="event_kind_program_session">Program session</string>
+    <string name="event_kind_program_test">Program test</string>
+    <string name="event_kind_custom">Custom</string>
+    <string name="weight_unit_kg">Kilograms</string>
+    <string name="weight_unit_lbs">Pounds</string>
+    <string name="record_kind_most_reps">Most reps</string>
+    <string name="record_kind_heaviest_weight">Heaviest weight</string>
+    <string name="record_kind_estimated_one_rep_max">Estimated 1-rep max</string>
+    <string name="progress_metric_best_set_reps">Best set</string>
+    <string name="progress_metric_total_reps">Total reps</string>
+    <string name="progress_metric_estimated_one_rep_max">Est. 1-rep max</string>
+    <string name="progress_metric_top_weight">Top weight</string>
+    <string name="progress_metric_volume">Volume</string>
+    <string name="goal_unit_reps">reps</string>
+    <string name="goal_unit_seconds">seconds</string>
+    <string name="goal_unit_meters">meters</string>
+    <plurals name="goal_amount_reps">
+        <item quantity="one">%1$d rep</item>
+        <item quantity="other">%1$d reps</item>
+    </plurals>
+    <plurals name="goal_amount_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
+    <plurals name="goal_amount_meters">
+        <item quantity="one">%1$d meter</item>
+        <item quantity="other">%1$d meters</item>
+    </plurals>
+
+    <!-- Common dialogs -->
+    <string name="confirm">Confirm</string>
+    <string name="name">Name</string>
+    <string name="goal_muscular_endurance">Muscular Endurance</string>
+    <string name="goal_hypertrophy">Hypertrophy</string>
+    <string name="goal_strength_power">Strength &amp; Power</string>
+    <string name="goal_one_rep_max_testing">1-Rep Max Testing</string>
+    <string name="rest_guidance_endurance">30–60 seconds between sets</string>
+    <string name="rest_guidance_hypertrophy">30–90 seconds between sets</string>
+    <string name="rest_guidance_strength">At least 2 minutes between sets</string>
+    <string name="rest_guidance_max_testing">Up to 5 minutes for full recovery</string>
+    <string name="sets_reps_guidance_endurance">2–3 sets of 15+ reps</string>
+    <string name="sets_reps_guidance_hypertrophy">3–4 sets of 8–12 reps</string>
+    <string name="sets_reps_guidance_strength">3–5 sets of 3–6 reps</string>
+    <string name="sets_reps_guidance_max_testing">Single all-out attempt after a full warm-up</string>
+
+    <!-- Session complete -->
+    <string name="motivational_1">Great work! Every set brings you closer to your goal.</string>
+    <string name="motivational_2">Session complete — that\'s how progress is made.</string>
+    <string name="motivational_3">Nice work. Consistency like this is what gets results.</string>
+    <string name="motivational_4">Done and done. Your future self says thanks.</string>
+    <string name="motivational_5">That\'s a wrap! Recovery starts now.</string>
+    <string name="motivational_6">Solid session. Stack enough of these and anything is possible.</string>
+    <string name="motivational_7">You showed up and got it done. That\'s the whole game.</string>
+    <string name="motivational_8">Crushed it. Rest up and come back stronger.</string>
+
+    <!-- Personal records -->
+    <plurals name="reps_count">
+        <item quantity="one">%1$d rep</item>
+        <item quantity="other">%1$d reps</item>
+    </plurals>
+    <string name="weight_times_reps">%1$s × %2$d</string>
+    <string name="record_estimate_basis">from %1$s × %2$d</string>
+    <plurals name="new_personal_records">
+        <item quantity="one">New personal record!</item>
+        <item quantity="other">%1$d new personal records!</item>
+    </plurals>
+    <string name="new_record_line">%1$s: %2$s %3$s</string>
+
+    <!-- Timers -->
+    <string name="rest">Rest</string>
+    <string name="round_rest">Round rest</string>
+    <string name="round_of">Round %1$d/%2$d</string>
+    <string name="round_and_cycle">Round %1$d/%2$d · Cycle %3$d/%4$d</string>
+    <plurals name="emom_round">
+        <item quantity="one">Round %1$d/%2$d · Goal: %3$d rep</item>
+        <item quantity="other">Round %1$d/%2$d · Goal: %3$d reps</item>
+    </plurals>
+    <string name="skip">Skip</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+
+    <!-- Exercises -->
+    <string name="dot_separated">%1$s · %2$s</string>
+    <string name="animated_demonstration_of">Animated demonstration of %1$s</string>
+    <string name="animated_demonstration">Animated demonstration of the exercise</string>
+    <string name="playback_speed">Playback speed %1$s, tap to change</string>
+
+    <!-- Profile and settings -->
+    <string name="switch_profile">Switch profile</string>
+    <string name="body_weight">Body Weight</string>
+    <string name="rename">Rename</string>
+    <string name="delete_profile_title">Delete profile?</string>
+    <string name="delete_profile_everything_message">This permanently deletes \"%1$s\" and all of its workouts, programs, history, and weight entries.</string>
+    <string name="delete_profile_message">This permanently deletes \"%1$s\" and all of its workouts, history, and weight entries.</string>
+    <string name="weight_unit_option">%1$s (%2$s)</string>
+    <plurals name="countdown_ticks_description">
+        <item quantity="one">Ticks play during the last %1$d second of each countdown.</item>
+        <item quantity="other">Ticks play during the last %1$d seconds of each countdown.</item>
+    </plurals>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="item_selected">%1$s, selected</string>
+    <string name="no_profiles_yet">No profiles yet. Tap \"New profile\" to get started.</string>
+    <string name="profile_name">Profile name</string>
+    <string name="create">Create</string>
+    <string name="change_avatar_for">Change avatar for %1$s</string>
+    <string name="rename_item">Rename %1$s</string>
+    <string name="delete_item">Delete %1$s</string>
+
+    <!-- Weight -->
+    <string name="no_weight_entries">No weight entries yet. Tap + to log your first one.</string>
+    <string name="weight_with_unit">Weight (%1$s)</string>
+    <string name="add">Add</string>
+
+    <!-- Messages -->
+    <plurals name="no_recent_alerts">
+        <item quantity="one">No recent alerts. Alerts are kept for %1$d hour.</item>
+        <item quantity="other">No recent alerts. Alerts are kept for %1$d hours.</item>
+    </plurals>
+    <string name="clear_all_messages_title">Clear all messages?</string>
+    <string name="clear_all_messages_message">This removes every alert from the Message Center.</string>
+
+    <!-- Badges -->
+    <string name="badges_earned_count" tools:ignore="PluralsCandidate">%1$d of %2$d earned</string>
+    <string name="earned_on">Earned %1$s</string>
+
+    <!-- Stats and weekly goal -->
+    <string name="program_sessions">Program sessions</string>
+    <string name="set_goal">Set goal</string>
+    <string name="edit_goal">Edit goal</string>
+    <plurals name="sessions_count">
+        <item quantity="one">%1$d session</item>
+        <item quantity="other">%1$d sessions</item>
+    </plurals>
+    <plurals name="sessions_of_goal">
+        <item quantity="one">%1$d of %2$d session</item>
+        <item quantity="other">%1$d of %2$d sessions</item>
+    </plurals>
+    <plurals name="day_streak">
+        <item quantity="one">%1$d-day streak</item>
+        <item quantity="other">%1$d-day streak</item>
+    </plurals>
+    <plurals name="goal_met_weeks">
+        <item quantity="one">Goal met %1$d week</item>
+        <item quantity="other">Goal met %1$d weeks running</item>
+    </plurals>
+    <string name="goal_met_this_week">Goal met for this week.</string>
+    <string name="goal_behind_last_day">Behind: %1$s to go and today is the last day.</string>
+    <plurals name="goal_behind_days_left">
+        <item quantity="one">Behind: %2$s to go and %1$d day left.</item>
+        <item quantity="other">Behind: %2$s to go and %1$d days left.</item>
+    </plurals>
+    <string name="goal_on_track_last_day">%1$s to go, today is the last day.</string>
+    <plurals name="goal_on_track_days_left">
+        <item quantity="one">%2$s to go, %1$d day left.</item>
+        <item quantity="other">%2$s to go, %1$d days left.</item>
+    </plurals>
+
+    <!-- History -->
+    <string name="no_sessions_logged">No sessions logged yet. Start a workout to see it here.</string>
+    <plurals name="rounds_count">
+        <item quantity="one">%1$d round</item>
+        <item quantity="other">%1$d rounds</item>
+    </plurals>
+    <plurals name="cycles_count">
+        <item quantity="one">%1$d cycle</item>
+        <item quantity="other">%1$d cycles</item>
+    </plurals>
+    <plurals name="sets_count">
+        <item quantity="one">%1$d set</item>
+        <item quantity="other">%1$d sets</item>
+    </plurals>
+    <plurals name="total_reps_count">
+        <item quantity="one">%1$d total rep</item>
+        <item quantity="other">%1$d total reps</item>
+    </plurals>
+    <string name="rounds_in_time">%1$s in %2$dm %3$ds</string>
+    <string name="sets_and_top_set">%1$s · top set %2$s</string>
+    <plurals name="rounds_completed">
+        <item quantity="one">%1$d round completed</item>
+        <item quantity="other">%1$d rounds completed</item>
+    </plurals>
+    <plurals name="exercises_completed">
+        <item quantity="one">%1$d exercise completed</item>
+        <item quantity="other">%1$d exercises completed</item>
+    </plurals>
+
+    <!-- Calendar -->
+    <string name="program_test_title">Test: %1$s</string>
+    <string name="program_workout_subtitle">Program workout · %1$s</string>
+    <string name="program_test_subtitle">Max-effort %1$s test</string>
+    <string name="scheduled_event">Scheduled event</string>
+    <string name="nothing_scheduled_hint">Nothing scheduled. Tap + to add a workout or event.</string>
+    <string name="date_range">%1$s – %2$s</string>
+    <string name="more_items">+%1$d</string>
+    <string name="date_and_time">%1$s · %2$s</string>
+    <string name="record_test">Record test</string>
+    <string name="start_now">Start now</string>
+    <string name="mark_as_not_done">Mark as not done</string>
+    <string name="mark_as_done">Mark as done</string>
+    <string name="reschedule_missed_session">Reschedule missed session</string>
+    <string name="move_to_another_day">Move to another day</string>
+    <string name="remove_this_occurrence">Remove this occurrence</string>
+    <string name="remove">Remove</string>
+    <string name="delete_entire_series">Delete entire series</string>
+    <string name="remove_from_calendar_title">Remove from calendar?</string>
+    <string name="remove_program_day_message">This program day will be hidden from the calendar. Your program isn\'t changed.</string>
+    <string name="cannot_be_undone">This can\'t be undone.</string>
+    <string name="delete_series_title">Delete series?</string>
+    <string name="delete_series_message">Every occurrence of this repeating event will be removed.</string>
+    <string name="calendar_mode_day">Day</string>
+    <string name="calendar_mode_week">Week</string>
+    <string name="calendar_mode_month">Month</string>
+
+    <!-- Schedule editor -->
+    <string name="no_reminder">No reminder</string>
+    <string name="at_start_time">At start time</string>
+    <plurals name="minutes_before">
+        <item quantity="one">%1$d minute before</item>
+        <item quantity="other">%1$d minutes before</item>
+    </plurals>
+    <plurals name="hours_before">
+        <item quantity="one">%1$d hour before</item>
+        <item quantity="other">%1$d hours before</item>
+    </plurals>
+    <string name="edit_schedule">Edit schedule</string>
+    <string name="no_saved_workouts">No saved workouts yet.</string>
+    <string name="no_programs_yet">No programs yet.</string>
+    <string name="date">Date</string>
+    <string name="time">Time</string>
+    <string name="reminder">Reminder</string>
+    <string name="until">Until</string>
+    <string name="no_end_date">No end date</string>
+    <string name="delete_schedule_title">Delete this schedule?</string>
+    <string name="delete_schedule_message">This removes the event and every repeat of it.</string>
+    <string name="select">Select…</string>
+    <string name="category">Category</string>
+    <string name="equipment">Equipment</string>
+    <string name="no_exercises_found">No exercises found.</string>
+    <string name="delete_exercise_title">Delete exercise?</string>
+    <string name="delete_exercise_message">Any workouts or programs linking to it will keep their exercise name but lose the link.</string>
+    <string name="edit_exercise">Edit Exercise</string>
+    <string name="new_exercise_title">New Exercise</string>
+    <string name="latest_value">Latest %1$s</string>
+    <string name="change_since">%1$s%2$s since %3$s</string>
+
+    <!-- Programs -->
+    <string name="no_programs_hint">No programs yet. Tap + to set a goal like \"100 push-ups\", or start from a ready-made program or multi-week plan.</string>
+    <string name="program_goal_list_summary">Goal: %1$s · %2$s</string>
+    <string name="program_goal_summary">Goal: %1$s of %2$s</string>
+    <string name="last_test">Last test: %1$s</string>
+    <string name="highest_session_total">Highest session total: %1$s</string>
+    <string name="highest_single_set">Highest single set: %1$s</string>
+    <string name="no_value">—</string>
+    <string name="test_results_with_unit">Test results (%1$s)</string>
+    <string name="total_per_session">Total %1$s %2$s per session</string>
+    <string name="training_max">Training max: %1$s (from a test of %2$d)</string>
+    <string name="set_target">Set %1$d: %2$s</string>
+    <string name="set_target_amrap">Set %1$d: %2$d+ %3$s (AMRAP)</string>
+    <plurals name="retest_every">
+        <item quantity="one">Retest every %1$d week</item>
+        <item quantity="other">Retest every %1$d weeks</item>
+    </plurals>
+    <plurals name="retest_every_on">
+        <item quantity="one">Retest every %1$d week on %2$s</item>
+        <item quantity="other">Retest every %1$d weeks on %2$s</item>
+    </plurals>
+    <string name="retest_next_due">%1$s, next due %2$s</string>
+    <string name="test_result_row">%1$s — %2$s</string>
+    <string name="delete_program_title">Delete program?</string>
+    <string name="delete_program_message">This deletes its test history and sessions too. This can\'t be undone.</string>
+    <string name="rest_day_start_title">Start on a rest day?</string>
+    <string name="rest_day_start_message">Today is marked as a rest day for this program. Start a session anyway?</string>
+    <string name="start_anyway">Start anyway</string>
+    <string name="test_instructions">Give a max-effort attempt at %1$s, then log the result below.</string>
+    <string name="result_with_unit">Result (%1$s)</string>
+    <string name="edit_program">Edit Program</string>
+    <string name="new_program_title">New Program</string>
+    <string name="program_builder_intro">Set a long-term goal, like \"100 push-ups\". Periodically record a max-effort test and the app will recalculate your training sets from it.</string>
+    <string name="goal_target_with_unit">Goal target (%1$s)</string>
+    <plurals name="workout_days_per_week">
+        <item quantity="one">%1$d workout day/week</item>
+        <item quantity="other">%1$d workout days/week</item>
+    </plurals>
+    <string name="test_day_named">Test day: %1$s</string>
+    <string name="no_test_day">No test day set</string>
+    <string name="set_target_with_unit" tools:ignore="PluralsCandidate">Set %1$d target (%2$s)</string>
+    <string name="remove_set">Remove set %1$d</string>
+
+    <!-- Sessions -->
+    <string name="session">Session</string>
+    <string name="skip_rest">Skip rest</string>
+    <string name="free_set_no_target">Free set - no prescription target</string>
+    <string name="target_amrap">Target: %1$d+ %2$s (AMRAP - go until failure)</string>
+    <string name="target_amount">Target: %1$s</string>
+    <string name="set_of_total">Set %1$d of %2$d</string>
+    <string name="log_final_set">Log final set</string>
+    <string name="log_set_number">Log set %1$d</string>
+    <string name="set_number">Set %1$d</string>
+    <plurals name="sets_logged">
+        <item quantity="one">%1$d set logged.</item>
+        <item quantity="other">%1$d sets logged.</item>
+    </plurals>
+
+    <!-- Starter programs -->
+    <string name="plan_on_calendar_from">%1$s is on your calendar from %2$s.</string>
+    <string name="multi_week_plans">Multi-week plans</string>
+    <string name="multi_week_plans_description">A week-by-week schedule of starter workouts. Starting one adds the workouts to your list and puts every session on your calendar.</string>
+    <string name="goal_programs">Goal programs</string>
+    <string name="goal_programs_description">Train one exercise toward a target. Record a max test first, and the app sets your sets from it and adjusts them each time you retest.</string>
+    <string name="on_your_calendar">On your calendar</string>
+    <string name="goal_program_summary">%1$s · goal %2$s</string>
+    <string name="week_number">Week %1$d</string>
+    <string name="week_range">Weeks %1$d to %2$d</string>
+    <string name="phase_title">%1$s: %2$s</string>
+    <string name="plan_day_row">%1$s  %2$s</string>
+    <string name="today">Today</string>
+    <string name="start_on_monday">Monday, %1$s</string>
+    <plurals name="plan_weeks">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+    <plurals name="sessions_a_week">
+        <item quantity="one">%1$d session a week</item>
+        <item quantity="other">%1$d sessions a week</item>
+    </plurals>
+    <plurals name="sessions_a_week_range">
+        <item quantity="one">%1$d to %2$d session a week</item>
+        <item quantity="other">%1$d to %2$d sessions a week</item>
+    </plurals>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_minutes_seconds">%1$d min %2$ds</string>
+
+    <!-- Workouts -->
+    <string name="pyramid_up">UP</string>
+    <string name="pyramid_down">DOWN</string>
+    <string name="pyramid_up_down">UP/DOWN</string>
+    <string name="no_workouts_hint">No workouts yet. Tap + to build one, or browse starter templates.</string>
+    <string name="no_templates_match">No templates match your search.</string>
+    <string name="delete_workout_title">Delete workout?</string>
+    <string name="list_separator">", "</string>
+    <string name="exercise_bullet">• %1$s</string>
+    <string name="exercise_bullet_with_detail">• %1$s (%2$s)</string>
+    <string name="seconds_short">%1$ds</string>
+    <string name="meters_short">%1$sm</string>
+    <string name="tabata_summary">%1$ds work / %2$ds rest × %3$s</string>
+    <string name="tabata_between_rounds">%1$ds between rounds</string>
+    <string name="countdown_sound">countdown sound</string>
+    <string name="gtg_summary">%1$s × %2$s, at least %3$s apart (≈%4$s)</string>
+    <string name="pyramid_summary">%1$s pyramid: %2$s reps</string>
+    <plurals name="density_summary">
+        <item quantity="one">Max quality volume in %1$d minute</item>
+        <item quantity="other">Max quality volume in %1$d minutes</item>
+    </plurals>
+    <string name="density_target">target %1$s</string>
+    <string name="step_loading_summary">%1$s × %2$s, starting %3$s +%4$s/set</string>
+    <plurals name="deload_every">
+        <item quantity="one">deload every %1$d session</item>
+        <item quantity="other">deload every %1$d sessions</item>
+    </plurals>
+    <string name="emom_summary">60s per exercise × %1$s, goal %2$s, %3$ds rest between rounds</string>
+    <plurals name="exercises_count">
+        <item quantity="one">%1$d exercise</item>
+        <item quantity="other">%1$d exercises</item>
+    </plurals>
+    <plurals name="rest_breaks_count">
+        <item quantity="one">%1$d rest break</item>
+        <item quantity="other">%1$d rest breaks</item>
+    </plurals>
+    <string name="approx_minutes_total">~%1$d min total</string>
+
+
+    <!-- Workout builder -->
+    <string name="edit_workout">Edit Workout</string>
+    <string name="new_workout_title">New Workout</string>
+    <string name="field_work_sec">Work (sec)</string>
+    <string name="field_rest_sec">Rest (sec)</string>
+    <string name="field_rounds_per_cycle">Rounds/cycle</string>
+    <string name="field_cycles">Cycles</string>
+    <string name="field_rest_between_cycles_sec">Rest between cycles (sec)</string>
+    <string name="field_reps_per_set">Reps/set</string>
+    <string name="field_sets_per_day">Sets/day</string>
+    <string name="field_min_rest_between_sets_min">Min rest between sets (min)</string>
+    <string name="field_start_reps">Start reps</string>
+    <string name="field_step">Step</string>
+    <string name="field_peak_reps">Peak reps</string>
+    <string name="field_rest_between_sets_sec">Rest between sets (sec)</string>
+    <string name="field_duration_min">Duration (min)</string>
+    <string name="field_target_rounds_optional">Target rounds (optional)</string>
+    <string name="field_start_weight">Start weight (%1$s)</string>
+    <string name="field_step_weight">Step (%1$s)</string>
+    <string name="field_sets">Sets</string>
+    <string name="field_deload_every_optional">Deload every N sessions (optional)</string>
+    <string name="field_rep_goal">Rep goal</string>
+    <string name="field_rounds">Rounds</string>
+    <string name="field_rest_between_rounds_sec">Rest between rounds (sec)</string>
+    <string name="field_default_rest_sec">Default rest (sec)</string>
+    <string name="exercise_number">Exercise %1$d</string>
+    <string name="pick_exercise_number" tools:ignore="PluralsCandidate">Pick exercise %1$d from library</string>
+    <string name="remove_exercise_number">Remove exercise %1$d</string>
+    <string name="step_number">Step %1$d</string>
+    <string name="pick_exercise_for_step">Pick exercise for step %1$d</string>
+    <string name="remove_step_number">Remove step %1$d</string>
+    <string name="help">Help</string>
+    <string name="workout_name_exists">A workout named \"%1$s\" already exists.</string>
+    <plurals name="intervals_completed">
+        <item quantity="one">%1$d interval completed.</item>
+        <item quantity="other">%1$d intervals completed.</item>
+    </plurals>
+    <plurals name="rounds_completed_sentence">
+        <item quantity="one">%1$d round completed.</item>
+        <item quantity="other">%1$d rounds completed.</item>
+    </plurals>
+    <plurals name="exercises_completed_sentence">
+        <item quantity="one">%1$d exercise completed.</item>
+        <item quantity="other">%1$d exercises completed.</item>
+    </plurals>
+    <plurals name="rounds_in_elapsed">
+        <item quantity="one">%1$d round in %2$s.</item>
+        <item quantity="other">%1$d rounds in %2$s.</item>
+    </plurals>
+    <string name="rep_goal">Rep goal: %1$d</string>
+    <string name="target_minutes">Target: %1$d min</string>
+    <string name="rounds_completed_count">Rounds completed: %1$d</string>
+    <string name="weight_optional">Weight (%1$s, optional)</string>
+    <string name="gtg_target">%1$s, target %2$s today</string>
+    <string name="pyramid_scheme">Scheme: %1$s reps</string>
+    <string name="step_loading_target">%1$s × %2$s</string>
+    <string name="workouts">Workouts</string>
+    <string name="badge_earned">Badge earned: %1$s</string>
+
+    <!-- Notifications -->
+    <string name="channel_schedule_reminders">Scheduled workout reminders</string>
+    <string name="channel_schedule_reminders_description">Reminders for workouts and events you\'ve put on your calendar.</string>
+    <string name="reminder_starts_at">Starts at %1$s</string>
+    <string name="reminder_scheduled_today">Scheduled for today</string>
+    <string name="channel_retest_reminders">Retest reminders</string>
+    <string name="channel_retest_reminders_description">Reminds you to log a new max-effort test so a program\'s training prescription stays current.</string>
+    <string name="retest_title">Time to retest “%1$s”</string>
+    <string name="retest_body">Log a new max-effort test to update your training prescription.</string>
+    <string name="channel_weekly_goal">Weekly goal reminders</string>
+    <string name="channel_weekly_goal_description">Lets you know when the week is running out before your weekly session goal is met.</string>
+    <string name="weekly_goal_title" tools:ignore="PluralsCandidate">Weekly goal: %1$d of %2$d done</string>
+    <plurals name="more_sessions_count">
+        <item quantity="one">%1$d more session</item>
+        <item quantity="other">%1$d more sessions</item>
+    </plurals>
+    <string name="weekly_goal_body_last_day">%1$s, %2$s to reach your goal, and today is the last day of the week.</string>
+    <plurals name="weekly_goal_body_days_left">
+        <item quantity="one">%2$s, %3$s to reach your goal, and %1$d day is left this week.</item>
+        <item quantity="other">%2$s, %3$s to reach your goal, and %1$d days are left this week.</item>
+    </plurals>
+    <string name="channel_program_days">Workout &amp; test day alerts</string>
+    <string name="channel_program_days_description">Lets you know when today is a scheduled workout or test day for one of your programs.</string>
+    <string name="workout_day_title">Workout day: “%1$s”</string>
+    <string name="workout_day_body">Today\'s a scheduled workout day for this program.</string>
+    <string name="test_day_title">Test day: “%1$s”</string>
+    <string name="test_day_body">Today\'s your scheduled retest day - log a new max-effort test.</string>
+
+    <!-- Widget -->
+    <string name="widget_pick_profile">Pick a profile to see today\'s plan.</string>
+    <string name="nothing_scheduled_short">Nothing scheduled</string>
+    <string name="more_count" tools:ignore="PluralsCandidate">+%1$d more</string>
+    <plurals name="sessions_this_week">
+        <item quantity="one">%1$d session this week</item>
+        <item quantity="other">%1$d sessions this week</item>
+    </plurals>
+    <string name="sessions_of_goal_this_week" tools:ignore="PluralsCandidate">%1$d of %2$d this week</string>
+    <string name="sessions_of_goal_met" tools:ignore="PluralsCandidate">%1$d of %2$d this week · goal met</string>
+    <string name="default_program_name">%1$s Goal</string>
+    <plurals name="sets_per_day">
+        <item quantity="one">%1$d set/day</item>
+        <item quantity="other">%1$d sets/day</item>
+    </plurals>
+    <plurals name="minutes_count">
+        <item quantity="one">%1$d min</item>
+        <item quantity="other">%1$d min</item>
+    </plurals>
+    <plurals name="reps_per_day">
+        <item quantity="one">%1$d rep/day</item>
+        <item quantity="other">%1$d reps/day</item>
+    </plurals>
 </resources>

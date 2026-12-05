@@ -71,7 +71,7 @@ object StarterPrograms {
         StarterGoalProgram(
             name = "100 Push-Ups",
             summary = "Build from your first max test to 100 push-ups in a row. Three ladder sessions a week, retest on Sunday.",
-            exerciseName = "Push-Up",
+            exerciseName = ExerciseNames.PUSH_UP,
             goalType = ProgramGoalType.REPS,
             goalTarget = 100,
             config = ProgramConfig(weekSchedule = MWF_TEST_SUNDAY),
@@ -108,7 +108,7 @@ object StarterPrograms {
         StarterGoalProgram(
             name = "50 Burpees",
             summary = "Fixed sets plus a final push, three times a week. Retest every two weeks.",
-            exerciseName = "Burpee",
+            exerciseName = ExerciseNames.BURPEE,
             goalType = ProgramGoalType.REPS,
             goalTarget = 50,
             config = ProgramConfig(
@@ -133,7 +133,7 @@ object StarterPrograms {
         StarterGoalProgram(
             name = "5-Minute Plank",
             summary = "Timed holds at 70% of your training max, three times a week, retest on Sunday.",
-            exerciseName = "Plank",
+            exerciseName = ExerciseNames.PLANK,
             goalType = ProgramGoalType.DURATION_SECONDS,
             goalTarget = 300,
             config = ProgramConfig(
@@ -204,18 +204,18 @@ object StarterPrograms {
                     name = "Settle in",
                     weeks = 2,
                     days = mapOf(
-                        DayOfWeek.MONDAY to "Beginner Full-Body Starter",
+                        DayOfWeek.MONDAY to TemplateNames.BEGINNER_FULL_BODY_STARTER,
                         DayOfWeek.WEDNESDAY to "Walk-Jog Beginner Intervals",
-                        DayOfWeek.FRIDAY to "Beginner Full-Body Starter",
+                        DayOfWeek.FRIDAY to TemplateNames.BEGINNER_FULL_BODY_STARTER,
                     ),
                 ),
                 StarterPlanPhase(
                     name = "Step up",
                     weeks = 2,
                     days = mapOf(
-                        DayOfWeek.MONDAY to "Beginner Full-Body Starter",
+                        DayOfWeek.MONDAY to TemplateNames.BEGINNER_FULL_BODY_STARTER,
                         DayOfWeek.TUESDAY to "Walk-Jog Beginner Intervals",
-                        DayOfWeek.THURSDAY to "Beginner Full-Body Starter",
+                        DayOfWeek.THURSDAY to TemplateNames.BEGINNER_FULL_BODY_STARTER,
                         DayOfWeek.SATURDAY to "Morning Mobility Flow",
                     ),
                 ),

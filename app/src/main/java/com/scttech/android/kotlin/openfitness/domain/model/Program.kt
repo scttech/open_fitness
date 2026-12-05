@@ -5,30 +5,18 @@ import kotlinx.datetime.Instant
 import kotlinx.serialization.Serializable
 
 /** What a [Program]'s periodic test measures. */
-enum class ProgramGoalType(val unitLabel: String) {
-    REPS("reps"),
-    DURATION_SECONDS("seconds"),
-    DISTANCE_METERS("meters"),
+enum class ProgramGoalType {
+    REPS,
+    DURATION_SECONDS,
+    DISTANCE_METERS,
 }
 
 /** How a [Program]'s periodic test result turns into its next block of training sets. */
-enum class RepStrategy(val displayName: String, val shortDescription: String) {
-    PERCENTAGE_LADDER(
-        displayName = "Percentage ladder",
-        shortDescription = "One set per rung, climbing from 50% to 90% of your training max.",
-    ),
-    STRAIGHT_SETS(
-        displayName = "Straight sets",
-        shortDescription = "The same target across a fixed number of sets, e.g. 5 sets at 70%.",
-    ),
-    AMRAP_FINISHER(
-        displayName = "AMRAP finisher",
-        shortDescription = "A few fixed-target sets, then a final set pushed to failure.",
-    ),
-    CUSTOM_MANUAL(
-        displayName = "Custom sets",
-        shortDescription = "You set each set's target by hand, ignoring the test result.",
-    ),
+enum class RepStrategy {
+    PERCENTAGE_LADDER,
+    STRAIGHT_SETS,
+    AMRAP_FINISHER,
+    CUSTOM_MANUAL,
 }
 
 /**

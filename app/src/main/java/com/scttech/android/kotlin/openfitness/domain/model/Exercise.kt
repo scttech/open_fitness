@@ -2,30 +2,30 @@ package com.scttech.android.kotlin.openfitness.domain.model
 
 import kotlinx.datetime.Instant
 
-enum class ExerciseCategory(val displayName: String) {
-    CHEST("Chest"),
-    BACK("Back"),
-    SHOULDERS("Shoulders"),
-    ARMS("Arms"),
-    LEGS("Legs"),
-    CORE("Core"),
-    FULL_BODY("Full Body"),
-    CARDIO("Cardio"),
-    MOBILITY("Mobility"),
-    MARTIAL_ARTS("Martial Arts"),
+enum class ExerciseCategory {
+    CHEST,
+    BACK,
+    SHOULDERS,
+    ARMS,
+    LEGS,
+    CORE,
+    FULL_BODY,
+    CARDIO,
+    MOBILITY,
+    MARTIAL_ARTS,
 }
 
-enum class ExerciseEquipment(val displayName: String) {
-    BODYWEIGHT("Bodyweight"),
-    BARBELL("Barbell"),
-    DUMBBELL("Dumbbell"),
-    KETTLEBELL("Kettlebell"),
-    MACE("Steel Mace"),
-    MACHINE("Machine"),
-    BAND("Band"),
-    GRAPPLING_DUMMY("BJJ Dummy"),
-    CARDIO_MACHINE("Cardio Machine"),
-    OTHER("Other"),
+enum class ExerciseEquipment {
+    BODYWEIGHT,
+    BARBELL,
+    DUMBBELL,
+    KETTLEBELL,
+    MACE,
+    MACHINE,
+    BAND,
+    GRAPPLING_DUMMY,
+    CARDIO_MACHINE,
+    OTHER,
 }
 
 /**

@@ -1,5 +1,6 @@
 package com.scttech.android.kotlin.openfitness.ui.workout.templates
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
@@ -7,7 +8,9 @@ import com.scttech.android.kotlin.openfitness.data.repository.WorkoutRepository
 import com.scttech.android.kotlin.openfitness.domain.model.TemplateCategory
 import com.scttech.android.kotlin.openfitness.domain.model.Workout
 import com.scttech.android.kotlin.openfitness.domain.template.StarterTemplates
+import com.scttech.android.kotlin.openfitness.ui.common.labelRes
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -37,17 +40,19 @@ sealed interface TemplateBrowserUiState {
 
 data class TemplateGroup(val category: TemplateCategory, val templates: List<Workout>)
 
-private fun matchesQuery(template: Workout, query: String): Boolean =
+/** [styleName] is the template's style as the user sees it, so searching "pyramid" finds Pyramid templates. */
+private fun matchesQuery(template: Workout, query: String, styleName: String): Boolean =
     query.isBlank() ||
         template.name.contains(query, ignoreCase = true) ||
         template.notes.contains(query, ignoreCase = true) ||
-        template.style.displayName.contains(query, ignoreCase = true) ||
+        styleName.contains(query, ignoreCase = true) ||
         template.exercises.any { it.name.contains(query, ignoreCase = true) }
 
 @HiltViewModel
 class TemplateBrowserViewModel @Inject constructor(
     private val workoutRepository: WorkoutRepository,
     private val profileRepository: ProfileRepository,
+    @param:ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
@@ -59,7 +64,8 @@ class TemplateBrowserViewModel @Inject constructor(
             val groups = TemplateCategory.entries
                 .filter { selected == null || it == selected }
                 .mapNotNull { category ->
-                    val matching = byCategory[category].orEmpty().filter { matchesQuery(it, query) }
+                    val matching = byCategory[category].orEmpty()
+                        .filter { matchesQuery(it, query, context.getString(it.style.labelRes)) }
                     matching.takeIf { it.isNotEmpty() }?.let { TemplateGroup(category, it) }
                 }
             TemplateBrowserUiState.Success(

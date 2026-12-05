@@ -7,9 +7,9 @@ import kotlin.math.roundToLong
  * kilograms (`weightKg` fields) - this only converts at the display/input edge, so switching units
  * never rewrites data.
  */
-enum class WeightUnit(val label: String, val displayName: String, private val unitsPerKg: Double) {
-    KG("kg", "Kilograms", 1.0),
-    LBS("lb", "Pounds", 2.20462262185),
+enum class WeightUnit(val label: String, private val unitsPerKg: Double) {
+    KG("kg", 1.0),
+    LBS("lb", 2.20462262185),
     ;
 
     fun fromKg(kg: Double): Double = kg * unitsPerKg

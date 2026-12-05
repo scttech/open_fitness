@@ -22,4 +22,9 @@ data class WorkoutExercise(
     val notes: String? = null,
     /** True for a rest step in a Follow Along sequence - [name]/[exerciseId] are ignored, [targetDurationSeconds] is the rest length. */
     val isRest: Boolean = false,
-)
+) {
+    companion object {
+        /** The [name] stored for rest steps. Screens show their own translated label for rest instead of this. */
+        const val REST_STEP_NAME = "Rest"
+    }
+}

@@ -27,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -40,7 +41,9 @@ import com.patrykandpatrick.vico.compose.cartesian.layer.rememberColumnCartesian
 import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
 import com.patrykandpatrick.vico.compose.common.ProvideVicoTheme
 import com.patrykandpatrick.vico.compose.m3.common.rememberM3VicoTheme
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
+import com.scttech.android.kotlin.openfitness.ui.common.asString
 
 @Composable
 internal fun StatsRoute(
@@ -73,10 +76,10 @@ internal fun StatsScreen(
     }
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text("Stats") },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.stats)) },
             navigationIcon = {
                 IconButton(onClick = onBackClick) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                 }
             },
             ) },
@@ -98,7 +101,7 @@ internal fun StatsScreen(
                     if (uiState.totalSessions == 0) {
                         item {
                             Text(
-                                "Complete a session to start seeing stats here.",
+                                stringResource(R.string.stats_empty),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -106,23 +109,23 @@ internal fun StatsScreen(
                         item {
                             Card(modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(16.dp)) {
-                                    Text("Total sessions", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(stringResource(R.string.total_sessions), color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text(uiState.totalSessions.toString(), style = MaterialTheme.typography.headlineSmall)
                                 }
                             }
                         }
                         item {
-                            Text("Sessions per week", style = MaterialTheme.typography.titleLarge)
+                            Text(stringResource(R.string.sessions_per_week), style = MaterialTheme.typography.titleLarge)
                             FrequencyChart(
                                 buckets = uiState.weeklyBuckets,
                                 modifier = Modifier.fillMaxWidth().height(200.dp).padding(top = 8.dp),
                             )
                         }
                         item { HorizontalDivider() }
-                        item { Text("By style", style = MaterialTheme.typography.titleLarge) }
+                        item { Text(stringResource(R.string.by_style), style = MaterialTheme.typography.titleLarge) }
                         items(uiState.sessionsByStyle.entries.toList()) { (style, count) ->
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(style)
+                                Text(style.asString())
                                 Text(count.toString())
                             }
                         }

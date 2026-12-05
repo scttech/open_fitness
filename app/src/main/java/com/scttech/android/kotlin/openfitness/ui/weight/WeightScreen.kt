@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -44,6 +45,7 @@ import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLa
 import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
 import com.patrykandpatrick.vico.compose.common.ProvideVicoTheme
 import com.patrykandpatrick.vico.compose.m3.common.rememberM3VicoTheme
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.model.WeightEntry
 import com.scttech.android.kotlin.openfitness.ui.common.EmptyState
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
@@ -79,14 +81,14 @@ internal fun WeightScreen(
 
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text("Weight") },                navigationIcon = {
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.weight)) },                navigationIcon = {
             IconButton(onClick = onBackClick) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
             }
         },) },
         floatingActionButton = {
             FloatingActionButton(onClick = { showAddDialog = true }) {
-                Icon(Icons.Filled.Add, contentDescription = "Log weight")
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.log_weight))
             }
         },
     ) { padding ->
@@ -94,7 +96,7 @@ internal fun WeightScreen(
             WeightUiState.Loading -> FullScreenLoading(Modifier.padding(padding))
             is WeightUiState.Success -> {
                 if (uiState.entries.isEmpty()) {
-                    EmptyState("No weight entries yet. Tap + to log your first one.", Modifier.padding(padding))
+                    EmptyState(stringResource(R.string.no_weight_entries), Modifier.padding(padding))
                 } else {
                     Column(modifier = Modifier.padding(padding)) {
                         WeightChart(entries = uiState.entries, modifier = Modifier.fillMaxWidth().height(220.dp).padding(16.dp))
@@ -114,9 +116,9 @@ internal fun WeightScreen(
 
     if (showAddDialog) {
         TextInputDialog(
-            title = "Log weight",
-            label = "Weight (${unit.label})",
-            confirmLabel = "Add",
+            title = stringResource(R.string.log_weight),
+            label = stringResource(R.string.weight_with_unit, unit.label),
+            confirmLabel = stringResource(R.string.add),
             onConfirm = { value ->
                 value.toDoubleOrNull()?.let { onAddEntry(unit.toKg(it)) }
                 showAddDialog = false
@@ -169,7 +171,7 @@ private fun WeightEntryRow(entry: WeightEntry, onDelete: () -> Unit, modifier: M
                 Text(entry.date.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             IconButton(onClick = onDelete) {
-                Icon(Icons.Filled.Delete, contentDescription = "Delete entry")
+                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete_entry))
             }
         }
     }

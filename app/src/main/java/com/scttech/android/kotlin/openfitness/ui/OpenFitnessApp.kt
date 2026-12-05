@@ -14,11 +14,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.ui.badges.BadgeAnnouncerViewModel
+import com.scttech.android.kotlin.openfitness.ui.common.labelRes
 import com.scttech.android.kotlin.openfitness.ui.messages.AppAlertsViewModel
 import com.scttech.android.kotlin.openfitness.ui.navigation.ProfilePickerRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -40,9 +45,10 @@ fun OpenFitnessApp(
     alerts: AppAlertsViewModel = hiltViewModel(),
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val resources by rememberUpdatedState(LocalResources.current)
     LaunchedEffect(badgeAnnouncer) {
         badgeAnnouncer.newlyEarned.collect { badge ->
-            snackbarHostState.showSnackbar("Badge earned: ${badge.displayName}")
+            snackbarHostState.showSnackbar(resources.getString(R.string.badge_earned, resources.getString(badge.labelRes)))
         }
     }
 
@@ -80,9 +86,9 @@ fun OpenFitnessApp(
                                     badge = {
                                         if (destination == TopLevelDestination.PROFILE && unreadAlerts > 0) Badge()
                                     },
-                                ) { Icon(destination.icon, contentDescription = destination.label) }
+                                ) { Icon(destination.icon, contentDescription = stringResource(destination.labelRes)) }
                             },
-                            label = { Text(destination.label) },
+                            label = { Text(stringResource(destination.labelRes)) },
                         )
                     }
                 }

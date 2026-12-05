@@ -4,11 +4,14 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
 import com.scttech.android.kotlin.openfitness.data.repository.WorkoutRepository
 import com.scttech.android.kotlin.openfitness.domain.model.Workout
+import com.scttech.android.kotlin.openfitness.domain.model.WorkoutExercise
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutStyle
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutStyleConfig
+import com.scttech.android.kotlin.openfitness.ui.common.UiText
 import com.scttech.android.kotlin.openfitness.ui.navigation.WorkoutBuilderRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -98,7 +101,7 @@ class WorkoutBuilderViewModel @Inject constructor(
 
     fun addFollowAlongRest() = updateLoaded {
         val defaultRest = (fields as? StyleFormFields.FollowAlongFields)?.defaultRestSeconds ?: "15"
-        copy(followAlongSteps = followAlongSteps + FollowAlongStepField(isRest = true, name = "Rest", seconds = defaultRest))
+        copy(followAlongSteps = followAlongSteps + FollowAlongStepField(isRest = true, name = WorkoutExercise.REST_STEP_NAME, seconds = defaultRest))
     }
 
     fun pickFollowAlongExercise(index: Int, name: String, exerciseId: Long?) = updateLoaded {
@@ -132,7 +135,7 @@ class WorkoutBuilderViewModel @Inject constructor(
             val trimmedName = state.name.trim()
             if (workoutRepository.nameExists(profileId, trimmedName, state.workoutId)) {
                 _uiState.update {
-                    (it as WorkoutBuilderUiState.Loaded).copy(nameError = "A workout named \"$trimmedName\" already exists.")
+                    (it as WorkoutBuilderUiState.Loaded).copy(nameError = UiText.Resource(R.string.workout_name_exists, trimmedName))
                 }
                 return@launch
             }

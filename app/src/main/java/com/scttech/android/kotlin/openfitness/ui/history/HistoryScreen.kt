@@ -1,5 +1,10 @@
 package com.scttech.android.kotlin.openfitness.ui.history
 
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.scttech.android.kotlin.openfitness.R
+import com.scttech.android.kotlin.openfitness.domain.model.PerformedSet
 import com.scttech.android.kotlin.openfitness.domain.model.WeightUnit
 import com.scttech.android.kotlin.openfitness.ui.common.LocalWeightUnit
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +33,7 @@ import com.scttech.android.kotlin.openfitness.domain.model.SessionResult
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutSession
 import com.scttech.android.kotlin.openfitness.ui.common.EmptyState
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
+import com.scttech.android.kotlin.openfitness.ui.common.labelRes
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
@@ -49,10 +55,10 @@ internal fun HistoryScreen(
 ) {
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text("History") },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.history)) },
             navigationIcon = {
                 IconButton(onClick = onBackClick) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                 }
             },
             ) },
@@ -61,7 +67,7 @@ internal fun HistoryScreen(
             HistoryUiState.Loading -> FullScreenLoading(Modifier.padding(padding))
             is HistoryUiState.Success -> {
                 if (uiState.sessions.isEmpty()) {
-                    EmptyState("No sessions logged yet. Start a workout to see it here.", Modifier.padding(padding))
+                    EmptyState(stringResource(R.string.no_sessions_logged), Modifier.padding(padding))
                 } else {
                     LazyColumn(
                         modifier = Modifier.padding(padding),
@@ -82,7 +88,7 @@ internal fun HistoryScreen(
 private fun SessionCard(session: WorkoutSession, modifier: Modifier = Modifier) {
     Card(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(session.style.displayName, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(session.style.labelRes), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             Text(session.workoutName, style = MaterialTheme.typography.titleLarge)
             val localDateTime = session.startedAt.toLocalDateTime(TimeZone.currentSystemDefault())
             Text(
@@ -96,12 +102,41 @@ private fun SessionCard(session: WorkoutSession, modifier: Modifier = Modifier) 
     }
 }
 
+@Composable
+@ReadOnlyComposable
 private fun resultSummary(result: SessionResult, unit: WeightUnit): String = when (result) {
-    is SessionResult.TabataResult -> "${result.roundsCompleted} rounds · ${result.cyclesCompleted} cycles"
-    is SessionResult.GreaseTheGrooveResult -> "${result.setsLogged.size} sets · ${result.setsLogged.sumOf { it.reps ?: 0 }} total reps"
-    is SessionResult.PyramidResult -> "${result.setsLogged.size} sets · ${result.setsLogged.sumOf { it.reps ?: 0 }} total reps"
-    is SessionResult.DensityResult -> "${result.roundsCompleted} rounds in ${result.elapsedSeconds / 60}m ${result.elapsedSeconds % 60}s"
-    is SessionResult.StepLoadingResult -> "${result.setsLogged.size} sets · top set ${unit.format(result.setsLogged.maxOfOrNull { it.weightKg ?: 0.0 } ?: 0.0)}"
-    is SessionResult.EmomResult -> "${result.roundsCompleted} ${if (result.roundsCompleted == 1) "round" else "rounds"} completed"
-    is SessionResult.FollowAlongResult -> "${result.exercisesCompleted} ${if (result.exercisesCompleted == 1) "exercise" else "exercises"} completed"
+    is SessionResult.TabataResult -> stringResource(
+        R.string.dot_separated,
+        pluralStringResource(R.plurals.rounds_count, result.roundsCompleted, result.roundsCompleted),
+        pluralStringResource(R.plurals.cycles_count, result.cyclesCompleted, result.cyclesCompleted),
+    )
+    is SessionResult.GreaseTheGrooveResult -> setsAndTotalReps(result.setsLogged)
+    is SessionResult.PyramidResult -> setsAndTotalReps(result.setsLogged)
+    is SessionResult.DensityResult -> stringResource(
+        R.string.rounds_in_time,
+        pluralStringResource(R.plurals.rounds_count, result.roundsCompleted, result.roundsCompleted),
+        result.elapsedSeconds / 60,
+        result.elapsedSeconds % 60,
+    )
+    is SessionResult.StepLoadingResult -> stringResource(
+        R.string.sets_and_top_set,
+        pluralStringResource(R.plurals.sets_count, result.setsLogged.size, result.setsLogged.size),
+        unit.format(result.setsLogged.maxOfOrNull { it.weightKg ?: 0.0 } ?: 0.0),
+    )
+    is SessionResult.EmomResult ->
+        pluralStringResource(R.plurals.rounds_completed, result.roundsCompleted, result.roundsCompleted)
+    is SessionResult.FollowAlongResult ->
+        pluralStringResource(R.plurals.exercises_completed, result.exercisesCompleted, result.exercisesCompleted)
+}
+
+/** "3 sets · 45 total reps". */
+@Composable
+@ReadOnlyComposable
+private fun setsAndTotalReps(sets: List<PerformedSet>): String {
+    val totalReps = sets.sumOf { it.reps ?: 0 }
+    return stringResource(
+        R.string.dot_separated,
+        pluralStringResource(R.plurals.sets_count, sets.size, sets.size),
+        pluralStringResource(R.plurals.total_reps_count, totalReps, totalReps),
+    )
 }

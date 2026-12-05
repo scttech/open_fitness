@@ -35,7 +35,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.ui.theme.AvatarPresets
 
 private enum class AvatarPickerStep { MENU, PRESETS }
@@ -69,16 +71,16 @@ fun AvatarPickerDialog(
     when (step) {
         AvatarPickerStep.MENU -> AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text("Set avatar") },
+            title = { Text(stringResource(R.string.set_avatar)) },
             text = {
                 Column {
                     ListItem(
-                        headlineContent = { Text("Choose from presets") },
+                        headlineContent = { Text(stringResource(R.string.choose_from_presets)) },
                         leadingContent = { Icon(Icons.Filled.Face, contentDescription = null) },
                         modifier = Modifier.clickable { step = AvatarPickerStep.PRESETS },
                     )
                     ListItem(
-                        headlineContent = { Text("Choose from gallery") },
+                        headlineContent = { Text(stringResource(R.string.choose_from_gallery)) },
                         leadingContent = { Icon(Icons.Filled.Collections, contentDescription = null) },
                         modifier = Modifier.clickable {
                             galleryLauncher.launch(
@@ -88,7 +90,7 @@ fun AvatarPickerDialog(
                     )
                     if (hasCamera) {
                         ListItem(
-                            headlineContent = { Text("Take a photo") },
+                            headlineContent = { Text(stringResource(R.string.take_a_photo)) },
                             leadingContent = { Icon(Icons.Filled.CameraAlt, contentDescription = null) },
                             modifier = Modifier.clickable {
                                 val uri = onCreateCaptureUri()
@@ -100,12 +102,12 @@ fun AvatarPickerDialog(
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
         )
 
         AvatarPickerStep.PRESETS -> AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text("Choose a preset") },
+            title = { Text(stringResource(R.string.choose_a_preset)) },
             text = {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(6),
@@ -131,7 +133,7 @@ fun AvatarPickerDialog(
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { step = AvatarPickerStep.MENU }) { Text("Back") } },
+            dismissButton = { TextButton(onClick = { step = AvatarPickerStep.MENU }) { Text(stringResource(R.string.back)) } },
         )
     }
 }

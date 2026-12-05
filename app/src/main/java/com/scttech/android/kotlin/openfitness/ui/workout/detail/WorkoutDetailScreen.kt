@@ -1,5 +1,9 @@
 package com.scttech.android.kotlin.openfitness.ui.workout.detail
 
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.model.WeightUnit
 import com.scttech.android.kotlin.openfitness.ui.common.LocalWeightUnit
 import androidx.compose.foundation.clickable
@@ -37,6 +41,9 @@ import com.scttech.android.kotlin.openfitness.domain.model.Workout
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutStyleConfig
 import com.scttech.android.kotlin.openfitness.ui.common.ConfirmDialog
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
+import com.scttech.android.kotlin.openfitness.ui.common.currentLocale
+import com.scttech.android.kotlin.openfitness.ui.common.labelRes
+import java.text.NumberFormat
 
 @Composable
 internal fun WorkoutDetailRoute(
@@ -84,22 +91,22 @@ internal fun WorkoutDetailScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Workout") },
+                title = { Text(stringResource(R.string.workout)) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
                     if (uiState is WorkoutDetailUiState.Success) {
                         IconButton(onClick = { onScheduleClick(uiState.workout.id) }) {
-                            Icon(Icons.Filled.CalendarMonth, contentDescription = "Schedule")
+                            Icon(Icons.Filled.CalendarMonth, contentDescription = stringResource(R.string.schedule))
                         }
                         IconButton(onClick = { onEditClick(uiState.workout.id) }) {
-                            Icon(Icons.Filled.Edit, contentDescription = "Edit")
+                            Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.edit))
                         }
                         IconButton(onClick = { showDeleteConfirm = true }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Delete")
+                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete))
                         }
                     }
                 },
@@ -118,19 +125,19 @@ internal fun WorkoutDetailScreen(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text(workout.style.displayName, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(workout.style.labelRes), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     Text(workout.name, style = MaterialTheme.typography.headlineSmall)
 
                     HorizontalDivider()
 
-                    Text("Plan", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.plan), style = MaterialTheme.typography.titleLarge)
                     Text(styleSummary(workout, LocalWeightUnit.current), style = MaterialTheme.typography.bodyLarge)
 
                     HorizontalDivider()
 
-                    Text("Exercises", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.exercises), style = MaterialTheme.typography.titleLarge)
                     workout.exercises.sortedBy { it.order }.forEach { exercise ->
-                        val text = "• ${exercise.name}" + exerciseDetail(exercise, LocalWeightUnit.current)
+                        val text = exerciseLine(exercise, LocalWeightUnit.current)
                         val exerciseId = exercise.exerciseId
                         if (exerciseId != null) {
                             Text(
@@ -146,7 +153,7 @@ internal fun WorkoutDetailScreen(
 
                     if (workout.notes.isNotBlank()) {
                         HorizontalDivider()
-                        Text("Notes", style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.notes), style = MaterialTheme.typography.titleLarge)
                         Text(workout.notes, style = MaterialTheme.typography.bodyLarge)
                     }
 
@@ -155,7 +162,7 @@ internal fun WorkoutDetailScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                        Text("Start session")
+                        Text(stringResource(R.string.start_session))
                     }
                 }
             }
@@ -164,9 +171,9 @@ internal fun WorkoutDetailScreen(
 
     if (showDeleteConfirm) {
         ConfirmDialog(
-            title = "Delete workout?",
-            text = "This can't be undone.",
-            confirmLabel = "Delete",
+            title = stringResource(R.string.delete_workout_title),
+            text = stringResource(R.string.cannot_be_undone),
+            confirmLabel = stringResource(R.string.delete),
             onConfirm = {
                 showDeleteConfirm = false
                 onDeleteClick()
@@ -176,45 +183,90 @@ internal fun WorkoutDetailScreen(
     }
 }
 
-internal fun exerciseDetail(
+/** "• Goblet Squat (3 sets, 10 reps, 16 kg)", or just "• Goblet Squat" without targets. */
+@Composable
+@ReadOnlyComposable
+internal fun exerciseLine(
     exercise: com.scttech.android.kotlin.openfitness.domain.model.WorkoutExercise,
     unit: WeightUnit,
 ): String {
     val parts = buildList {
-        exercise.targetSets?.let { add("$it sets") }
-        exercise.targetReps?.let { add("$it reps") }
+        exercise.targetSets?.let { add(pluralStringResource(R.plurals.sets_count, it, it)) }
+        exercise.targetReps?.let { add(pluralStringResource(R.plurals.reps_count, it, it)) }
         exercise.targetWeightKg?.let { add(unit.format(it)) }
-        exercise.targetDurationSeconds?.let { add("${it}s") }
-        exercise.targetDistanceMeters?.let { add("${it}m") }
+        exercise.targetDurationSeconds?.let { add(stringResource(R.string.seconds_short, it)) }
+        val distanceFormat = NumberFormat.getNumberInstance(currentLocale()).apply { maximumFractionDigits = 1 }
+        exercise.targetDistanceMeters?.let { add(stringResource(R.string.meters_short, distanceFormat.format(it))) }
     }
-    return if (parts.isEmpty()) "" else " (${parts.joinToString(", ")})"
+    val name = if (exercise.isRest) stringResource(R.string.rest) else exercise.name
+    return if (parts.isEmpty()) {
+        stringResource(R.string.exercise_bullet, name)
+    } else {
+        stringResource(R.string.exercise_bullet_with_detail, name, parts.joinToString(stringResource(R.string.list_separator)))
+    }
 }
 
-internal fun styleSummary(workout: Workout, unit: WeightUnit): String = when (val config = workout.styleConfig) {
-    is WorkoutStyleConfig.Tabata -> buildString {
-        append("${config.workSeconds}s work / ${config.restSeconds}s rest × ${config.roundsPerCycle} rounds")
-        if (config.roundsPerCycle > 1) append(", ${config.restBetweenCyclesSeconds}s between rounds")
-        if (config.cycles > 1) append(", ${config.cycles} cycles")
-        if (config.countdownSoundEnabled) append(", countdown sound")
+@Composable
+@ReadOnlyComposable
+internal fun styleSummary(workout: Workout, unit: WeightUnit): String {
+    val parts: List<String> = when (val config = workout.styleConfig) {
+        is WorkoutStyleConfig.Tabata -> buildList {
+            add(
+                stringResource(
+                    R.string.tabata_summary,
+                    config.workSeconds,
+                    config.restSeconds,
+                    pluralStringResource(R.plurals.rounds_count, config.roundsPerCycle, config.roundsPerCycle),
+                ),
+            )
+            if (config.roundsPerCycle > 1) add(stringResource(R.string.tabata_between_rounds, config.restBetweenCyclesSeconds))
+            if (config.cycles > 1) add(pluralStringResource(R.plurals.cycles_count, config.cycles, config.cycles))
+            if (config.countdownSoundEnabled) add(stringResource(R.string.countdown_sound))
+        }
+        is WorkoutStyleConfig.GreaseTheGroove -> listOf(
+            stringResource(
+                R.string.gtg_summary,
+                pluralStringResource(R.plurals.reps_count, config.repsPerSet, config.repsPerSet),
+                pluralStringResource(R.plurals.sets_per_day, config.targetSetsPerDay, config.targetSetsPerDay),
+                pluralStringResource(R.plurals.minutes_count, config.minRestMinutesBetweenSets, config.minRestMinutesBetweenSets),
+                pluralStringResource(R.plurals.reps_per_day, config.dailyTargetReps, config.dailyTargetReps),
+            ),
+        )
+        is WorkoutStyleConfig.Pyramid -> listOf(
+            stringResource(R.string.pyramid_summary, stringResource(config.direction.labelRes), config.repScheme().joinToString("-")),
+        )
+        is WorkoutStyleConfig.Density -> listOfNotNull(
+            pluralStringResource(R.plurals.density_summary, config.durationMinutes, config.durationMinutes),
+            config.targetRounds?.let { stringResource(R.string.density_target, pluralStringResource(R.plurals.rounds_count, it, it)) },
+        )
+        is WorkoutStyleConfig.StepLoading -> listOfNotNull(
+            stringResource(
+                R.string.step_loading_summary,
+                pluralStringResource(R.plurals.sets_count, config.setCount, config.setCount),
+                pluralStringResource(R.plurals.reps_count, config.repsPerSet, config.repsPerSet),
+                unit.format(config.startWeightKg),
+                unit.format(config.stepWeightKg),
+            ),
+            config.deloadEverySessions?.let { pluralStringResource(R.plurals.deload_every, it, it) },
+        )
+        is WorkoutStyleConfig.Emom -> listOf(
+            stringResource(
+                R.string.emom_summary,
+                pluralStringResource(R.plurals.rounds_count, config.rounds, config.rounds),
+                pluralStringResource(R.plurals.reps_count, config.repGoal, config.repGoal),
+                config.restBetweenRoundsSeconds,
+            ),
+        )
+        is WorkoutStyleConfig.FollowAlong -> {
+            val workCount = workout.exercises.count { !it.isRest }
+            val restCount = workout.exercises.count { it.isRest }
+            val totalMinutes = (workout.exercises.sumOf { it.targetDurationSeconds ?: 0 } + 59) / 60
+            listOfNotNull(
+                pluralStringResource(R.plurals.exercises_count, workCount, workCount),
+                if (restCount > 0) pluralStringResource(R.plurals.rest_breaks_count, restCount, restCount) else null,
+                stringResource(R.string.approx_minutes_total, totalMinutes),
+            )
+        }
     }
-    is WorkoutStyleConfig.GreaseTheGroove ->
-        "${config.repsPerSet} reps × ${config.targetSetsPerDay} sets/day, at least ${config.minRestMinutesBetweenSets} min apart " +
-            "(≈${config.dailyTargetReps} reps/day)"
-    is WorkoutStyleConfig.Pyramid ->
-        "${config.direction.name.replace('_', '/')} pyramid: ${config.repScheme().joinToString("-")} reps"
-    is WorkoutStyleConfig.Density ->
-        "Max quality volume in ${config.durationMinutes} minutes" + (config.targetRounds?.let { ", target $it rounds" } ?: "")
-    is WorkoutStyleConfig.StepLoading ->
-        "${config.setCount} sets × ${config.repsPerSet} reps, starting ${unit.format(config.startWeightKg)} +${unit.format(config.stepWeightKg)}/set" +
-            (config.deloadEverySessions?.let { ", deload every $it sessions" } ?: "")
-    is WorkoutStyleConfig.Emom ->
-        "60s per exercise × ${config.rounds} rounds, goal ${config.repGoal} reps, ${config.restBetweenRoundsSeconds}s rest between rounds"
-    is WorkoutStyleConfig.FollowAlong -> {
-        val workCount = workout.exercises.count { !it.isRest }
-        val restCount = workout.exercises.count { it.isRest }
-        val totalMinutes = (workout.exercises.sumOf { it.targetDurationSeconds ?: 0 } + 59) / 60
-        "$workCount exercise${if (workCount == 1) "" else "s"}" +
-            (if (restCount > 0) ", $restCount rest break${if (restCount == 1) "" else "s"}" else "") +
-            ", ~$totalMinutes min total"
-    }
+    return parts.joinToString(stringResource(R.string.list_separator))
 }

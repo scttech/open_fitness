@@ -28,8 +28,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.scttech.android.kotlin.openfitness.R
+import com.scttech.android.kotlin.openfitness.ui.common.amount
 import com.scttech.android.kotlin.openfitness.ui.common.animation.ExerciseAnimationFor
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,8 +42,11 @@ import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 import com.scttech.android.kotlin.openfitness.ui.common.LocalWeightUnit
 import com.scttech.android.kotlin.openfitness.ui.common.NewPersonalRecords
 import com.scttech.android.kotlin.openfitness.ui.common.KeepScreenOn
+import com.scttech.android.kotlin.openfitness.ui.common.asString
+import com.scttech.android.kotlin.openfitness.ui.common.currentLocale
 import com.scttech.android.kotlin.openfitness.ui.common.timer.PhaseTimerDisplay
 import com.scttech.android.kotlin.openfitness.ui.common.timer.TimerColorPrefs
+import com.scttech.android.kotlin.openfitness.ui.common.unitRes
 
 @Composable
 internal fun ActiveProgramSessionRoute(
@@ -87,10 +94,10 @@ internal fun ActiveProgramSessionScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(if (uiState is ActiveProgramSessionUiState.InProgress) uiState.program.name else "Session") },
+                title = { Text(if (uiState is ActiveProgramSessionUiState.InProgress) uiState.program.name else stringResource(R.string.session)) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -102,7 +109,7 @@ internal fun ActiveProgramSessionScreen(
                 val restTimerState = uiState.restTimerState
                 if (uiState.isFinished) {
                     SessionCompleteContent(
-                        message = uiState.completionMessage.orEmpty(),
+                        message = uiState.completionMessage?.asString().orEmpty(),
                         setsLogged = uiState.loggedSets.size,
                         newRecords = uiState.newRecords,
                         onDone = onDone,
@@ -120,7 +127,7 @@ internal fun ActiveProgramSessionScreen(
                             restColor = timerColors.restColor,
                             onPauseResume = onToggleRestRunning,
                             onSkip = onSkipRest,
-                            skipLabel = "Skip rest",
+                            skipLabel = stringResource(R.string.skip_rest),
                             comingUpLabel = uiState.program.exerciseName,
                         )
                     }
@@ -142,15 +149,16 @@ internal fun ActiveProgramSessionScreen(
                         val totalSets = uiState.totalSets
                         Text(
                             when {
-                                target == null -> "Free set - no prescription target"
-                                uiState.nextSetIsAmrap -> "Target: $target+ ${uiState.program.goalType.unitLabel} (AMRAP - go until failure)"
-                                else -> "Target: $target ${uiState.program.goalType.unitLabel}"
+                                target == null -> stringResource(R.string.free_set_no_target)
+                                uiState.nextSetIsAmrap ->
+                                    stringResource(R.string.target_amrap, target, stringResource(uiState.program.goalType.unitRes))
+                                else -> stringResource(R.string.target_amount, uiState.program.goalType.amount(target))
                             },
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         if (totalSets != null) {
                             Text(
-                                "Set ${uiState.loggedSets.size + 1} of $totalSets",
+                                stringResource(R.string.set_of_total, uiState.loggedSets.size + 1, totalSets),
                                 style = MaterialTheme.typography.labelLarge,
                             )
                         }
@@ -158,7 +166,10 @@ internal fun ActiveProgramSessionScreen(
                         OutlinedTextField(
                             value = uiState.valueInput,
                             onValueChange = onValueInputChange,
-                            label = { Text(uiState.program.goalType.unitLabel.replaceFirstChar { it.uppercase() }) },
+                            label = {
+                                val locale = currentLocale()
+                                Text(stringResource(uiState.program.goalType.unitRes).replaceFirstChar { it.titlecase(locale) })
+                            },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
@@ -167,27 +178,27 @@ internal fun ActiveProgramSessionScreen(
                         Button(onClick = onLogSet, modifier = Modifier.fillMaxWidth()) {
                             Text(
                                 if (totalSets != null && uiState.loggedSets.size + 1 >= totalSets) {
-                                    "Log final set"
+                                    stringResource(R.string.log_final_set)
                                 } else {
-                                    "Log set ${uiState.loggedSets.size + 1}"
+                                    stringResource(R.string.log_set_number, uiState.loggedSets.size + 1)
                                 },
                             )
                         }
 
-                        Text("Logged sets", style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.logged_sets), style = MaterialTheme.typography.titleLarge)
                         LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(uiState.loggedSets) { set ->
                                 Card(modifier = Modifier.fillMaxWidth()) {
                                     Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                        Text("Set ${set.setIndex + 1}")
-                                        Text("${set.reps ?: 0} ${uiState.program.goalType.unitLabel}")
+                                        Text(stringResource(R.string.set_number, set.setIndex + 1))
+                                        Text(uiState.program.goalType.amount(set.reps ?: 0))
                                     }
                                 }
                             }
                         }
 
                         OutlinedButton(onClick = onFinish, modifier = Modifier.fillMaxWidth()) {
-                            Text("Finish session")
+                            Text(stringResource(R.string.finish_session))
                         }
                     }
                 }
@@ -209,9 +220,9 @@ private fun SessionCompleteContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text("Session complete! 🎉", style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.session_complete), style = MaterialTheme.typography.headlineSmall)
         Text(
-            "$setsLogged ${if (setsLogged == 1) "set" else "sets"} logged.",
+            pluralStringResource(R.plurals.sets_logged, setsLogged, setsLogged),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 8.dp),
@@ -223,7 +234,7 @@ private fun SessionCompleteContent(
         )
         NewPersonalRecords(newRecords, LocalWeightUnit.current, Modifier.padding(bottom = 32.dp))
         Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
-            Text("Done")
+            Text(stringResource(R.string.done))
         }
     }
 }

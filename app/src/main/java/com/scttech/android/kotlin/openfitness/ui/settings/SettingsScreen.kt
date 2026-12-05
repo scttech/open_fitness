@@ -39,6 +39,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.scttech.android.kotlin.openfitness.R
+import com.scttech.android.kotlin.openfitness.ui.common.labelRes
+import com.scttech.android.kotlin.openfitness.ui.common.nameRes
 import kotlin.math.roundToInt
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -100,9 +105,9 @@ internal fun SettingsScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Settings") },
+                title = { Text(stringResource(R.string.settings)) },
                 navigationIcon = {
-                    IconButton(onClick = onBackClick) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+                    IconButton(onClick = onBackClick) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back)) }
                 },
             )
         },
@@ -115,7 +120,7 @@ internal fun SettingsScreen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    item { Text("Weight unit", style = MaterialTheme.typography.titleLarge) }
+                    item { Text(stringResource(R.string.weight_unit), style = MaterialTheme.typography.titleLarge) }
                     item {
                         Card(modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(16.dp)) {
@@ -126,7 +131,7 @@ internal fun SettingsScreen(
                                             onClick = { onWeightUnitChange(unit) },
                                             shape = SegmentedButtonDefaults.itemShape(index, WeightUnit.entries.size),
                                         ) {
-                                            Text("${unit.displayName} (${unit.label})")
+                                            Text(stringResource(R.string.weight_unit_option, stringResource(unit.nameRes), unit.label))
                                         }
                                     }
                                 }
@@ -136,11 +141,11 @@ internal fun SettingsScreen(
 
                     item { HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp)) }
 
-                    item { Text("Appearance", style = MaterialTheme.typography.titleLarge) }
+                    item { Text(stringResource(R.string.appearance), style = MaterialTheme.typography.titleLarge) }
                     item {
                         Card(modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(16.dp)) {
-                                Text("Theme", style = MaterialTheme.typography.titleMedium)
+                                Text(stringResource(R.string.theme), style = MaterialTheme.typography.titleMedium)
                                 Spacer(Modifier.height(8.dp))
                                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                                     ThemeMode.entries.forEachIndexed { index, mode ->
@@ -149,7 +154,7 @@ internal fun SettingsScreen(
                                             onClick = { onThemeModeChange(mode) },
                                             shape = SegmentedButtonDefaults.itemShape(index, ThemeMode.entries.size),
                                         ) {
-                                            Text(mode.label())
+                                            Text(stringResource(mode.labelRes()))
                                         }
                                     }
                                 }
@@ -160,7 +165,7 @@ internal fun SettingsScreen(
                     item {
                         Card(modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(16.dp)) {
-                                Text("Exercise model", style = MaterialTheme.typography.titleMedium)
+                                Text(stringResource(R.string.exercise_model), style = MaterialTheme.typography.titleMedium)
                                 Spacer(Modifier.height(8.dp))
                                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                                     ModelGender.entries.forEachIndexed { index, gender ->
@@ -169,14 +174,14 @@ internal fun SettingsScreen(
                                             onClick = { onModelGenderChange(gender) },
                                             shape = SegmentedButtonDefaults.itemShape(index, ModelGender.entries.size),
                                         ) {
-                                            Text(gender.label)
+                                            Text(stringResource(gender.labelRes))
                                         }
                                     }
                                 }
                                 Spacer(Modifier.height(16.dp))
-                                Text("Skin tone", style = MaterialTheme.typography.titleMedium)
+                                Text(stringResource(R.string.skin_tone), style = MaterialTheme.typography.titleMedium)
                                 Text(
-                                    uiState.skinTone.label,
+                                    stringResource(uiState.skinTone.labelRes),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -192,9 +197,9 @@ internal fun SettingsScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Animations during workouts", style = MaterialTheme.typography.titleMedium)
+                                    Text(stringResource(R.string.animations_during_workouts), style = MaterialTheme.typography.titleMedium)
                                     Text(
-                                        "Show the exercise model while a workout or program is running",
+                                        stringResource(R.string.show_model_during_workouts),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -209,7 +214,7 @@ internal fun SettingsScreen(
 
                     item { HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp)) }
 
-                    item { Text("Timer", style = MaterialTheme.typography.titleLarge) }
+                    item { Text(stringResource(R.string.timer), style = MaterialTheme.typography.titleLarge) }
                     item {
                         Card(modifier = Modifier.fillMaxWidth()) {
                             Row(
@@ -217,7 +222,7 @@ internal fun SettingsScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    "Countdown sounds",
+                                    stringResource(R.string.countdown_sounds),
                                     style = MaterialTheme.typography.titleMedium,
                                     modifier = Modifier.weight(1f),
                                 )
@@ -232,9 +237,9 @@ internal fun SettingsScreen(
                                     mutableFloatStateOf(uiState.timerCountdownSeconds.toFloat())
                                 }
                                 Column(modifier = Modifier.padding(16.dp)) {
-                                    Text("Start countdown sounds", style = MaterialTheme.typography.titleMedium)
+                                    Text(stringResource(R.string.start_countdown_sounds), style = MaterialTheme.typography.titleMedium)
                                     Text(
-                                        "Ticks play during the last ${seconds.roundToInt()} seconds of each countdown.",
+                                        pluralStringResource(R.plurals.countdown_ticks_description, seconds.roundToInt(), seconds.roundToInt()),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -252,7 +257,7 @@ internal fun SettingsScreen(
                     item {
                         Card(modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(16.dp)) {
-                                Text("Work color", style = MaterialTheme.typography.titleMedium)
+                                Text(stringResource(R.string.work_color), style = MaterialTheme.typography.titleMedium)
                                 Spacer(Modifier.height(8.dp))
                                 ColorSwatchRow(selected = uiState.timerWorkColor, onSelect = onTimerWorkColorChange)
                             }
@@ -261,7 +266,7 @@ internal fun SettingsScreen(
                     item {
                         Card(modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(16.dp)) {
-                                Text("Rest color", style = MaterialTheme.typography.titleMedium)
+                                Text(stringResource(R.string.rest_color), style = MaterialTheme.typography.titleMedium)
                                 Spacer(Modifier.height(8.dp))
                                 ColorSwatchRow(selected = uiState.timerRestColor, onSelect = onTimerRestColorChange)
                             }
@@ -273,10 +278,10 @@ internal fun SettingsScreen(
     }
 }
 
-private fun ThemeMode.label() = when (this) {
-    ThemeMode.SYSTEM -> "System"
-    ThemeMode.LIGHT -> "Light"
-    ThemeMode.DARK -> "Dark"
+private fun ThemeMode.labelRes() = when (this) {
+    ThemeMode.SYSTEM -> R.string.theme_system
+    ThemeMode.LIGHT -> R.string.theme_light
+    ThemeMode.DARK -> R.string.theme_dark
 }
 
 @Composable
@@ -306,7 +311,7 @@ private fun ColorSwatchRow(
                 contentAlignment = Alignment.Center,
             ) {
                 if (isSelected) {
-                    Icon(Icons.Filled.Check, contentDescription = "Selected", tint = Color.White, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.color_selected), tint = Color.White, modifier = Modifier.size(18.dp))
                 }
             }
         }
@@ -325,11 +330,12 @@ private fun SkinToneRow(
     ) {
         SkinTone.entries.forEach { tone ->
             val isSelected = tone == selected
+            val toneLabel = stringResource(tone.labelRes)
             val color = Color(tone.swatchArgb)
             Box(
                 modifier = Modifier
                     .size(36.dp)
-                    .clickable(onClickLabel = tone.label) { onSelect(tone) }
+                    .clickable(onClickLabel = toneLabel) { onSelect(tone) }
                     .background(color = color, shape = CircleShape)
                     .then(
                         if (isSelected) {
@@ -343,7 +349,7 @@ private fun SkinToneRow(
                 if (isSelected) {
                     Icon(
                         Icons.Filled.Check,
-                        contentDescription = "${tone.label}, selected",
+                        contentDescription = stringResource(R.string.item_selected, toneLabel),
                         tint = if (color.luminance() > 0.5f) Color.Black else Color.White,
                         modifier = Modifier.size(18.dp),
                     )

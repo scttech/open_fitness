@@ -25,12 +25,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.model.Workout
 import com.scttech.android.kotlin.openfitness.ui.common.EmptyState
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
+import com.scttech.android.kotlin.openfitness.ui.common.labelRes
 
 @Composable
 internal fun WorkoutListRoute(
@@ -64,17 +67,17 @@ internal fun WorkoutListScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("My Workouts") },
+                title = { Text(stringResource(R.string.my_workouts)) },
                 actions = {
                     IconButton(onClick = onBrowseTemplates) {
-                        Icon(Icons.AutoMirrored.Filled.LibraryBooks, contentDescription = "Browse templates")
+                        Icon(Icons.AutoMirrored.Filled.LibraryBooks, contentDescription = stringResource(R.string.browse_templates))
                     }
                 },
             )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onNewWorkout) {
-                Icon(Icons.Filled.Add, contentDescription = "New workout")
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.new_workout))
             }
         },
     ) { padding ->
@@ -83,7 +86,7 @@ internal fun WorkoutListScreen(
             is WorkoutListUiState.Success -> {
                 if (uiState.workouts.isEmpty()) {
                     EmptyState(
-                        message = "No workouts yet. Tap + to build one, or browse starter templates.",
+                        message = stringResource(R.string.no_workouts_hint),
                         modifier = Modifier.padding(padding),
                     )
                 } else {
@@ -121,13 +124,13 @@ private fun WorkoutRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(workout.name, style = MaterialTheme.typography.titleLarge)
                 Text(
-                    workout.style.displayName,
+                    stringResource(workout.style.labelRes),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             IconButton(onClick = onDelete) {
-                Icon(Icons.Filled.Delete, contentDescription = "Delete ${workout.name}")
+                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete_item, workout.name))
             }
         }
     }

@@ -20,11 +20,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
+import com.scttech.android.kotlin.openfitness.ui.common.unitRes
 
 @Composable
 internal fun ProgramTestCheckInRoute(
@@ -64,10 +67,10 @@ internal fun ProgramTestCheckInScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Record a Test") },
+                title = { Text(stringResource(R.string.record_a_test_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -81,14 +84,14 @@ internal fun ProgramTestCheckInScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(
-                        "Give a max-effort attempt at ${uiState.program.exerciseName}, then log the result below.",
+                        stringResource(R.string.test_instructions, uiState.program.exerciseName),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     OutlinedTextField(
                         value = uiState.resultInput,
                         onValueChange = onResultChange,
-                        label = { Text("Result (${uiState.program.goalType.unitLabel})") },
+                        label = { Text(stringResource(R.string.result_with_unit, stringResource(uiState.program.goalType.unitRes))) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
@@ -96,12 +99,12 @@ internal fun ProgramTestCheckInScreen(
                     OutlinedTextField(
                         value = uiState.notesInput,
                         onValueChange = onNotesChange,
-                        label = { Text("Notes (optional)") },
+                        label = { Text(stringResource(R.string.notes_optional)) },
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 2,
                     )
                     Button(onClick = onSave, enabled = uiState.canSave, modifier = Modifier.fillMaxWidth()) {
-                        Text("Save test & recalculate")
+                        Text(stringResource(R.string.save_test_and_recalculate))
                     }
                 }
             }

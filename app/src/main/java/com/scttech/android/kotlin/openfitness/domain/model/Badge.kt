@@ -2,45 +2,45 @@ package com.scttech.android.kotlin.openfitness.domain.model
 
 import kotlinx.datetime.Instant
 
-enum class BadgeCategory(val displayName: String) {
-    WORKOUTS("Workouts"),
-    PROGRAMS("Programs"),
-    BODY("Body"),
-    STREAKS("Streaks"),
-    RECORDS("Personal Records"),
+enum class BadgeCategory {
+    WORKOUTS,
+    PROGRAMS,
+    BODY,
+    STREAKS,
+    RECORDS,
 }
 
 /**
  * An achievement a profile can earn. Persisted by [name], so entries must never be renamed - only
  * added. Unlock rules live in [com.scttech.android.kotlin.openfitness.domain.badge.BadgeEvaluator].
  */
-enum class Badge(val displayName: String, val description: String, val category: BadgeCategory) {
-    FIRST_WORKOUT("First Workout", "Complete your first workout.", BadgeCategory.WORKOUTS),
-    WORKOUTS_10("Getting Going", "Complete 10 workouts.", BadgeCategory.WORKOUTS),
-    WORKOUTS_25("Regular", "Complete 25 workouts.", BadgeCategory.WORKOUTS),
-    WORKOUTS_50("Dedicated", "Complete 50 workouts.", BadgeCategory.WORKOUTS),
-    WORKOUTS_100("Centurion", "Complete 100 workouts.", BadgeCategory.WORKOUTS),
-    STYLE_SAMPLER("Style Sampler", "Complete workouts in 4 different styles.", BadgeCategory.WORKOUTS),
+enum class Badge(val category: BadgeCategory) {
+    FIRST_WORKOUT(BadgeCategory.WORKOUTS),
+    WORKOUTS_10(BadgeCategory.WORKOUTS),
+    WORKOUTS_25(BadgeCategory.WORKOUTS),
+    WORKOUTS_50(BadgeCategory.WORKOUTS),
+    WORKOUTS_100(BadgeCategory.WORKOUTS),
+    STYLE_SAMPLER(BadgeCategory.WORKOUTS),
 
-    FIRST_PROGRAM("Goal Setter", "Create your first program.", BadgeCategory.PROGRAMS),
-    FIRST_TEST("Put to the Test", "Record your first program test.", BadgeCategory.PROGRAMS),
-    FIRST_PROGRAM_SESSION("Program Started", "Complete your first program session.", BadgeCategory.PROGRAMS),
-    PROGRAM_SESSIONS_10("Program Regular", "Complete 10 program sessions.", BadgeCategory.PROGRAMS),
-    PROGRAM_SESSIONS_25("Program Devotee", "Complete 25 program sessions.", BadgeCategory.PROGRAMS),
-    PROGRAM_COMPLETE_1("Goal Crusher", "Reach the goal of a program.", BadgeCategory.PROGRAMS),
-    PROGRAM_COMPLETE_3("Hat Trick", "Reach the goal of 3 programs.", BadgeCategory.PROGRAMS),
+    FIRST_PROGRAM(BadgeCategory.PROGRAMS),
+    FIRST_TEST(BadgeCategory.PROGRAMS),
+    FIRST_PROGRAM_SESSION(BadgeCategory.PROGRAMS),
+    PROGRAM_SESSIONS_10(BadgeCategory.PROGRAMS),
+    PROGRAM_SESSIONS_25(BadgeCategory.PROGRAMS),
+    PROGRAM_COMPLETE_1(BadgeCategory.PROGRAMS),
+    PROGRAM_COMPLETE_3(BadgeCategory.PROGRAMS),
 
-    FIRST_WEIGHT_ENTRY("On the Scale", "Log your body weight for the first time.", BadgeCategory.BODY),
+    FIRST_WEIGHT_ENTRY(BadgeCategory.BODY),
 
-    DAY_STREAK_3("On a Roll", "Train 3 days in a row.", BadgeCategory.STREAKS),
-    DAY_STREAK_7("Week Warrior", "Train 7 days in a row.", BadgeCategory.STREAKS),
-    WEEK_STREAK_4("Consistent", "Train in 4 weeks in a row.", BadgeCategory.STREAKS),
-    WEEK_STREAK_8("Habit Formed", "Train in 8 weeks in a row.", BadgeCategory.STREAKS),
-    WEEK_STREAK_12("Iron Habit", "Train in 12 weeks in a row.", BadgeCategory.STREAKS),
+    DAY_STREAK_3(BadgeCategory.STREAKS),
+    DAY_STREAK_7(BadgeCategory.STREAKS),
+    WEEK_STREAK_4(BadgeCategory.STREAKS),
+    WEEK_STREAK_8(BadgeCategory.STREAKS),
+    WEEK_STREAK_12(BadgeCategory.STREAKS),
 
-    FIRST_PERSONAL_RECORD("Record Breaker", "Beat one of your personal records.", BadgeCategory.RECORDS),
-    PERSONAL_RECORDS_10("Always Improving", "Beat your personal records 10 times.", BadgeCategory.RECORDS),
-    PERSONAL_RECORDS_25("Personal Best", "Beat your personal records 25 times.", BadgeCategory.RECORDS),
+    FIRST_PERSONAL_RECORD(BadgeCategory.RECORDS),
+    PERSONAL_RECORDS_10(BadgeCategory.RECORDS),
+    PERSONAL_RECORDS_25(BadgeCategory.RECORDS),
 }
 
 /** A [Badge] a profile has earned, and when. */

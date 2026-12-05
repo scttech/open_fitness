@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -102,7 +103,7 @@ internal fun ProfileScreen(
             ExtendedFloatingActionButton(
                 onClick = { showCreateDialog = true },
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text("New profile") },
+                text = { Text(stringResource(R.string.new_profile)) },
             )
         },
     ) { padding ->
@@ -113,11 +114,11 @@ internal fun ProfileScreen(
                     Spacer(Modifier.height(24.dp))
                     Image(
                         painter = painterResource(R.drawable.img_open_fitness_logo),
-                        contentDescription = "Open Fitness",
+                        contentDescription = stringResource(R.string.app_name),
                         modifier = Modifier.align(Alignment.CenterHorizontally).size(96.dp),
                     )
                     Text(
-                        text = "Who's training today?",
+                        text = stringResource(R.string.whos_training_today),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp, bottom = 16.dp),
@@ -125,7 +126,7 @@ internal fun ProfileScreen(
                     if (uiState.profiles.isEmpty()) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Text(
-                                "No profiles yet. Tap \"New profile\" to get started.",
+                                stringResource(R.string.no_profiles_yet),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -152,9 +153,9 @@ internal fun ProfileScreen(
 
     if (showCreateDialog) {
         TextInputDialog(
-            title = "New profile",
-            label = "Profile name",
-            confirmLabel = "Create",
+            title = stringResource(R.string.new_profile),
+            label = stringResource(R.string.profile_name),
+            confirmLabel = stringResource(R.string.create),
             onConfirm = {
                 onCreateProfile(it)
                 showCreateDialog = false
@@ -165,9 +166,9 @@ internal fun ProfileScreen(
 
     profileToRename?.let { profile ->
         TextInputDialog(
-            title = "Rename profile",
+            title = stringResource(R.string.rename_profile),
             initialValue = profile.name,
-            confirmLabel = "Rename",
+            confirmLabel = stringResource(R.string.rename),
             onConfirm = {
                 onRenameProfile(profile, it)
                 profileToRename = null
@@ -178,9 +179,9 @@ internal fun ProfileScreen(
 
     profileToDelete?.let { profile ->
         ConfirmDialog(
-            title = "Delete profile?",
-            text = "This permanently deletes \"${profile.name}\" and all of its workouts, history, and weight entries.",
-            confirmLabel = "Delete",
+            title = stringResource(R.string.delete_profile_title),
+            text = stringResource(R.string.delete_profile_message, profile.name),
+            confirmLabel = stringResource(R.string.delete),
             onConfirm = {
                 onDeleteProfile(profile)
                 profileToDelete = null
@@ -225,13 +226,13 @@ private fun ProfileCard(
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = onAvatarClick) {
-                Icon(Icons.Filled.CameraAlt, contentDescription = "Change avatar for ${profile.name}")
+                Icon(Icons.Filled.CameraAlt, contentDescription = stringResource(R.string.change_avatar_for, profile.name))
             }
             IconButton(onClick = onRenameClick) {
-                Icon(Icons.Filled.Edit, contentDescription = "Rename ${profile.name}")
+                Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.rename_item, profile.name))
             }
             IconButton(onClick = onDeleteClick) {
-                Icon(Icons.Filled.Delete, contentDescription = "Delete ${profile.name}")
+                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete_item, profile.name))
             }
         }
     }

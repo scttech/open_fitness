@@ -25,14 +25,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.ui.common.ConfirmDialog
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 import com.scttech.android.kotlin.openfitness.ui.common.LocalWeightUnit
 import com.scttech.android.kotlin.openfitness.ui.common.PersonalRecordsCard
 import com.scttech.android.kotlin.openfitness.ui.common.animation.ExerciseAnimationView
+import com.scttech.android.kotlin.openfitness.ui.common.categoryAndEquipment
 
 @Composable
 internal fun ExerciseDetailRoute(
@@ -71,19 +74,19 @@ internal fun ExerciseDetailScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Exercise") },
+                title = { Text(stringResource(R.string.exercise)) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
                     if (uiState is ExerciseDetailUiState.Success) {
                         IconButton(onClick = { onEditClick(uiState.exercise.id) }) {
-                            Icon(Icons.Filled.Edit, contentDescription = "Edit")
+                            Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.edit))
                         }
                         IconButton(onClick = { showDeleteConfirm = true }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Delete")
+                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete))
                         }
                     }
                 },
@@ -104,7 +107,7 @@ internal fun ExerciseDetailScreen(
                 ) {
                     Text(exercise.name, style = MaterialTheme.typography.headlineSmall)
                     Text(
-                        "${exercise.category.displayName} · ${exercise.equipment.displayName}",
+                        categoryAndEquipment(exercise.category, exercise.equipment),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -112,26 +115,26 @@ internal fun ExerciseDetailScreen(
                     exercise.animationName?.let { clip ->
                         ExerciseAnimationView(
                             animationName = clip,
-                            contentDescription = "Animated demonstration of ${exercise.name}",
+                            contentDescription = stringResource(R.string.animated_demonstration_of, exercise.name),
                             modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f),
                         )
                     }
 
                     if (uiState.records.isNotEmpty()) {
                         HorizontalDivider()
-                        Text("Personal records", style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.personal_records), style = MaterialTheme.typography.titleLarge)
                         PersonalRecordsCard(uiState.records, LocalWeightUnit.current)
                     }
 
                     if (uiState.progress.isNotEmpty()) {
                         HorizontalDivider()
-                        Text("Progress", style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.progress), style = MaterialTheme.typography.titleLarge)
                         ExerciseProgressSection(uiState.progress, LocalWeightUnit.current)
                     }
 
                     if (exercise.formNotes.isNotBlank()) {
                         HorizontalDivider()
-                        Text("Form & notes", style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.form_and_notes), style = MaterialTheme.typography.titleLarge)
                         Text(exercise.formNotes, style = MaterialTheme.typography.bodyLarge)
                     }
                 }
@@ -141,9 +144,9 @@ internal fun ExerciseDetailScreen(
 
     if (showDeleteConfirm) {
         ConfirmDialog(
-            title = "Delete exercise?",
-            text = "Any workouts or programs linking to it will keep their exercise name but lose the link.",
-            confirmLabel = "Delete",
+            title = stringResource(R.string.delete_exercise_title),
+            text = stringResource(R.string.delete_exercise_message),
+            confirmLabel = stringResource(R.string.delete),
             onConfirm = {
                 showDeleteConfirm = false
                 onDeleteClick()

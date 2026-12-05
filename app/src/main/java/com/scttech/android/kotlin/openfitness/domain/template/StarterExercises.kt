@@ -14,7 +14,7 @@ object StarterExercises {
 
     private fun exercises(): List<Exercise> = listOf(
         Exercise(
-            name = "Push-Up",
+            name = ExerciseNames.PUSH_UP,
             category = ExerciseCategory.CHEST,
             equipment = ExerciseEquipment.BODYWEIGHT,
             formNotes = "Hands slightly wider than shoulders, body in a straight line from head to heels. " +
@@ -38,7 +38,7 @@ object StarterExercises {
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Air Squat",
+            name = ExerciseNames.AIR_SQUAT,
             category = ExerciseCategory.LEGS,
             equipment = ExerciseEquipment.BODYWEIGHT,
             formNotes = "Same movement as a bodyweight squat, typically performed for speed/reps in a circuit - " +
@@ -54,7 +54,7 @@ object StarterExercises {
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Deadlift",
+            name = ExerciseNames.DEADLIFT,
             category = ExerciseCategory.BACK,
             equipment = ExerciseEquipment.BARBELL,
             formNotes = "Bar over mid-foot, shins near the bar, flat back, chest up. Drive through the floor with " +
@@ -62,7 +62,7 @@ object StarterExercises {
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Kettlebell Swing",
+            name = ExerciseNames.KETTLEBELL_SWING,
             category = ExerciseCategory.FULL_BODY,
             equipment = ExerciseEquipment.KETTLEBELL,
             formNotes = "Hinge from the hips, not the knees. Snap your hips forward explosively to send the bell to " +
@@ -70,7 +70,7 @@ object StarterExercises {
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Burpee",
+            name = ExerciseNames.BURPEE,
             category = ExerciseCategory.FULL_BODY,
             equipment = ExerciseEquipment.BODYWEIGHT,
             formNotes = "Drop to a plank, perform a push-up, jump the feet back to the hands, then explode upward " +
@@ -86,7 +86,7 @@ object StarterExercises {
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Plank",
+            name = ExerciseNames.PLANK,
             category = ExerciseCategory.CORE,
             equipment = ExerciseEquipment.BODYWEIGHT,
             formNotes = "Forearms and toes on the floor, body in a straight line from head to heels. Squeeze glutes " +
@@ -142,7 +142,7 @@ object StarterExercises {
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Lunge",
+            name = ExerciseNames.LUNGE,
             category = ExerciseCategory.LEGS,
             equipment = ExerciseEquipment.BODYWEIGHT,
             formNotes = "Step forward into a long stride, lowering the back knee toward the floor while keeping the " +
@@ -449,7 +449,7 @@ object StarterExercises {
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Superman",
+            name = ExerciseNames.SUPERMAN,
             category = ExerciseCategory.BACK,
             equipment = ExerciseEquipment.BODYWEIGHT,
             formNotes = "Lie face down, arms extended overhead. Simultaneously lift your arms, chest, and legs off " +
@@ -459,7 +459,7 @@ object StarterExercises {
 
         // ---- Shoulders ----
         Exercise(
-            name = "Dumbbell Shoulder Press",
+            name = ExerciseNames.DUMBBELL_SHOULDER_PRESS,
             category = ExerciseCategory.SHOULDERS,
             equipment = ExerciseEquipment.DUMBBELL,
             formNotes = "Seated or standing, dumbbells at shoulder height, palms forward. Press overhead until arms " +
@@ -639,7 +639,7 @@ object StarterExercises {
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Goblet Squat",
+            name = ExerciseNames.GOBLET_SQUAT,
             category = ExerciseCategory.LEGS,
             equipment = ExerciseEquipment.DUMBBELL,
             formNotes = "Hold a dumbbell vertically at chest height with both hands. Squat between your knees to " +
@@ -671,7 +671,7 @@ object StarterExercises {
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Step-Up",
+            name = ExerciseNames.STEP_UP,
             category = ExerciseCategory.LEGS,
             equipment = ExerciseEquipment.DUMBBELL,
             formNotes = "Dumbbells at your sides, one foot on a bench or box. Drive through that foot to stand " +
@@ -711,7 +711,7 @@ object StarterExercises {
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Glute Bridge",
+            name = ExerciseNames.GLUTE_BRIDGE,
             category = ExerciseCategory.LEGS,
             equipment = ExerciseEquipment.BODYWEIGHT,
             formNotes = "Lying on your back, knees bent, feet flat. Drive through your heels to lift your hips, " +
@@ -719,7 +719,7 @@ object StarterExercises {
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Calf Raise",
+            name = ExerciseNames.CALF_RAISE,
             category = ExerciseCategory.LEGS,
             equipment = ExerciseEquipment.BODYWEIGHT,
             formNotes = "Stand tall, feet hip width. Rise onto the balls of your feet as high as you can, pause, " +
@@ -753,7 +753,7 @@ object StarterExercises {
 
         // ---- Core ----
         Exercise(
-            name = "Crunch",
+            name = ExerciseNames.CRUNCH,
             category = ExerciseCategory.CORE,
             equipment = ExerciseEquipment.BODYWEIGHT,
             formNotes = "Knees bent, hands lightly behind your head. Curl your shoulder blades off the floor using " +
@@ -843,7 +843,7 @@ object StarterExercises {
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Thruster",
+            name = ExerciseNames.THRUSTER,
             category = ExerciseCategory.FULL_BODY,
             equipment = ExerciseEquipment.BARBELL,
             formNotes = "Bar racked at your shoulders. Squat to full depth, then use the upward drive to press the " +
@@ -875,7 +875,7 @@ object StarterExercises {
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Goblet Squat",
+            name = ExerciseNames.GOBLET_SQUAT,
             category = ExerciseCategory.LEGS,
             equipment = ExerciseEquipment.KETTLEBELL,
             formNotes = "Hold the bell by the horns at chest height, elbows pointing down. Squat between your knees " +
@@ -997,7 +997,7 @@ object StarterExercises {
 
         // ---- Cardio ----
         Exercise(
-            name = "Outdoor Run",
+            name = ExerciseNames.OUTDOOR_RUN,
             category = ExerciseCategory.CARDIO,
             equipment = ExerciseEquipment.OTHER,
             formNotes = "Land with a light, quick cadence under your hips rather than reaching out in front of " +
@@ -1037,7 +1037,7 @@ object StarterExercises {
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Elliptical",
+            name = ExerciseNames.ELLIPTICAL,
             category = ExerciseCategory.CARDIO,
             equipment = ExerciseEquipment.CARDIO_MACHINE,
             formNotes = "Keep your posture upright and drive through your whole foot. Use the moving handles to " +
@@ -1063,7 +1063,7 @@ object StarterExercises {
 
         // ---- Mobility ----
         Exercise(
-            name = "Cat-Cow",
+            name = ExerciseNames.CAT_COW,
             category = ExerciseCategory.MOBILITY,
             equipment = ExerciseEquipment.BODYWEIGHT,
             formNotes = "On hands and knees, alternate between arching your back toward the ceiling (cat) and " +
@@ -1128,14 +1128,14 @@ object StarterExercises {
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Marching in Place",
+            name = ExerciseNames.MARCHING_IN_PLACE,
             category = ExerciseCategory.CARDIO,
             equipment = ExerciseEquipment.BODYWEIGHT,
             formNotes = "Lift your knees to hip height or as high as comfortable, swinging your arms. A low-impact way to raise your heart rate - go faster to make it harder.",
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Brisk Walk",
+            name = ExerciseNames.BRISK_WALK,
             category = ExerciseCategory.CARDIO,
             equipment = ExerciseEquipment.BODYWEIGHT,
             formNotes = "A pace where you can talk but not sing. Keep your head up, shoulders relaxed and arms swinging naturally.",
@@ -1163,7 +1163,7 @@ object StarterExercises {
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Standing Hip Abduction",
+            name = ExerciseNames.STANDING_HIP_ABDUCTION,
             category = ExerciseCategory.LEGS,
             equipment = ExerciseEquipment.BODYWEIGHT,
             formNotes = "Hold a wall for balance and lift one leg straight out to the side, toes forward, without leaning. Lower slowly and repeat before switching sides.",
@@ -1191,7 +1191,7 @@ object StarterExercises {
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Bird Dog",
+            name = ExerciseNames.BIRD_DOG,
             category = ExerciseCategory.CORE,
             equipment = ExerciseEquipment.BODYWEIGHT,
             formNotes = "On hands and knees, extend the opposite arm and leg until they are level with your back, hold briefly, and return without letting your hips rotate or your back sag.",
@@ -1212,14 +1212,14 @@ object StarterExercises {
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Wall Angel",
+            name = ExerciseNames.WALL_ANGEL,
             category = ExerciseCategory.SHOULDERS,
             equipment = ExerciseEquipment.BODYWEIGHT,
             formNotes = "Stand with your back, head and hips against a wall and arms in a goalpost position. Slide your arms up and down, keeping contact with the wall as far as comfortable.",
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Chin Tuck",
+            name = ExerciseNames.CHIN_TUCK,
             category = ExerciseCategory.BACK,
             equipment = ExerciseEquipment.BODYWEIGHT,
             formNotes = "Sitting or standing tall, draw your chin straight back as if making a double chin, keeping your eyes level. Hold briefly and release to counter forward-head posture.",
@@ -1233,14 +1233,14 @@ object StarterExercises {
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Hip Flexor Stretch",
+            name = ExerciseNames.HIP_FLEXOR_STRETCH,
             category = ExerciseCategory.LEGS,
             equipment = ExerciseEquipment.BODYWEIGHT,
             formNotes = "From a half-kneeling position, tuck your pelvis under and shift forward until you feel the front of the back-leg hip stretch. Keep your torso upright.",
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Hamstring Stretch",
+            name = ExerciseNames.HAMSTRING_STRETCH,
             category = ExerciseCategory.LEGS,
             equipment = ExerciseEquipment.BODYWEIGHT,
             formNotes = "Place one heel forward with the leg straight and hinge at the hips with a flat back until you feel a stretch behind the thigh. Avoid rounding your spine to reach further.",
@@ -1268,7 +1268,7 @@ object StarterExercises {
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Box Breathing",
+            name = ExerciseNames.BOX_BREATHING,
             category = ExerciseCategory.MOBILITY,
             equipment = ExerciseEquipment.BODYWEIGHT,
             formNotes = "Breathe in for four counts, hold for four, out for four, hold for four. Lets your heart rate settle after exercise or at the end of the day.",
@@ -1408,7 +1408,7 @@ object StarterExercises {
             createdAt = TEMPLATE_EPOCH,
         ),
         Exercise(
-            name = "Dummy Sprawl and Reshoot",
+            name = ExerciseNames.DUMMY_SPRAWL_AND_RESHOOT,
             category = ExerciseCategory.MARTIAL_ARTS,
             equipment = ExerciseEquipment.GRAPPLING_DUMMY,
             formNotes = "Sprawl away from the dummy, hips low, then immediately shoot back in and lift it. Fast feet and a flat back. Works the same pattern as a burpee with a grappling twist.",
@@ -1435,18 +1435,18 @@ object StarterExercises {
      * Exercises not listed have no animation yet.
      */
     val ANIMATIONS: Map<String, String> = mapOf(
-        "Push-Up" to "Pushup",
+        ExerciseNames.PUSH_UP to "Pushup",
         "Diamond Push-Up" to "DiamondPushup",
         "Pull-Up" to "Pullup",
         "Chin-Up" to "Chinup",
-        "Superman" to "Superman",
-        "Chin Tuck" to "ChinTuck",
+        ExerciseNames.SUPERMAN to "Superman",
+        ExerciseNames.CHIN_TUCK to "ChinTuck",
         "Kettlebell Deadlift" to "KettlebellDeadlift",
-        "Kettlebell Swing" to "Kbswing",
+        ExerciseNames.KETTLEBELL_SWING to "Kbswing",
         "Kettlebell Halo" to "KettlebellHalo",
         "Kettlebell Lunge" to "KettlebellLunge",
         "Kettlebell Russian Twist" to "KettlebellRussianTwist",
-        "Goblet Squat" to "GobletSquat", // both the dumbbell and kettlebell entries; the clip shows a kettlebell
+        ExerciseNames.GOBLET_SQUAT to "GobletSquat", // both the dumbbell and kettlebell entries; the clip shows a kettlebell
         "Mace 10-to-2 Swing" to "Mace10to2",
         "Mace Overhead Press" to "MaceOverheadPress",
         "Mace Good Morning" to "MaceGoodMorning",
@@ -1455,21 +1455,21 @@ object StarterExercises {
         "Mace Reverse Lunge" to "MaceReverseLunge",
         "Mace Russian Twist" to "MaceRussianTwist",
         "Bodyweight Squat" to "Squat",
-        "Air Squat" to "Squat",
+        ExerciseNames.AIR_SQUAT to "Squat",
         "Jump Squat" to "JumpSquat",
-        "Lunge" to "Lunge",
+        ExerciseNames.LUNGE to "Lunge",
         "Reverse Lunge" to "ReverseLunge",
-        "Calf Raise" to "CalfRaise",
+        ExerciseNames.CALF_RAISE to "CalfRaise",
         "Heel Drop" to "HeelDrop",
-        "Standing Hip Abduction" to "StandingHipAbduction",
+        ExerciseNames.STANDING_HIP_ABDUCTION to "StandingHipAbduction",
         "Single-Leg Balance" to "SingleLegBalance",
-        "Hip Flexor Stretch" to "HipFlexorStretch",
-        "Hamstring Stretch" to "HamstringStretch",
-        "Glute Bridge" to "GluteBridge",
-        "Plank" to "Plank",
+        ExerciseNames.HIP_FLEXOR_STRETCH to "HipFlexorStretch",
+        ExerciseNames.HAMSTRING_STRETCH to "HamstringStretch",
+        ExerciseNames.GLUTE_BRIDGE to "GluteBridge",
+        ExerciseNames.PLANK to "Plank",
         "Mountain Climber" to "MountainClimber",
         "Sit-Up" to "Situp",
-        "Crunch" to "Crunch",
+        ExerciseNames.CRUNCH to "Crunch",
         "Bicycle Crunch" to "BicycleCrunch",
         "Russian Twist" to "RussianTwist",
         "Leg Raise" to "LegRaise",
@@ -1477,10 +1477,10 @@ object StarterExercises {
         "V-Up" to "VUp",
         "Dead Bug" to "DeadBug",
         "Flutter Kicks" to "FlutterKicks",
-        "Bird Dog" to "BirdDog",
+        ExerciseNames.BIRD_DOG to "BirdDog",
         "Standing Torso Twist" to "StandingTorsoTwist",
         "Jumping Jack" to "JumpingJack",
-        "Cat-Cow" to "CatCow",
+        ExerciseNames.CAT_COW to "CatCow",
         "Hip Circles" to "HipCircles",
         "Thoracic Spine Rotation" to "ThoracicRotation",
         "Neck and Shoulder Rolls" to "NeckShoulderRolls",
@@ -1489,14 +1489,14 @@ object StarterExercises {
         "Barbell Bench Press" to "BarbellBenchPress",
         "Barbell Curl" to "BarbellCurl",
         "Bent-Over Row" to "BentOverRow",
-        "Box Breathing" to "BoxBreathing",
-        "Burpee" to "Burpee",
+        ExerciseNames.BOX_BREATHING to "BoxBreathing",
+        ExerciseNames.BURPEE to "Burpee",
         "Close-Grip Bench Press" to "CloseGripBenchPress",
-        "Deadlift" to "Deadlift",
+        ExerciseNames.DEADLIFT to "Deadlift",
         "Dumbbell Bench Press" to "DumbbellBenchPress",
         "Dumbbell Bicep Curl" to "DumbbellBicepCurl",
         "Dumbbell Fly" to "DumbbellFly",
-        "Dumbbell Shoulder Press" to "DumbbellShoulderPress",
+        ExerciseNames.DUMBBELL_SHOULDER_PRESS to "DumbbellShoulderPress",
         "Dumbbell Shrug" to "DumbbellShrug",
         "Front Raise" to "FrontRaise",
         "Front Squat" to "FrontSquat",
@@ -1514,14 +1514,14 @@ object StarterExercises {
         "Sumo Deadlift" to "SumoDeadlift",
         "Upright Row" to "UprightRow",
         "Assault Bike" to "AssaultBike",
-        "Brisk Walk" to "BriskWalk",
+        ExerciseNames.BRISK_WALK to "BriskWalk",
         "Bulgarian Split Squat" to "BulgarianSplitSquat",
         "Cable Crossover" to "CableCrossover",
         "Clean and Press" to "CleanAndPress",
         "Concentration Curl" to "ConcentrationCurl",
         "Decline Push-Up" to "DeclinePushUp",
         "Devil's Press" to "DevilsPress",
-        "Elliptical" to "Elliptical",
+        ExerciseNames.ELLIPTICAL to "Elliptical",
         "Farmer's Carry" to "FarmersCarry",
         "High Knees" to "HighKnees",
         "Incline Barbell Bench Press" to "InclineBarbellBenchPress",
@@ -1533,8 +1533,8 @@ object StarterExercises {
         "Leg Press" to "LegPress",
         "Machine Chest Press" to "MachineChestPress",
         "Man Maker" to "ManMaker",
-        "Marching in Place" to "MarchingInPlace",
-        "Outdoor Run" to "OutdoorRun",
+        ExerciseNames.MARCHING_IN_PLACE to "MarchingInPlace",
+        ExerciseNames.OUTDOOR_RUN to "OutdoorRun",
         "Overhead Tricep Extension" to "OverheadTricepExtension",
         "Pec Deck Fly" to "PecDeckFly",
         "Preacher Curl" to "PreacherCurl",
@@ -1544,9 +1544,9 @@ object StarterExercises {
         "Sit-to-Stand" to "SitToStand",
         "Stair Climber" to "StairClimber",
         "Stationary Cycling" to "StationaryCycling",
-        "Step-Up" to "StepUp",
+        ExerciseNames.STEP_UP to "StepUp",
         "T-Bar Row" to "TBarRow",
-        "Thruster" to "Thruster",
+        ExerciseNames.THRUSTER to "Thruster",
         "Treadmill Run" to "TreadmillRun",
         "Tricep Pushdown" to "TricepPushdown",
         "Walking Lunge" to "WalkingLunge",
@@ -1564,7 +1564,7 @@ object StarterExercises {
         "Dummy Fireman's Carry" to "DummyFiremansCarry",
         "Dummy Ground-and-Pound Posture Drill" to "DummyGroundAndPoundPosture",
         "Dummy Drag and Carry" to "DummyDragAndCarry",
-        "Dummy Sprawl and Reshoot" to "DummySprawlAndReshoot",
+        ExerciseNames.DUMMY_SPRAWL_AND_RESHOOT to "DummySprawlAndReshoot",
         "Dummy Bear Hug Squat" to "DummyBearHugSquat",
         "Dummy Guard Pull Burpee" to "DummyGuardPullBurpee",
     )

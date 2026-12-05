@@ -1,15 +1,18 @@
 package com.scttech.android.kotlin.openfitness.ui.common.timer
 
+import com.scttech.android.kotlin.openfitness.ui.common.UiText
+
 /** Which color role a phase should render in - resolved to an actual color by the caller. */
 enum class TimerPhaseKind { WORK, REST }
 
 /** One countdown segment of a workout/program timer, e.g. a Tabata work interval or a rest. */
 data class TimerPhase(
     val kind: TimerPhaseKind,
-    val label: String,
+    /** "Rest", or the exercise's name for a work phase. */
+    val label: UiText,
     val seconds: Int,
     /** Secondary context shown under the label, e.g. "Round 2/4 · Cycle 1/2". */
-    val subtitle: String? = null,
+    val subtitle: UiText? = null,
     /** Links a WORK phase's [label] into the exercise library, so it can be tapped for info. */
     val exerciseId: Long? = null,
 )

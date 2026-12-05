@@ -35,10 +35,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.data.repository.MessageRepository
 import com.scttech.android.kotlin.openfitness.domain.model.AppMessage
 import com.scttech.android.kotlin.openfitness.ui.common.ConfirmDialog
@@ -60,16 +63,16 @@ internal fun MessageCenterRoute(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Message Center") },
+                title = { Text(stringResource(R.string.message_center)) },
                 navigationIcon = {
-                    IconButton(onClick = onBackClick) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+                    IconButton(onClick = onBackClick) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back)) }
                 },
                 actions = {
                     if (messages.any { !it.isRead }) {
-                        IconButton(onClick = viewModel::markAllRead) { Icon(Icons.Filled.DoneAll, contentDescription = "Mark all read") }
+                        IconButton(onClick = viewModel::markAllRead) { Icon(Icons.Filled.DoneAll, contentDescription = stringResource(R.string.mark_all_read)) }
                     }
                     if (messages.isNotEmpty()) {
-                        IconButton(onClick = { confirmClear = true }) { Icon(Icons.Filled.DeleteSweep, contentDescription = "Clear all") }
+                        IconButton(onClick = { confirmClear = true }) { Icon(Icons.Filled.DeleteSweep, contentDescription = stringResource(R.string.clear_all)) }
                     }
                 },
             )
@@ -79,7 +82,11 @@ internal fun MessageCenterRoute(
             MessageCenterUiState.Loading -> FullScreenLoading(Modifier.padding(padding))
             is MessageCenterUiState.Success -> if (messages.isEmpty()) {
                 EmptyState(
-                    message = "No recent alerts. Alerts are kept for ${MessageRepository.RETENTION_HOURS} hours.",
+                    message = pluralStringResource(
+                        R.plurals.no_recent_alerts,
+                        MessageRepository.RETENTION_HOURS,
+                        MessageRepository.RETENTION_HOURS,
+                    ),
                     modifier = Modifier.padding(padding),
                 )
             } else {
@@ -102,9 +109,9 @@ internal fun MessageCenterRoute(
 
     if (confirmClear) {
         ConfirmDialog(
-            title = "Clear all messages?",
-            text = "This removes every alert from the Message Center.",
-            confirmLabel = "Clear",
+            title = stringResource(R.string.clear_all_messages_title),
+            text = stringResource(R.string.clear_all_messages_message),
+            confirmLabel = stringResource(R.string.clear),
             onConfirm = {
                 confirmClear = false
                 viewModel.clearAll()
@@ -141,7 +148,7 @@ private fun MessageCard(message: AppMessage, onClick: () -> Unit, onDelete: () -
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            IconButton(onClick = onDelete) { Icon(Icons.Filled.Close, contentDescription = "Dismiss") }
+            IconButton(onClick = onDelete) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.dismiss)) }
         }
     }
 }

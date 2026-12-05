@@ -3,6 +3,7 @@ package com.scttech.android.kotlin.openfitness.notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.model.AlertDestinationType
 import com.scttech.android.kotlin.openfitness.domain.model.Program
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -20,10 +21,10 @@ class RetestReminderNotifier @Inject constructor(
     fun ensureChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Retest reminders",
+            context.getString(R.string.channel_retest_reminders),
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
-            description = "Reminds you to log a new max-effort test so a program's training prescription stays current."
+            description = context.getString(R.string.channel_retest_reminders_description)
         }
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
@@ -33,8 +34,8 @@ class RetestReminderNotifier @Inject constructor(
         notificationTag = "retest",
         profileId = program.profileId,
         dedupeKey = "retest:${program.id}:${date.toEpochDays()}",
-        title = "Time to retest “${program.name}”",
-        body = "Log a new max-effort test to update your training prescription.",
+        title = context.getString(R.string.retest_title, program.name),
+        body = context.getString(R.string.retest_body),
         destinationType = AlertDestinationType.PROGRAM_TEST,
         destinationId = program.id,
     )

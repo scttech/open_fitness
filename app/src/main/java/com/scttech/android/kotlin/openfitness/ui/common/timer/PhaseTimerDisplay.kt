@@ -23,11 +23,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.ui.common.animation.ExerciseAnimationFor
+import com.scttech.android.kotlin.openfitness.ui.common.asString
+import com.scttech.android.kotlin.openfitness.ui.common.currentLocale
 
 private val TIMER_ANIMATION_HEIGHT: Dp = 200.dp
 
@@ -43,10 +47,10 @@ fun PhaseTimerDisplay(
     onPauseResume: () -> Unit,
     onSkip: () -> Unit,
     modifier: Modifier = Modifier,
-    skipLabel: String = "Skip",
+    skipLabel: String = stringResource(R.string.skip),
     onExerciseClick: ((Long) -> Unit)? = null,
     /** Label shown under "Coming up...". Defaults to the next phase in [state]; pass an override for single-phase (rest-only) timers, where the next thing isn't another phase. */
-    comingUpLabel: String? = state.nextPhase?.label,
+    comingUpLabel: String? = state.nextPhase?.label?.asString(),
 ) {
     val phase = state.currentPhase ?: return
     val color = when (phase.kind) {
@@ -59,7 +63,7 @@ fun PhaseTimerDisplay(
     ) {
         val exerciseId = phase.exerciseId
         Text(
-            phase.label.uppercase(),
+            phase.label.asString().uppercase(currentLocale()),
             style = MaterialTheme.typography.headlineLarge,
             color = color,
             modifier = if (exerciseId != null && onExerciseClick != null) {
@@ -70,7 +74,7 @@ fun PhaseTimerDisplay(
         )
         phase.subtitle?.let { subtitle ->
             Spacer(Modifier.height(4.dp))
-            Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(subtitle.asString(), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         // Work shows the exercise being done; a rest previews the one coming next, which also keeps the layout steady.
         val demonstrated = if (phase.kind == TimerPhaseKind.WORK) phase else state.nextPhase?.takeIf { it.kind == TimerPhaseKind.WORK }
@@ -78,7 +82,7 @@ fun PhaseTimerDisplay(
             Spacer(Modifier.height(8.dp))
             ExerciseAnimationFor(
                 exerciseId = demonstrated.exerciseId,
-                exerciseName = demonstrated.label,
+                exerciseName = demonstrated.label.asString(),
                 modifier = Modifier.fillMaxWidth().height(TIMER_ANIMATION_HEIGHT),
             )
         }
@@ -92,15 +96,15 @@ fun PhaseTimerDisplay(
         )
         if (comingUpLabel != null) {
             Spacer(Modifier.height(16.dp))
-            Text("Coming up...", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.coming_up), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(comingUpLabel, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.height(24.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             val runButtonLabel = when {
-                !state.hasStarted -> "Start"
-                state.isRunning -> "Pause"
-                else -> "Resume"
+                !state.hasStarted -> stringResource(R.string.start)
+                state.isRunning -> stringResource(R.string.pause)
+                else -> stringResource(R.string.resume)
             }
             FilledTonalButton(onClick = onPauseResume) {
                 Icon(if (state.isRunning) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = null)

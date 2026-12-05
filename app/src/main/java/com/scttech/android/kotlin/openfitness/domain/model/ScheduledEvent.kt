@@ -4,12 +4,12 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 
 /** What a user-scheduled [ScheduledEvent] points at. */
-enum class ScheduledEventKind(val displayName: String) {
-    WORKOUT("Workout"),
-    PROGRAM_SESSION("Program session"),
+enum class ScheduledEventKind {
+    WORKOUT,
+    PROGRAM_SESSION,
     /** Only created when a projected test day is moved; not offered in the editor. */
-    PROGRAM_TEST("Program test"),
-    CUSTOM("Custom"),
+    PROGRAM_TEST,
+    CUSTOM,
 }
 
 /**

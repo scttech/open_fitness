@@ -1,11 +1,17 @@
 package com.scttech.android.kotlin.openfitness.ui.calendar
 
+import androidx.annotation.StringRes
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.model.CalendarItem
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 
-enum class CalendarMode(val label: String) { DAY("Day"), WEEK("Week"), MONTH("Month") }
+enum class CalendarMode(@param:StringRes val labelRes: Int) {
+    DAY(R.string.calendar_mode_day),
+    WEEK(R.string.calendar_mode_week),
+    MONTH(R.string.calendar_mode_month),
+}
 
 data class CalendarUiState(
     val mode: CalendarMode,

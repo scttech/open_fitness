@@ -30,13 +30,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.model.Badge
 import com.scttech.android.kotlin.openfitness.domain.model.BadgeCategory
 import com.scttech.android.kotlin.openfitness.domain.model.EarnedBadge
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
+import com.scttech.android.kotlin.openfitness.ui.common.descriptionRes
+import com.scttech.android.kotlin.openfitness.ui.common.labelRes
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
@@ -60,10 +64,10 @@ internal fun BadgesScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Badges") },
+                title = { Text(stringResource(R.string.badges)) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -80,7 +84,7 @@ internal fun BadgesScreen(
                 ) {
                     item {
                         Text(
-                            "${earnedAt.size} of ${Badge.entries.size} earned",
+                            stringResource(R.string.badges_earned_count, earnedAt.size, Badge.entries.size),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -88,7 +92,7 @@ internal fun BadgesScreen(
                     BadgeCategory.entries.forEach { category ->
                         item(key = category.name) {
                             Text(
-                                category.displayName,
+                                stringResource(category.labelRes),
                                 style = MaterialTheme.typography.titleLarge,
                                 modifier = Modifier.padding(top = 8.dp),
                             )
@@ -125,18 +129,18 @@ private fun BadgeRow(badge: Badge, earned: EarnedBadge?, modifier: Modifier = Mo
             )
             Column {
                 Text(
-                    badge.displayName,
+                    stringResource(badge.labelRes),
                     style = MaterialTheme.typography.titleMedium,
                     color = if (isEarned) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    badge.description,
+                    stringResource(badge.descriptionRes),
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (isEarned) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (earned != null) {
                     Text(
-                        "Earned ${earned.earnedAt.toLocalDateTime(TimeZone.currentSystemDefault()).date}",
+                        stringResource(R.string.earned_on, earned.earnedAt.toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )

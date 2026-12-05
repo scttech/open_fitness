@@ -2,6 +2,7 @@ package com.scttech.android.kotlin.openfitness.ui.stats
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
 import com.scttech.android.kotlin.openfitness.data.repository.ProgramSessionRepository
 import com.scttech.android.kotlin.openfitness.data.repository.SessionRepository
@@ -9,6 +10,8 @@ import com.scttech.android.kotlin.openfitness.domain.goal.WeeklyProgress
 import com.scttech.android.kotlin.openfitness.domain.model.Profile
 import com.scttech.android.kotlin.openfitness.domain.model.ProgramSession
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutSession
+import com.scttech.android.kotlin.openfitness.ui.common.UiText
+import com.scttech.android.kotlin.openfitness.ui.common.labelRes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
@@ -36,7 +39,7 @@ sealed interface StatsUiState {
         val profileId: Long,
         val weeklyBuckets: List<WeekBucket>,
         val totalSessions: Int,
-        val sessionsByStyle: Map<String, Int>,
+        val sessionsByStyle: Map<UiText, Int>,
         val weeklyProgress: WeeklyProgress,
     ) : StatsUiState
 }
@@ -85,12 +88,17 @@ class StatsViewModel @Inject constructor(
         }
 
         val completedPrograms = programSessions.count { it.isCompleted }
-        val byStyle = sessions.filter { it.isCompleted }.groupingBy { it.style.displayName }.eachCount()
+        val byStyle: Map<UiText, Int> = sessions.filter { it.isCompleted }
+            .groupingBy { UiText.Resource(it.style.labelRes) }.eachCount()
         return StatsUiState.Success(
             profileId = profile.id,
             weeklyBuckets = buckets,
             totalSessions = dates.size,
-            sessionsByStyle = if (completedPrograms > 0) byStyle + ("Program sessions" to completedPrograms) else byStyle,
+            sessionsByStyle = if (completedPrograms > 0) {
+                byStyle + (UiText.Resource(R.string.program_sessions) to completedPrograms)
+            } else {
+                byStyle
+            },
             weeklyProgress = WeeklyProgress.from(dates, profile.weeklySessionGoal, today),
         )
     }

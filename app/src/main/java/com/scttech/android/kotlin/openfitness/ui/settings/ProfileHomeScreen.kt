@@ -42,9 +42,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.model.Profile
 import com.scttech.android.kotlin.openfitness.ui.common.AvatarPickerDialog
 import com.scttech.android.kotlin.openfitness.ui.common.ConfirmDialog
@@ -77,7 +79,7 @@ internal fun ProfileHomeRoute(
 
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text("Profile") }) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.profile)) }) },
     ) { padding ->
         when (val state = uiState) {
             SettingsUiState.Loading -> FullScreenLoading(Modifier.padding(padding))
@@ -93,13 +95,13 @@ internal fun ProfileHomeRoute(
                             Spacer(Modifier.width(16.dp))
                             Text(state.currentProfile.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                             IconButton(onClick = { showAvatarPicker = true }) {
-                                Icon(Icons.Filled.CameraAlt, contentDescription = "Change avatar")
+                                Icon(Icons.Filled.CameraAlt, contentDescription = stringResource(R.string.change_avatar))
                             }
                             IconButton(onClick = { showRenameDialog = true }) {
-                                Icon(Icons.Filled.Edit, contentDescription = "Rename profile")
+                                Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.rename_profile))
                             }
                             IconButton(onClick = { showDeleteDialog = true }) {
-                                Icon(Icons.Filled.Delete, contentDescription = "Delete profile")
+                                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete_profile))
                             }
                         }
                     }
@@ -107,7 +109,7 @@ internal fun ProfileHomeRoute(
                 item {
                     SettingsRow(
                         icon = Icons.Filled.SwitchAccount,
-                        label = "Switch profile",
+                        label = stringResource(R.string.switch_profile),
                         onClick = {
                             coroutineScope.launch {
                                 viewModel.switchProfile()
@@ -119,16 +121,16 @@ internal fun ProfileHomeRoute(
 
                 item { HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp)) }
 
-                item { SettingsRow(icon = Icons.Filled.Notifications, label = "Message Center", badgeCount = unreadCount, onClick = onMessagesClick) }
-                item { SettingsRow(icon = Icons.Filled.Settings, label = "Settings", onClick = onSettingsClick) }
+                item { SettingsRow(icon = Icons.Filled.Notifications, label = stringResource(R.string.message_center), badgeCount = unreadCount, onClick = onMessagesClick) }
+                item { SettingsRow(icon = Icons.Filled.Settings, label = stringResource(R.string.settings), onClick = onSettingsClick) }
 
                 item { HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp)) }
 
-                item { Text("Data & History", style = MaterialTheme.typography.titleLarge) }
-                item { SettingsRow(icon = Icons.Filled.History, label = "History", onClick = onHistoryClick) }
-                item { SettingsRow(icon = Icons.Filled.MonitorWeight, label = "Body Weight", onClick = onWeightClick) }
-                item { SettingsRow(icon = Icons.Filled.Assessment, label = "Stats", onClick = onStatsClick) }
-                item { SettingsRow(icon = Icons.Filled.WorkspacePremium, label = "Badges", onClick = onBadgesClick) }
+                item { Text(stringResource(R.string.data_and_history), style = MaterialTheme.typography.titleLarge) }
+                item { SettingsRow(icon = Icons.Filled.History, label = stringResource(R.string.history), onClick = onHistoryClick) }
+                item { SettingsRow(icon = Icons.Filled.MonitorWeight, label = stringResource(R.string.body_weight), onClick = onWeightClick) }
+                item { SettingsRow(icon = Icons.Filled.Assessment, label = stringResource(R.string.stats), onClick = onStatsClick) }
+                item { SettingsRow(icon = Icons.Filled.WorkspacePremium, label = stringResource(R.string.badges), onClick = onBadgesClick) }
             }
         }
     }
@@ -136,9 +138,9 @@ internal fun ProfileHomeRoute(
     (uiState as? SettingsUiState.Success)?.let { state ->
         if (showRenameDialog) {
             TextInputDialog(
-                title = "Rename profile",
+                title = stringResource(R.string.rename_profile),
                 initialValue = state.currentProfile.name,
-                confirmLabel = "Rename",
+                confirmLabel = stringResource(R.string.rename),
                 onConfirm = {
                     viewModel.renameProfile(state.currentProfile, it)
                     showRenameDialog = false
@@ -148,9 +150,9 @@ internal fun ProfileHomeRoute(
         }
         if (showDeleteDialog) {
             ConfirmDialog(
-                title = "Delete profile?",
-                text = "This permanently deletes \"${state.currentProfile.name}\" and all of its workouts, programs, history, and weight entries.",
-                confirmLabel = "Delete",
+                title = stringResource(R.string.delete_profile_title),
+                text = stringResource(R.string.delete_profile_everything_message, state.currentProfile.name),
+                confirmLabel = stringResource(R.string.delete),
                 onConfirm = {
                     showDeleteDialog = false
                     viewModel.deleteProfile(state.currentProfile)
