@@ -22,6 +22,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -37,7 +40,6 @@ import com.patrykandpatrick.vico.compose.cartesian.layer.rememberColumnCartesian
 import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
 import com.patrykandpatrick.vico.compose.common.ProvideVicoTheme
 import com.patrykandpatrick.vico.compose.m3.common.rememberM3VicoTheme
-import com.scttech.android.kotlin.openfitness.ui.common.EmptyState
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 
 @Composable
@@ -47,15 +49,28 @@ internal fun StatsRoute(
     viewModel: StatsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    StatsScreen(uiState = uiState, modifier = modifier, onBackClick = onBackClick)
+    StatsScreen(uiState = uiState, modifier = modifier, onBackClick = onBackClick, onSetWeeklyGoal = viewModel::setWeeklyGoal)
 }
 
 @Composable
 internal fun StatsScreen(
     uiState: StatsUiState,
     onBackClick: () -> Unit,
+    onSetWeeklyGoal: (Int?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var editingGoal by rememberSaveable { mutableStateOf(false) }
+    val success = uiState as? StatsUiState.Success
+    if (editingGoal && success != null) {
+        WeeklyGoalDialog(
+            currentGoal = success.weeklyProgress.goal,
+            onSave = { goal ->
+                onSetWeeklyGoal(goal)
+                editingGoal = false
+            },
+            onDismiss = { editingGoal = false },
+        )
+    }
     Scaffold(
         modifier = modifier,
         topBar = { TopAppBar(title = { Text("Stats") },
@@ -69,14 +84,25 @@ internal fun StatsScreen(
         when (uiState) {
             StatsUiState.Loading -> FullScreenLoading(Modifier.padding(padding))
             is StatsUiState.Success -> {
-                if (uiState.totalSessions == 0) {
-                    EmptyState("Complete a session to start seeing stats here.", Modifier.padding(padding))
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.padding(padding),
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
+                LazyColumn(
+                    modifier = Modifier.padding(padding),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    item {
+                        WeeklyGoalCard(
+                            progress = uiState.weeklyProgress,
+                            onEditGoal = { editingGoal = true },
+                        )
+                    }
+                    if (uiState.totalSessions == 0) {
+                        item {
+                            Text(
+                                "Complete a session to start seeing stats here.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    } else {
                         item {
                             Card(modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(16.dp)) {

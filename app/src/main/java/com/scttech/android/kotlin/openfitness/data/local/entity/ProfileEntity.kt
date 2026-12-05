@@ -20,6 +20,7 @@ data class ProfileEntity(
     val avatarPresetKey: String? = null,
     val avatarFilePath: String? = null,
     val weightUnit: String = "KG",
+    val weeklySessionGoal: Int? = null,
 )
 
 fun ProfileEntity.asDomainModel() = Profile(
@@ -34,6 +35,7 @@ fun ProfileEntity.asDomainModel() = Profile(
     avatarPresetKey = avatarPresetKey,
     avatarFilePath = avatarFilePath,
     weightUnit = WeightUnit.fromName(weightUnit),
+    weeklySessionGoal = weeklySessionGoal,
 )
 
 fun Profile.asEntity() = ProfileEntity(
@@ -48,4 +50,5 @@ fun Profile.asEntity() = ProfileEntity(
     avatarPresetKey = avatarPresetKey,
     avatarFilePath = avatarFilePath,
     weightUnit = weightUnit.name,
+    weeklySessionGoal = weeklySessionGoal,
 )

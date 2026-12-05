@@ -312,3 +312,10 @@ val MIGRATION_10_11 = object : Migration(10, 11) {
         db.execSQL("ALTER TABLE `exercises` ADD COLUMN `animationName` TEXT")
     }
 }
+
+/** Lets each profile set a weekly session goal. Null means no goal, so existing profiles start without one. */
+val MIGRATION_11_12 = object : Migration(11, 12) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `profiles` ADD COLUMN `weeklySessionGoal` INTEGER")
+    }
+}

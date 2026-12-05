@@ -21,8 +21,12 @@ data class Profile(
     val avatarFilePath: String? = null,
     /** How this profile sees and enters weights; stored weights are always kilograms. */
     val weightUnit: WeightUnit = WeightUnit.KG,
+    /** Completed sessions this profile aims for each Monday-to-Sunday week; null means no goal. */
+    val weeklySessionGoal: Int? = null,
 )
 
 const val DEFAULT_TIMER_COUNTDOWN_SECONDS = 5
 const val MIN_TIMER_COUNTDOWN_SECONDS = 1
 const val MAX_TIMER_COUNTDOWN_SECONDS = 15
+const val MIN_WEEKLY_SESSION_GOAL = 1
+const val MAX_WEEKLY_SESSION_GOAL = 14

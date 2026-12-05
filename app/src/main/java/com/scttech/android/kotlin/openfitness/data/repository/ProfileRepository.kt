@@ -37,6 +37,8 @@ interface ProfileRepository {
     /** The active profile's [WeightUnit] - [WeightUnit.KG] while no profile is selected. */
     val weightUnit: Flow<WeightUnit>
     suspend fun setWeightUnit(profileId: Long, unit: WeightUnit)
+    /** Sessions per week to aim for; null turns the goal off. Clamped to 1..14. */
+    suspend fun setWeeklySessionGoal(profileId: Long, goal: Int?)
     suspend fun setTimerSoundEnabled(profileId: Long, enabled: Boolean)
     /** How many seconds before a countdown ends the tick sounds begin. */
     suspend fun setTimerCountdownSeconds(profileId: Long, seconds: Int)

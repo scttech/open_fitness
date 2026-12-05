@@ -7,6 +7,7 @@ import com.scttech.android.kotlin.openfitness.ui.navigation.CalendarRoute
 import com.scttech.android.kotlin.openfitness.ui.navigation.MessageCenterRoute
 import com.scttech.android.kotlin.openfitness.ui.navigation.ProgramDetailRoute
 import com.scttech.android.kotlin.openfitness.ui.navigation.ProgramTestCheckInRoute
+import com.scttech.android.kotlin.openfitness.ui.navigation.StatsRoute
 import com.scttech.android.kotlin.openfitness.ui.navigation.WorkoutDetailRoute
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
@@ -27,6 +28,7 @@ class AlertRouteResolver @Inject constructor(
         AlertDestinationType.WORKOUT ->
             if (id != null && workoutRepository.observeWorkout(id).first() != null) WorkoutDetailRoute(id) else MessageCenterRoute
         AlertDestinationType.CALENDAR -> CalendarRoute
+        AlertDestinationType.STATS -> StatsRoute
         null -> MessageCenterRoute
     }
 }

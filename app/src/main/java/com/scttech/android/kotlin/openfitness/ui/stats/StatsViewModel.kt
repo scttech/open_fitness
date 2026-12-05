@@ -3,25 +3,27 @@ package com.scttech.android.kotlin.openfitness.ui.stats
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
+import com.scttech.android.kotlin.openfitness.data.repository.ProgramSessionRepository
 import com.scttech.android.kotlin.openfitness.data.repository.SessionRepository
+import com.scttech.android.kotlin.openfitness.domain.goal.WeeklyProgress
+import com.scttech.android.kotlin.openfitness.domain.model.Profile
+import com.scttech.android.kotlin.openfitness.domain.model.ProgramSession
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutSession
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
-import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
-import kotlinx.datetime.toLocalDateTime
 import javax.inject.Inject
 
 private const val WEEK_COUNT = 8
@@ -31,9 +33,11 @@ data class WeekBucket(val weekStart: LocalDate, val sessionCount: Int)
 sealed interface StatsUiState {
     data object Loading : StatsUiState
     data class Success(
+        val profileId: Long,
         val weeklyBuckets: List<WeekBucket>,
         val totalSessions: Int,
         val sessionsByStyle: Map<String, Int>,
+        val weeklyProgress: WeeklyProgress,
     ) : StatsUiState
 }
 
@@ -41,42 +45,53 @@ sealed interface StatsUiState {
 @HiltViewModel
 class StatsViewModel @Inject constructor(
     sessionRepository: SessionRepository,
-    profileRepository: ProfileRepository,
+    programSessionRepository: ProgramSessionRepository,
+    private val profileRepository: ProfileRepository,
 ) : ViewModel() {
 
-    val uiState: StateFlow<StatsUiState> = profileRepository.currentProfileId
+    val uiState: StateFlow<StatsUiState> = profileRepository.observeCurrentProfile()
         .filterNotNull()
-        .flatMapLatest { profileId -> sessionRepository.observeSessionsForProfile(profileId) }
-        .map<List<WorkoutSession>, StatsUiState> { sessions -> buildStats(sessions) }
+        .flatMapLatest { profile ->
+            combine(
+                sessionRepository.observeSessionsForProfile(profile.id),
+                programSessionRepository.observeSessionsForProfile(profile.id),
+            ) { sessions, programSessions -> buildStats(profile, sessions, programSessions) }
+        }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = StatsUiState.Loading,
         )
 
-    private fun buildStats(sessions: List<WorkoutSession>): StatsUiState.Success {
+    /** Sets the active profile's weekly session goal; null turns it off. */
+    fun setWeeklyGoal(goal: Int?) {
+        val profileId = (uiState.value as? StatsUiState.Success)?.profileId ?: return
+        viewModelScope.launch { profileRepository.setWeeklySessionGoal(profileId, goal) }
+    }
+
+    private fun buildStats(
+        profile: Profile,
+        sessions: List<WorkoutSession>,
+        programSessions: List<ProgramSession>,
+    ): StatsUiState.Success {
         val timeZone = TimeZone.currentSystemDefault()
         val today = Clock.System.todayIn(timeZone)
-        val thisWeekStart = today.minus(today.dayOfWeek.isoDayNumber - 1, DateTimeUnit.DAY)
-        val weekStarts = (WEEK_COUNT - 1 downTo 0).map { thisWeekStart.minus(it * 7, DateTimeUnit.DAY) }
+        val dates = WeeklyProgress.sessionDates(sessions, programSessions, timeZone)
+        val thisWeekStart = WeeklyProgress.weekStartOf(today)
+        val countsByWeek = dates.groupingBy(WeeklyProgress::weekStartOf).eachCount()
+        val buckets = (WEEK_COUNT - 1 downTo 0).map { weeksAgo ->
+            val weekStart = thisWeekStart.minus(weeksAgo * 7, DateTimeUnit.DAY)
+            WeekBucket(weekStart, countsByWeek[weekStart] ?: 0)
+        }
 
-        val counts = sessions
-            .filter { it.isCompleted }
-            .groupingBy { session ->
-                val date = session.startedAt.toLocalDateTime(timeZone).date
-                val weekStart = date.minus(date.dayOfWeek.isoDayNumber - 1, DateTimeUnit.DAY)
-                weekStarts.lastOrNull { it <= weekStart && weekStart < it.plus(7, DateTimeUnit.DAY) } ?: weekStarts.first()
-            }
-            .eachCount()
-
-        val buckets = weekStarts.map { weekStart -> WeekBucket(weekStart, counts[weekStart] ?: 0) }
-
+        val completedPrograms = programSessions.count { it.isCompleted }
+        val byStyle = sessions.filter { it.isCompleted }.groupingBy { it.style.displayName }.eachCount()
         return StatsUiState.Success(
+            profileId = profile.id,
             weeklyBuckets = buckets,
-            totalSessions = sessions.count { it.isCompleted },
-            sessionsByStyle = sessions.filter { it.isCompleted }.groupingBy { it.style.displayName }.eachCount(),
+            totalSessions = dates.size,
+            sessionsByStyle = if (completedPrograms > 0) byStyle + ("Program sessions" to completedPrograms) else byStyle,
+            weeklyProgress = WeeklyProgress.from(dates, profile.weeklySessionGoal, today),
         )
     }
 }
-
-private val DayOfWeek.isoDayNumber: Int get() = this.ordinal + 1

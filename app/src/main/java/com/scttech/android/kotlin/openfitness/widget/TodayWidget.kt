@@ -88,6 +88,7 @@ class TodayWidget : GlanceAppWidget() {
             inputs = deps.scheduleInputsSource().observe(profileId).first(),
             today = Clock.System.todayIn(timeZone),
             timeZone = timeZone,
+            weeklyGoal = profile.weeklySessionGoal,
         )
     }
 }
@@ -124,9 +125,8 @@ private fun SummaryContent(context: Context, summary: TodaySummary) {
             if (more > 0) Text("+$more more", style = TextStyle(fontSize = 12.sp, color = GlanceTheme.colors.onSurfaceVariant))
         }
         Spacer(GlanceModifier.defaultWeight())
-        val count = summary.sessionsThisWeek
         Text(
-            "$count ${if (count == 1) "session" else "sessions"} this week",
+            summary.weekLine,
             style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, color = GlanceTheme.colors.primary),
         )
     }

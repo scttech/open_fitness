@@ -26,6 +26,9 @@ interface ProfileDao {
     @Delete
     suspend fun delete(profile: ProfileEntity)
 
+    @Query("UPDATE profiles SET weeklySessionGoal = :goal WHERE id = :profileId")
+    suspend fun updateWeeklySessionGoal(profileId: Long, goal: Int?)
+
     @Query("UPDATE profiles SET timerCountdownSeconds = :seconds WHERE id = :profileId")
     suspend fun updateTimerCountdownSeconds(profileId: Long, seconds: Int)
 

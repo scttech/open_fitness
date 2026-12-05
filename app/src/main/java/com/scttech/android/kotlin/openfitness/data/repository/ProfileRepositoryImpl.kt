@@ -8,6 +8,8 @@ import com.scttech.android.kotlin.openfitness.data.local.entity.asDomainModel
 import com.scttech.android.kotlin.openfitness.data.local.entity.asEntity
 import com.scttech.android.kotlin.openfitness.domain.model.MAX_TIMER_COUNTDOWN_SECONDS
 import com.scttech.android.kotlin.openfitness.domain.model.MIN_TIMER_COUNTDOWN_SECONDS
+import com.scttech.android.kotlin.openfitness.domain.model.MAX_WEEKLY_SESSION_GOAL
+import com.scttech.android.kotlin.openfitness.domain.model.MIN_WEEKLY_SESSION_GOAL
 import com.scttech.android.kotlin.openfitness.domain.model.AnimationSpeed
 import com.scttech.android.kotlin.openfitness.domain.model.ModelGender
 import com.scttech.android.kotlin.openfitness.domain.model.Profile
@@ -96,6 +98,10 @@ class ProfileRepositoryImpl @Inject constructor(
 
     override suspend fun setWeightUnit(profileId: Long, unit: WeightUnit) {
         profileDao.updateWeightUnit(profileId, unit.name)
+    }
+
+    override suspend fun setWeeklySessionGoal(profileId: Long, goal: Int?) {
+        profileDao.updateWeeklySessionGoal(profileId, goal?.coerceIn(MIN_WEEKLY_SESSION_GOAL, MAX_WEEKLY_SESSION_GOAL))
     }
 
     override suspend fun setTimerSoundEnabled(profileId: Long, enabled: Boolean) {
