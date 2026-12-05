@@ -20,6 +20,8 @@ import kotlinx.coroutines.launch
  */
 class PhaseTimerController(
     private val scope: CoroutineScope,
+    /** Fires as each phase begins, including the first and any reached by [skip], with the new state. */
+    private val onPhaseStart: (state: PhaseTimerState) -> Unit = {},
     /** Fires every second while running, with the phase's own updated remaining time. */
     private val onTick: (secondsRemaining: Int, phase: TimerPhase) -> Unit = { _, _ -> },
     /** Fires when a phase's countdown reaches zero naturally (not on [skip]) - e.g. to play a sound. */
@@ -47,6 +49,7 @@ class PhaseTimerController(
             isRunning = true,
             hasStarted = true,
         )
+        onPhaseStart(_state.value)
         runTicker()
     }
 
@@ -108,6 +111,7 @@ class PhaseTimerController(
         }
         val nextPhase = current.phases[nextIndex]
         _state.value = current.copy(phaseIndex = nextIndex, secondsRemaining = nextPhase.seconds, isRunning = true)
+        onPhaseStart(_state.value)
         return true
     }
 }

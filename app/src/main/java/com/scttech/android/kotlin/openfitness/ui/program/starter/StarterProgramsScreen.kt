@@ -309,6 +309,3 @@ private fun goalLabel(preset: StarterGoalProgram): String = when (preset.goalTyp
     }
     else -> preset.goalType.amount(preset.goalTarget)
 }
-
-/** "Mar 3" in [locale]. */
-

@@ -41,6 +41,7 @@ class SettingsViewModel @Inject constructor(
             SettingsUiState.Success(
                 currentProfile = profile,
                 timerSoundEnabled = profile.timerSoundEnabled,
+                speechCuesEnabled = profile.speechCuesEnabled,
                 timerCountdownSeconds = profile.timerCountdownSeconds,
                 timerWorkColor = colors.workColor,
                 timerRestColor = colors.restColor,
@@ -86,6 +87,13 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             val profileId = profileRepository.currentProfileId.filterNotNull().first()
             profileRepository.setTimerSoundEnabled(profileId, enabled)
+        }
+    }
+
+    fun setSpeechCuesEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            val profileId = profileRepository.currentProfileId.filterNotNull().first()
+            profileRepository.setSpeechCuesEnabled(profileId, enabled)
         }
     }
 

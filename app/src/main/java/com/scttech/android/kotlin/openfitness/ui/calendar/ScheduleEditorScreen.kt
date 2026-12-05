@@ -53,12 +53,13 @@ import com.scttech.android.kotlin.openfitness.ui.common.ConfirmDialog
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 import com.scttech.android.kotlin.openfitness.ui.common.UiText
 import com.scttech.android.kotlin.openfitness.ui.common.asString
+import com.scttech.android.kotlin.openfitness.ui.common.displayName
 import com.scttech.android.kotlin.openfitness.ui.common.formatMinutes
 import com.scttech.android.kotlin.openfitness.ui.common.formatted
 import com.scttech.android.kotlin.openfitness.ui.common.labelRes
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 import java.time.format.TextStyle
-import com.scttech.android.kotlin.openfitness.ui.common.currentLocale
 
 private val EDITABLE_KINDS = listOf(
     ScheduledEventKind.WORKOUT,
@@ -74,6 +75,9 @@ private val REMINDER_OPTIONS: List<Pair<Int?, UiText>> = listOf(
     60 to UiText.Plural(R.plurals.hours_before, 1),
 )
 
+/** The dialog the editor has open, if any. */
+private enum class EditorDialog { DATE, REPEAT_UNTIL, TIME, DELETE }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ScheduleEditorRoute(
@@ -83,180 +87,253 @@ internal fun ScheduleEditorRoute(
     viewModel: ScheduleEditorViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    var showDatePicker by remember { mutableStateOf(false) }
-    var showUntilPicker by remember { mutableStateOf(false) }
-    var showTimePicker by remember { mutableStateOf(false) }
-    var confirmDelete by remember { mutableStateOf(false) }
+    var dialog by remember { mutableStateOf<EditorDialog?>(null) }
 
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(if (state.isEditing) R.string.edit_schedule else R.string.schedule)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back)) }
-                },
-                actions = {
-                    if (state.isEditing) {
-                        IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete)) }
-                    }
-                    TextButton(enabled = state.canSave, onClick = { viewModel.save(onSaved) }) { Text(stringResource(R.string.save)) }
-                },
+            ScheduleEditorTopBar(
+                isEditing = state.isEditing,
+                canSave = state.canSave,
+                onBackClick = onBackClick,
+                onDeleteClick = { dialog = EditorDialog.DELETE },
+                onSaveClick = { viewModel.save(onSaved) },
             )
         },
     ) { padding ->
         if (state.isLoading) {
             FullScreenLoading(Modifier.padding(padding))
-            return@Scaffold
-        }
-        Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            if (state.isWorkoutLocked) {
-                Text(state.title, style = MaterialTheme.typography.headlineSmall)
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    EDITABLE_KINDS.forEach { kind ->
-                        FilterChip(
-                            selected = state.kind == kind,
-                            onClick = { viewModel.setKind(kind) },
-                            label = { Text(stringResource(kind.labelRes)) },
-                        )
-                    }
-                }
-            }
-
-            if (!state.isWorkoutLocked) when (state.kind) {
-                ScheduledEventKind.WORKOUT -> Picker(
-                    label = stringResource(R.string.workout),
-                    value = state.workouts.firstOrNull { it.id == state.workoutId }?.name,
-                    options = state.workouts.map { it.name to { viewModel.selectWorkout(it) } },
-                    emptyMessage = stringResource(R.string.no_saved_workouts),
-                )
-                ScheduledEventKind.PROGRAM_SESSION, ScheduledEventKind.PROGRAM_TEST -> Picker(
-                    label = stringResource(R.string.program),
-                    value = state.programs.firstOrNull { it.id == state.programId }?.name,
-                    options = state.programs.map { it.name to { viewModel.selectProgram(it) } },
-                    emptyMessage = stringResource(R.string.no_programs_yet),
-                )
-                ScheduledEventKind.CUSTOM -> OutlinedTextField(
-                    value = state.title,
-                    onValueChange = viewModel::setTitle,
-                    label = { Text(stringResource(R.string.title)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
-            LabeledRow(stringResource(R.string.date)) {
-                OutlinedButton(onClick = { showDatePicker = true }) { Text(state.date.formatted()) }
-            }
-
-            LabeledRow(stringResource(R.string.time)) {
-                Switch(
-                    checked = state.startMinutes != null,
-                    onCheckedChange = { viewModel.setStartMinutes(if (it) DEFAULT_START_MINUTES else null) },
-                )
-                state.startMinutes?.let {
-                    OutlinedButton(onClick = { showTimePicker = true }, modifier = Modifier.padding(start = 12.dp)) {
-                        Text(formatMinutes(it))
-                    }
-                }
-            }
-
-            if (state.startMinutes != null) {
-                Picker(
-                    label = stringResource(R.string.reminder),
-                    value = REMINDER_OPTIONS.first { it.first == state.reminderMinutesBefore }.second.asString(),
-                    options = REMINDER_OPTIONS.map { (minutes, label) -> label.asString() to { viewModel.setReminder(minutes) } },
-                    emptyMessage = "",
-                )
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.repeat_weekly_on), style = MaterialTheme.typography.labelLarge)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    DayOfWeek.entries.forEach { day ->
-                        val selected = day in state.repeatDays
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(CircleShape)
-                                .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                                .border(1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, CircleShape)
-                                .clickable { viewModel.toggleRepeatDay(day) },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                java.time.DayOfWeek.of(day.ordinal + 1).getDisplayName(TextStyle.NARROW, currentLocale()),
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                        }
-                    }
-                }
-                if (state.repeatDays.isNotEmpty()) {
-                    LabeledRow(stringResource(R.string.until)) {
-                        OutlinedButton(onClick = { showUntilPicker = true }) {
-                            Text(state.repeatUntil?.formatted() ?: stringResource(R.string.no_end_date))
-                        }
-                        if (state.repeatUntil != null) {
-                            TextButton(onClick = { viewModel.setRepeatUntil(null) }) { Text(stringResource(R.string.clear)) }
-                        }
-                    }
-                }
-            }
-
-            OutlinedTextField(
-                value = state.notes,
-                onValueChange = viewModel::setNotes,
-                label = { Text(stringResource(R.string.notes)) },
-                modifier = Modifier.fillMaxWidth(),
-                minLines = 2,
+        } else {
+            ScheduleEditorForm(
+                state = state,
+                viewModel = viewModel,
+                onOpenDialog = { dialog = it },
+                modifier = Modifier.padding(padding),
             )
         }
     }
 
-    if (showDatePicker) {
-        MoveDatePickerDialog(
+    dialog?.let {
+        EditorDialogHost(
+            dialog = it,
+            state = state,
+            viewModel = viewModel,
+            onSaved = onSaved,
+            onDismiss = { dialog = null },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ScheduleEditorTopBar(
+    isEditing: Boolean,
+    canSave: Boolean,
+    onBackClick: () -> Unit,
+    onDeleteClick: () -> Unit,
+    onSaveClick: () -> Unit,
+) {
+    TopAppBar(
+        title = { Text(stringResource(if (isEditing) R.string.edit_schedule else R.string.schedule)) },
+        navigationIcon = {
+            IconButton(onClick = onBackClick) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back)) }
+        },
+        actions = {
+            if (isEditing) {
+                IconButton(onClick = onDeleteClick) { Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete)) }
+            }
+            TextButton(enabled = canSave, onClick = onSaveClick) { Text(stringResource(R.string.save)) }
+        },
+    )
+}
+
+@Composable
+private fun ScheduleEditorForm(
+    state: ScheduleEditorUiState,
+    viewModel: ScheduleEditorViewModel,
+    onOpenDialog: (EditorDialog) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        if (state.isWorkoutLocked) {
+            Text(state.title, style = MaterialTheme.typography.headlineSmall)
+        } else {
+            KindChips(selected = state.kind, onSelect = viewModel::setKind)
+            SubjectField(state, viewModel)
+        }
+
+        LabeledRow(stringResource(R.string.date)) {
+            OutlinedButton(onClick = { onOpenDialog(EditorDialog.DATE) }) { Text(state.date.formatted()) }
+        }
+
+        StartTimeRow(
+            startMinutes = state.startMinutes,
+            onToggle = { on -> viewModel.setStartMinutes(if (on) DEFAULT_START_MINUTES else null) },
+            onTimeClick = { onOpenDialog(EditorDialog.TIME) },
+        )
+
+        if (state.startMinutes != null) {
+            ReminderPicker(selected = state.reminderMinutesBefore, onSelect = viewModel::setReminder)
+        }
+
+        RepeatSection(
+            repeatDays = state.repeatDays,
+            repeatUntil = state.repeatUntil,
+            onToggleDay = viewModel::toggleRepeatDay,
+            onUntilClick = { onOpenDialog(EditorDialog.REPEAT_UNTIL) },
+            onClearUntil = { viewModel.setRepeatUntil(null) },
+        )
+
+        OutlinedTextField(
+            value = state.notes,
+            onValueChange = viewModel::setNotes,
+            label = { Text(stringResource(R.string.notes)) },
+            modifier = Modifier.fillMaxWidth(),
+            minLines = 2,
+        )
+    }
+}
+
+@Composable
+private fun KindChips(selected: ScheduledEventKind, onSelect: (ScheduledEventKind) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        EDITABLE_KINDS.forEach { kind ->
+            FilterChip(
+                selected = selected == kind,
+                onClick = { onSelect(kind) },
+                label = { Text(stringResource(kind.labelRes)) },
+            )
+        }
+    }
+}
+
+/** What is being scheduled: a saved workout, a program, or a free-form title. */
+@Composable
+private fun SubjectField(state: ScheduleEditorUiState, viewModel: ScheduleEditorViewModel) {
+    when (state.kind) {
+        ScheduledEventKind.WORKOUT -> Picker(
+            label = stringResource(R.string.workout),
+            value = state.workouts.firstOrNull { it.id == state.workoutId }?.name,
+            options = state.workouts.map { it.name to { viewModel.selectWorkout(it) } },
+            emptyMessage = stringResource(R.string.no_saved_workouts),
+        )
+        ScheduledEventKind.PROGRAM_SESSION, ScheduledEventKind.PROGRAM_TEST -> Picker(
+            label = stringResource(R.string.program),
+            value = state.programs.firstOrNull { it.id == state.programId }?.name,
+            options = state.programs.map { it.name to { viewModel.selectProgram(it) } },
+            emptyMessage = stringResource(R.string.no_programs_yet),
+        )
+        ScheduledEventKind.CUSTOM -> OutlinedTextField(
+            value = state.title,
+            onValueChange = viewModel::setTitle,
+            label = { Text(stringResource(R.string.title)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun StartTimeRow(startMinutes: Int?, onToggle: (Boolean) -> Unit, onTimeClick: () -> Unit) {
+    LabeledRow(stringResource(R.string.time)) {
+        Switch(checked = startMinutes != null, onCheckedChange = onToggle)
+        if (startMinutes != null) {
+            OutlinedButton(onClick = onTimeClick, modifier = Modifier.padding(start = 12.dp)) {
+                Text(formatMinutes(startMinutes))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReminderPicker(selected: Int?, onSelect: (Int?) -> Unit) {
+    Picker(
+        label = stringResource(R.string.reminder),
+        value = REMINDER_OPTIONS.first { it.first == selected }.second.asString(),
+        options = REMINDER_OPTIONS.map { (minutes, label) -> label.asString() to { onSelect(minutes) } },
+        emptyMessage = "",
+    )
+}
+
+@Composable
+private fun RepeatSection(
+    repeatDays: Set<DayOfWeek>,
+    repeatUntil: LocalDate?,
+    onToggleDay: (DayOfWeek) -> Unit,
+    onUntilClick: () -> Unit,
+    onClearUntil: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.repeat_weekly_on), style = MaterialTheme.typography.labelLarge)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            DayOfWeek.entries.forEach { day ->
+                RepeatDayToggle(day = day, selected = day in repeatDays, onClick = { onToggleDay(day) })
+            }
+        }
+        if (repeatDays.isNotEmpty()) {
+            LabeledRow(stringResource(R.string.until)) {
+                OutlinedButton(onClick = onUntilClick) {
+                    Text(repeatUntil?.formatted() ?: stringResource(R.string.no_end_date))
+                }
+                if (repeatUntil != null) {
+                    TextButton(onClick = onClearUntil) { Text(stringResource(R.string.clear)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RepeatDayToggle(day: DayOfWeek, selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(if (selected) colors.primaryContainer else Color.Transparent)
+            .border(1.dp, if (selected) colors.primary else colors.outline, CircleShape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(day.displayName(TextStyle.NARROW), style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
+private fun EditorDialogHost(
+    dialog: EditorDialog,
+    state: ScheduleEditorUiState,
+    viewModel: ScheduleEditorViewModel,
+    onSaved: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    // Each dialog closes itself before acting on its result.
+    fun <T> closeThen(action: (T) -> Unit): (T) -> Unit = { onDismiss(); action(it) }
+    when (dialog) {
+        EditorDialog.DATE -> MoveDatePickerDialog(
             initial = state.date,
-            onDismiss = { showDatePicker = false },
-            onConfirm = {
-                showDatePicker = false
-                viewModel.setDate(it)
-            },
+            onDismiss = onDismiss,
+            onConfirm = closeThen(viewModel::setDate),
         )
-    }
-    if (showUntilPicker) {
-        MoveDatePickerDialog(
+        EditorDialog.REPEAT_UNTIL -> MoveDatePickerDialog(
             initial = state.repeatUntil ?: state.date,
-            onDismiss = { showUntilPicker = false },
-            onConfirm = {
-                showUntilPicker = false
-                viewModel.setRepeatUntil(it)
-            },
+            onDismiss = onDismiss,
+            onConfirm = closeThen(viewModel::setRepeatUntil),
         )
-    }
-    if (showTimePicker) {
-        TimePickerDialog(
+        EditorDialog.TIME -> TimePickerDialog(
             initialMinutes = state.startMinutes ?: DEFAULT_START_MINUTES,
-            onDismiss = { showTimePicker = false },
-            onConfirm = {
-                showTimePicker = false
-                viewModel.setStartMinutes(it)
-            },
+            onDismiss = onDismiss,
+            onConfirm = closeThen(viewModel::setStartMinutes),
         )
-    }
-    if (confirmDelete) {
-        ConfirmDialog(
+        EditorDialog.DELETE -> ConfirmDialog(
             title = stringResource(R.string.delete_schedule_title),
             text = stringResource(R.string.delete_schedule_message),
             confirmLabel = stringResource(R.string.delete),
-            onConfirm = {
-                confirmDelete = false
-                viewModel.delete(onSaved)
-            },
-            onDismiss = { confirmDelete = false },
+            onConfirm = { onDismiss(); viewModel.delete(onSaved) },
+            onDismiss = onDismiss,
         )
     }
 }
@@ -313,5 +390,3 @@ private fun TimePickerDialog(initialMinutes: Int, onDismiss: () -> Unit, onConfi
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
-
-

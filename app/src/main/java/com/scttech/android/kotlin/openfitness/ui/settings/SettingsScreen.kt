@@ -74,6 +74,7 @@ internal fun SettingsRoute(
         uiState = uiState,
         onBackClick = onBackClick,
         onTimerSoundEnabledChange = viewModel::setTimerSoundEnabled,
+        onSpeechCuesEnabledChange = viewModel::setSpeechCuesEnabled,
         onTimerCountdownSecondsChange = viewModel::setTimerCountdownSeconds,
         onTimerWorkColorChange = viewModel::setTimerWorkColor,
         onTimerRestColorChange = viewModel::setTimerRestColor,
@@ -91,6 +92,7 @@ internal fun SettingsScreen(
     uiState: SettingsUiState,
     onBackClick: () -> Unit,
     onTimerSoundEnabledChange: (Boolean) -> Unit,
+    onSpeechCuesEnabledChange: (Boolean) -> Unit,
     onTimerCountdownSecondsChange: (Int) -> Unit,
     onTimerWorkColorChange: (Color) -> Unit,
     onTimerRestColorChange: (Color) -> Unit,
@@ -251,6 +253,24 @@ internal fun SettingsScreen(
                                         steps = MAX_TIMER_COUNTDOWN_SECONDS - MIN_TIMER_COUNTDOWN_SECONDS - 1,
                                     )
                                 }
+                            }
+                        }
+                    }
+                    item {
+                        Card(modifier = Modifier.fillMaxWidth()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+                                    Text(stringResource(R.string.speech_cues), style = MaterialTheme.typography.titleMedium)
+                                    Text(
+                                        stringResource(R.string.speech_cues_description),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Switch(checked = uiState.speechCuesEnabled, onCheckedChange = onSpeechCuesEnabledChange)
                             }
                         }
                     }

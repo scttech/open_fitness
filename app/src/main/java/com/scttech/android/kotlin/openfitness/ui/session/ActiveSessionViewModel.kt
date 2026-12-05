@@ -1,5 +1,6 @@
 package com.scttech.android.kotlin.openfitness.ui.session
 
+import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -9,7 +10,6 @@ import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
 import com.scttech.android.kotlin.openfitness.data.record.PersonalRecordTracker
 import com.scttech.android.kotlin.openfitness.data.repository.SessionRepository
 import com.scttech.android.kotlin.openfitness.data.repository.WorkoutRepository
-import com.scttech.android.kotlin.openfitness.domain.model.DEFAULT_TIMER_COUNTDOWN_SECONDS
 import com.scttech.android.kotlin.openfitness.domain.model.PerformedSet
 import com.scttech.android.kotlin.openfitness.domain.model.SessionResult
 import com.scttech.android.kotlin.openfitness.domain.model.WeightUnit
@@ -25,10 +25,11 @@ import com.scttech.android.kotlin.openfitness.ui.common.timer.PhaseTimerState
 import com.scttech.android.kotlin.openfitness.ui.common.timer.TimerColorPrefs
 import com.scttech.android.kotlin.openfitness.ui.common.timer.TimerPhase
 import com.scttech.android.kotlin.openfitness.ui.common.timer.TimerPhaseKind
-import com.scttech.android.kotlin.openfitness.ui.common.timer.TimerSoundPlayer
+import com.scttech.android.kotlin.openfitness.ui.common.timer.TimerAudio
 import com.scttech.android.kotlin.openfitness.ui.common.timer.timerColorPrefs
 import com.scttech.android.kotlin.openfitness.ui.navigation.ActiveSessionRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,6 +52,7 @@ class ActiveSessionViewModel @Inject constructor(
     private val sessionRepository: SessionRepository,
     private val personalRecordTracker: PersonalRecordTracker,
     private val profileRepository: ProfileRepository,
+    @ApplicationContext context: Context,
 ) : ViewModel() {
 
     private val route: ActiveSessionRoute = savedStateHandle.toRoute()
@@ -75,40 +77,36 @@ class ActiveSessionViewModel @Inject constructor(
     private var tabataStarted = false
     private var emomStarted = false
     private var followAlongStarted = false
-    private val soundPlayer = TimerSoundPlayer()
-    private var soundEnabled = true
-    private var countdownSeconds = DEFAULT_TIMER_COUNTDOWN_SECONDS
+    private val audio = TimerAudio(context)
 
-    private val tabataTimer = PhaseTimerController(
-        scope = viewModelScope,
-        onTick = { remaining, _ -> onCountdownTick(remaining) },
-        onPhaseComplete = { playPhaseCompleteSound() },
-        onAllPhasesComplete = ::finishTabata,
-    )
-    private val emomTimer = PhaseTimerController(
-        scope = viewModelScope,
-        onTick = { remaining, _ -> onCountdownTick(remaining) },
-        onPhaseComplete = { playPhaseCompleteSound() },
-        onAllPhasesComplete = ::finishEmom,
-    )
+    private val tabataTimer = workoutTimer(onAllPhasesComplete = ::finishTabata)
+    private val emomTimer = workoutTimer(onAllPhasesComplete = ::finishEmom)
+    private val followAlongTimer = workoutTimer(onAllPhasesComplete = ::finishFollowAlong)
     private val restTimer = PhaseTimerController(
         scope = viewModelScope,
-        onTick = { remaining, _ -> onCountdownTick(remaining) },
-        onPhaseComplete = { playPhaseCompleteSound() },
+        onPhaseStart = audio::onPhaseStart,
+        onTick = audio::onTick,
+        onPhaseComplete = {
+            audio.onPhaseComplete()
+            audio.onRestOver()
+        },
     )
-    private val followAlongTimer = PhaseTimerController(
+
+    /** A timer that runs a whole workout's phases, announcing each one and the end of the workout. */
+    private fun workoutTimer(onAllPhasesComplete: () -> Unit) = PhaseTimerController(
         scope = viewModelScope,
-        onTick = { remaining, _ -> onCountdownTick(remaining) },
-        onPhaseComplete = { playPhaseCompleteSound() },
-        onAllPhasesComplete = ::finishFollowAlong,
+        onPhaseStart = audio::onPhaseStart,
+        onTick = audio::onTick,
+        onPhaseComplete = { audio.onPhaseComplete() },
+        onAllPhasesComplete = {
+            audio.onWorkoutComplete()
+            onAllPhasesComplete()
+        },
     )
 
     init {
         viewModelScope.launch {
-            profileRepository.observeCurrentProfile().collect {
-                soundEnabled = it?.timerSoundEnabled ?: true
-                countdownSeconds = it?.timerCountdownSeconds ?: DEFAULT_TIMER_COUNTDOWN_SECONDS
-            }
+            profileRepository.observeCurrentProfile().collect(audio::applyPreferences)
         }
         viewModelScope.launch {
             val loaded = workoutRepository.observeWorkout(route.workoutId).first() ?: return@launch
@@ -376,16 +374,6 @@ class ActiveSessionViewModel @Inject constructor(
         markFinished()
     }
 
-    // ---- Shared countdown sound hooks (Tabata + EMOM + rest timers) ----
-
-    private fun onCountdownTick(secondsRemaining: Int) {
-        if (soundEnabled && secondsRemaining in 1..countdownSeconds) soundPlayer.playTick()
-    }
-
-    private fun playPhaseCompleteSound() {
-        if (soundEnabled) soundPlayer.playPhaseComplete()
-    }
-
     // ---- Density timer (a free-running stopwatch, not phase-based) ----
 
     fun toggleDensityRunning() {
@@ -539,7 +527,7 @@ class ActiveSessionViewModel @Inject constructor(
         emomTimer.stop()
         restTimer.stop()
         followAlongTimer.stop()
-        soundPlayer.release()
+        audio.release()
     }
 
     private companion object {

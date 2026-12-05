@@ -108,6 +108,10 @@ class ProfileRepositoryImpl @Inject constructor(
         profileDao.updateTimerSoundEnabled(profileId, enabled)
     }
 
+    override suspend fun setSpeechCuesEnabled(profileId: Long, enabled: Boolean) {
+        profileDao.updateSpeechCuesEnabled(profileId, enabled)
+    }
+
     override suspend fun setTimerCountdownSeconds(profileId: Long, seconds: Int) {
         profileDao.updateTimerCountdownSeconds(
             profileId,

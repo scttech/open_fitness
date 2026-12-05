@@ -319,3 +319,10 @@ val MIGRATION_11_12 = object : Migration(11, 12) {
         db.execSQL("ALTER TABLE `profiles` ADD COLUMN `weeklySessionGoal` INTEGER")
     }
 }
+
+/** Lets each profile turn on spoken cues during timed workouts. They start off, so existing profiles stay silent. */
+val MIGRATION_12_13 = object : Migration(12, 13) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `profiles` ADD COLUMN `speechCuesEnabled` INTEGER NOT NULL DEFAULT 0")
+    }
+}

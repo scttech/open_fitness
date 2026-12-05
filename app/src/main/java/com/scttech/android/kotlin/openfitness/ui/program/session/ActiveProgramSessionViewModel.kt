@@ -1,5 +1,6 @@
 package com.scttech.android.kotlin.openfitness.ui.program.session
 
+import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -9,7 +10,6 @@ import com.scttech.android.kotlin.openfitness.data.record.PersonalRecordTracker
 import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
 import com.scttech.android.kotlin.openfitness.data.repository.ProgramRepository
 import com.scttech.android.kotlin.openfitness.data.repository.ProgramSessionRepository
-import com.scttech.android.kotlin.openfitness.domain.model.DEFAULT_TIMER_COUNTDOWN_SECONDS
 import com.scttech.android.kotlin.openfitness.domain.model.PerformedSet
 import com.scttech.android.kotlin.openfitness.domain.model.Program
 import com.scttech.android.kotlin.openfitness.domain.model.ProgramGoalType
@@ -20,10 +20,11 @@ import com.scttech.android.kotlin.openfitness.ui.common.timer.PhaseTimerControll
 import com.scttech.android.kotlin.openfitness.ui.common.timer.TimerColorPrefs
 import com.scttech.android.kotlin.openfitness.ui.common.timer.TimerPhase
 import com.scttech.android.kotlin.openfitness.ui.common.timer.TimerPhaseKind
-import com.scttech.android.kotlin.openfitness.ui.common.timer.TimerSoundPlayer
+import com.scttech.android.kotlin.openfitness.ui.common.timer.TimerAudio
 import com.scttech.android.kotlin.openfitness.ui.common.timer.timerColorPrefs
 import com.scttech.android.kotlin.openfitness.ui.navigation.ActiveProgramSessionRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -44,6 +45,7 @@ class ActiveProgramSessionViewModel @Inject constructor(
     private val programSessionRepository: ProgramSessionRepository,
     private val personalRecordTracker: PersonalRecordTracker,
     private val profileRepository: ProfileRepository,
+    @ApplicationContext context: Context,
 ) : ViewModel() {
 
     private val route: ActiveProgramSessionRoute = savedStateHandle.toRoute()
@@ -57,21 +59,20 @@ class ActiveProgramSessionViewModel @Inject constructor(
         .map { it.timerColorPrefs() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TimerColorPrefs())
 
-    private var soundEnabled = true
-    private var countdownSeconds = DEFAULT_TIMER_COUNTDOWN_SECONDS
-    private val soundPlayer = TimerSoundPlayer()
+    private val audio = TimerAudio(context)
     private val restTimer = PhaseTimerController(
         scope = viewModelScope,
-        onTick = { remaining, _ -> if (soundEnabled && remaining in 1..countdownSeconds) soundPlayer.playTick() },
-        onPhaseComplete = { if (soundEnabled) soundPlayer.playPhaseComplete() },
+        onPhaseStart = audio::onPhaseStart,
+        onTick = audio::onTick,
+        onPhaseComplete = {
+            audio.onPhaseComplete()
+            audio.onRestOver()
+        },
     )
 
     init {
         viewModelScope.launch {
-            profileRepository.observeCurrentProfile().collect {
-                soundEnabled = it?.timerSoundEnabled ?: true
-                countdownSeconds = it?.timerCountdownSeconds ?: DEFAULT_TIMER_COUNTDOWN_SECONDS
-            }
+            profileRepository.observeCurrentProfile().collect(audio::applyPreferences)
         }
         viewModelScope.launch {
             val loaded = programRepository.observeProgram(route.programId).first() ?: return@launch
@@ -161,7 +162,7 @@ class ActiveProgramSessionViewModel @Inject constructor(
 
     override fun onCleared() {
         restTimer.stop()
-        soundPlayer.release()
+        audio.release()
     }
 
     private companion object {

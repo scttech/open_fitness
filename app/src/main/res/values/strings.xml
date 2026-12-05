@@ -21,6 +21,26 @@
     <string name="timer">Timer</string>
     <string name="countdown_sounds">Countdown sounds</string>
     <string name="start_countdown_sounds">Start countdown sounds</string>
+    <string name="speech_cues">Spoken cues</string>
+    <string name="speech_cues_description">Announce each exercise, rests, and the halfway point</string>
+    <!-- Spoken aloud during a timed workout. %1$s is the rest's label, %2$s the exercise that follows. -->
+    <string name="cue_rest_next">%1$s. Next up: %2$s</string>
+    <!-- Halfway through a work interval; one is picked at random each time. -->
+    <string name="cue_halfway_1">Halfway, keep it up</string>
+    <string name="cue_halfway_2">Halfway, keep moving</string>
+    <string name="cue_halfway_3">Halfway there, you\'ve got this</string>
+    <string name="cue_halfway_4">Halfway, stay strong</string>
+    <string name="cue_halfway_5">Halfway, nice work</string>
+    <string name="cue_halfway_6">Halfway done, push through</string>
+    <!-- Shortly before the countdown beeps of a long work interval; one is picked at random each time. -->
+    <string name="cue_almost_there_1">Almost there</string>
+    <string name="cue_almost_there_2">Almost there, finish strong</string>
+    <string name="cue_almost_there_3">Nearly done, keep going</string>
+    <string name="cue_almost_there_4">Final push</string>
+    <string name="cue_almost_there_5">Almost there, give it everything</string>
+    <string name="cue_almost_there_6">Home stretch, don\'t stop now</string>
+    <string name="cue_next_set">Next set</string>
+    <string name="cue_workout_complete">Workout complete</string>
     <string name="work_color">Work color</string>
     <string name="rest_color">Rest color</string>
     <string name="color_selected">Selected</string>

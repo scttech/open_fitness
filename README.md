@@ -145,7 +145,7 @@ Choose pounds or kilograms, a light, dark, or system theme, and the skin tone of
 
 ### Timer Settings
 
-Control countdown sounds, including how many seconds before the end they start, and the timer's work and rest colors.
+Control countdown sounds, including how many seconds before the end they start, turn on spoken cues that announce each exercise, rests, and the halfway point, and choose the timer's work and rest colors.
 
 <p><img src="docs/screenshots/settings-timer-light.png" width="220" alt="Timer Settings, light theme"> <img src="docs/screenshots/settings-timer-dark.png" width="220" alt="Timer Settings, dark theme"></p>
 

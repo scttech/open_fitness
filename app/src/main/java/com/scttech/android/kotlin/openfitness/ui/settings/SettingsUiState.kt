@@ -14,6 +14,7 @@ sealed interface SettingsUiState {
     data class Success(
         val currentProfile: Profile,
         val timerSoundEnabled: Boolean = true,
+        val speechCuesEnabled: Boolean = false,
         val timerCountdownSeconds: Int = DEFAULT_TIMER_COUNTDOWN_SECONDS,
         val timerWorkColor: Color = DefaultTimerWorkColor,
         val timerRestColor: Color = DefaultTimerRestColor,
