@@ -5,6 +5,7 @@ import com.scttech.android.kotlin.openfitness.domain.model.BadgeStats
 import com.scttech.android.kotlin.openfitness.domain.model.Program
 import com.scttech.android.kotlin.openfitness.domain.model.ProgramSession
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutSession
+import com.scttech.android.kotlin.openfitness.domain.record.PersonalRecords
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
@@ -34,6 +35,10 @@ object BadgeEvaluator {
         if (stats.longestWeekStreak >= 4) add(Badge.WEEK_STREAK_4)
         if (stats.longestWeekStreak >= 8) add(Badge.WEEK_STREAK_8)
         if (stats.longestWeekStreak >= 12) add(Badge.WEEK_STREAK_12)
+
+        if (stats.personalRecordsBroken >= 1) add(Badge.FIRST_PERSONAL_RECORD)
+        if (stats.personalRecordsBroken >= 10) add(Badge.PERSONAL_RECORDS_10)
+        if (stats.personalRecordsBroken >= 25) add(Badge.PERSONAL_RECORDS_25)
     }
 
     /** A program's goal is reached once its latest test meets or beats the goal target. */
@@ -61,6 +66,9 @@ object BadgeEvaluator {
             weightEntries = weightEntryCount,
             longestDayStreak = StreakCalculator.longestDayStreak(activeDates),
             longestWeekStreak = StreakCalculator.longestWeekStreak(activeDates),
+            personalRecordsBroken = PersonalRecords.recordsBrokenCount(
+                PersonalRecords.setsFrom(workoutSessions, programSessions, programs),
+            ),
         )
     }
 }

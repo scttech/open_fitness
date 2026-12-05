@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.MilitaryTech
 import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -150,4 +151,5 @@ private fun BadgeCategory.icon(): ImageVector = when (this) {
     BadgeCategory.PROGRAMS -> Icons.Filled.EmojiEvents
     BadgeCategory.BODY -> Icons.Filled.MonitorWeight
     BadgeCategory.STREAKS -> Icons.Filled.LocalFireDepartment
+    BadgeCategory.RECORDS -> Icons.Filled.MilitaryTech
 }

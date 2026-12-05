@@ -30,6 +30,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.scttech.android.kotlin.openfitness.ui.common.ConfirmDialog
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
+import com.scttech.android.kotlin.openfitness.ui.common.LocalWeightUnit
+import com.scttech.android.kotlin.openfitness.ui.common.PersonalRecordsCard
 import com.scttech.android.kotlin.openfitness.ui.common.animation.ExerciseAnimationView
 
 @Composable
@@ -113,6 +115,12 @@ internal fun ExerciseDetailScreen(
                             contentDescription = "Animated demonstration of ${exercise.name}",
                             modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f),
                         )
+                    }
+
+                    if (uiState.records.isNotEmpty()) {
+                        HorizontalDivider()
+                        Text("Personal records", style = MaterialTheme.typography.titleLarge)
+                        PersonalRecordsCard(uiState.records, LocalWeightUnit.current)
                     }
 
                     if (exercise.formNotes.isNotBlank()) {

@@ -4,6 +4,7 @@ import com.scttech.android.kotlin.openfitness.domain.model.PerformedSet
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutExercise
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutStyle
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutStyleConfig
+import com.scttech.android.kotlin.openfitness.domain.record.PersonalRecord
 import com.scttech.android.kotlin.openfitness.ui.common.timer.PhaseTimerState
 
 sealed interface ActiveSessionUiState {
@@ -37,6 +38,8 @@ sealed interface ActiveSessionUiState {
         val totalSets: Int? = null,
         /** Non-null while resting between sets; the rest duration behind it lives in [WorkoutStyleConfig]. */
         val restTimerState: PhaseTimerState? = null,
+        /** Records this session broke, filled in just after [isFinished]. */
+        val newRecords: List<PersonalRecord> = emptyList(),
     ) : ActiveSessionUiState
 
     data class DensitySession(

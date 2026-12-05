@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
+import com.scttech.android.kotlin.openfitness.data.record.PersonalRecordTracker
 import com.scttech.android.kotlin.openfitness.data.repository.SessionRepository
 import com.scttech.android.kotlin.openfitness.data.repository.WorkoutRepository
 import com.scttech.android.kotlin.openfitness.domain.model.DEFAULT_TIMER_COUNTDOWN_SECONDS
@@ -46,6 +47,7 @@ class ActiveSessionViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val workoutRepository: WorkoutRepository,
     private val sessionRepository: SessionRepository,
+    private val personalRecordTracker: PersonalRecordTracker,
     private val profileRepository: ProfileRepository,
 ) : ViewModel() {
 
@@ -482,7 +484,11 @@ class ActiveSessionViewModel @Inject constructor(
             WorkoutStyle.STEP_LOADING -> SessionResult.StepLoadingResult(state.loggedSets)
             else -> SessionResult.GreaseTheGrooveResult(state.loggedSets)
         }
-        saveSession(result)
+        saveSession(result) { profileId ->
+            // Compared before the save, so the session is measured against the history before it.
+            val newRecords = personalRecordTracker.newRecordsIn(profileId, state.loggedSets)
+            _uiState.update { (it as? ActiveSessionUiState.SetLoggingSession)?.copy(newRecords = newRecords) ?: it }
+        }
         markFinished()
     }
 
@@ -496,9 +502,10 @@ class ActiveSessionViewModel @Inject constructor(
 
     val isSessionFinished: Boolean get() = finished
 
-    private fun saveSession(result: SessionResult) {
+    private fun saveSession(result: SessionResult, beforeSave: suspend (profileId: Long) -> Unit = {}) {
         viewModelScope.launch {
             val profileId = profileRepository.currentProfileId.filterNotNull().first()
+            beforeSave(profileId)
             sessionRepository.startSession(
                 WorkoutSession(
                     profileId = profileId,

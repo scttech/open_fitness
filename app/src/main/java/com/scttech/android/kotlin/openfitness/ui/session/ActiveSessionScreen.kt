@@ -42,6 +42,9 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutExercise
+import com.scttech.android.kotlin.openfitness.domain.record.PersonalRecord
+import com.scttech.android.kotlin.openfitness.ui.common.LocalWeightUnit
+import com.scttech.android.kotlin.openfitness.ui.common.NewPersonalRecords
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 import com.scttech.android.kotlin.openfitness.ui.common.KeepScreenOn
 import com.scttech.android.kotlin.openfitness.ui.common.timer.PhaseTimerDisplay
@@ -363,6 +366,7 @@ private fun SetLoggingSessionContent(
             summary = "$setsLogged ${if (setsLogged == 1) "set" else "sets"} logged.",
             onDone = onDone,
             modifier = modifier,
+            newRecords = state.newRecords,
         )
         return
     }
@@ -461,6 +465,7 @@ private fun SessionCompleteContent(
     summary: String,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
+    newRecords: List<PersonalRecord> = emptyList(),
 ) {
     Column(
         modifier = modifier.fillMaxSize().padding(24.dp),
@@ -479,6 +484,7 @@ private fun SessionCompleteContent(
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(top = 16.dp, bottom = 32.dp),
         )
+        NewPersonalRecords(newRecords, LocalWeightUnit.current, Modifier.padding(bottom = 32.dp))
         Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
             Text("Done")
         }

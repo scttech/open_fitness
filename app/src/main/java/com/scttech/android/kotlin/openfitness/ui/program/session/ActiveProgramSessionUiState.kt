@@ -2,6 +2,7 @@ package com.scttech.android.kotlin.openfitness.ui.program.session
 
 import com.scttech.android.kotlin.openfitness.domain.model.PerformedSet
 import com.scttech.android.kotlin.openfitness.domain.model.Program
+import com.scttech.android.kotlin.openfitness.domain.record.PersonalRecord
 import com.scttech.android.kotlin.openfitness.ui.common.timer.PhaseTimerState
 
 sealed interface ActiveProgramSessionUiState {
@@ -16,6 +17,8 @@ sealed interface ActiveProgramSessionUiState {
         val completionMessage: String? = null,
         /** Non-null while resting between sets. */
         val restTimerState: PhaseTimerState? = null,
+        /** Records this session broke, filled in just after [isFinished]. Only rep-measured programs set any. */
+        val newRecords: List<PersonalRecord> = emptyList(),
     ) : ActiveProgramSessionUiState {
         val totalSets: Int? get() = program.currentPrescription?.sets?.size
         val nextSetTarget: Int? get() = program.currentPrescription?.sets?.getOrNull(loggedSets.size)?.targetValue

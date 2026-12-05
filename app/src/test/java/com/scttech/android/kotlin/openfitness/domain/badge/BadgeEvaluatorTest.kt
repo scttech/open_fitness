@@ -123,4 +123,31 @@ class BadgeEvaluatorTest {
         assertEquals(3, stats.longestDayStreak)
         assertEquals(1, stats.longestWeekStreak)
     }
+
+    @Test
+    fun personalRecordBadgesFollowRecordsBroken() {
+        assertEquals(emptySet<Badge>(), BadgeEvaluator.earned(BadgeStats(personalRecordsBroken = 0)))
+        assertEquals(setOf(Badge.FIRST_PERSONAL_RECORD), BadgeEvaluator.earned(BadgeStats(personalRecordsBroken = 9)))
+        assertEquals(
+            setOf(Badge.FIRST_PERSONAL_RECORD, Badge.PERSONAL_RECORDS_10, Badge.PERSONAL_RECORDS_25),
+            BadgeEvaluator.earned(BadgeStats(personalRecordsBroken = 25)),
+        )
+    }
+
+    @Test
+    fun statsCountRecordsBrokenAcrossSessions() {
+        fun pyramid(id: Long, reps: Int, at: Instant) = WorkoutSession(
+            id = id, profileId = 1, workoutId = 1, workoutName = "w", style = WorkoutStyle.PYRAMID,
+            startedAt = at, completedAt = at,
+            result = com.scttech.android.kotlin.openfitness.domain.model.SessionResult.PyramidResult(
+                listOf(com.scttech.android.kotlin.openfitness.domain.model.PerformedSet("Push-Up", 0, reps = reps)),
+            ),
+        )
+        val day = kotlin.time.Duration.parse("1d")
+        val stats = BadgeEvaluator.statsFrom(
+            listOf(pyramid(1, 10, t), pyramid(2, 12, t + day), pyramid(3, 15, t + day * 2)),
+            emptyList(), emptyList(), 0, TimeZone.UTC,
+        )
+        assertEquals(2, stats.personalRecordsBroken)
+    }
 }

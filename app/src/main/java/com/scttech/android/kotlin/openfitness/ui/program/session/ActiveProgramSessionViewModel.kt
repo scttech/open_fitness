@@ -4,12 +4,14 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.scttech.android.kotlin.openfitness.data.record.PersonalRecordTracker
 import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
 import com.scttech.android.kotlin.openfitness.data.repository.ProgramRepository
 import com.scttech.android.kotlin.openfitness.data.repository.ProgramSessionRepository
 import com.scttech.android.kotlin.openfitness.domain.model.DEFAULT_TIMER_COUNTDOWN_SECONDS
 import com.scttech.android.kotlin.openfitness.domain.model.PerformedSet
 import com.scttech.android.kotlin.openfitness.domain.model.Program
+import com.scttech.android.kotlin.openfitness.domain.model.ProgramGoalType
 import com.scttech.android.kotlin.openfitness.domain.model.ProgramSession
 import com.scttech.android.kotlin.openfitness.ui.common.MotivationalMessages
 import com.scttech.android.kotlin.openfitness.ui.common.timer.PhaseTimerController
@@ -38,6 +40,7 @@ class ActiveProgramSessionViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val programRepository: ProgramRepository,
     private val programSessionRepository: ProgramSessionRepository,
+    private val personalRecordTracker: PersonalRecordTracker,
     private val profileRepository: ProfileRepository,
 ) : ViewModel() {
 
@@ -136,6 +139,11 @@ class ActiveProgramSessionViewModel @Inject constructor(
         }
         viewModelScope.launch {
             val profileId = profileRepository.currentProfileId.filterNotNull().first()
+            // A timed or distance program logs seconds or meters as reps, so only rep programs can set records.
+            if (state.program.goalType == ProgramGoalType.REPS) {
+                val newRecords = personalRecordTracker.newRecordsIn(profileId, state.loggedSets)
+                _uiState.update { (it as? ActiveProgramSessionUiState.InProgress)?.copy(newRecords = newRecords) ?: it }
+            }
             programSessionRepository.startSession(
                 ProgramSession(
                     profileId = profileId,

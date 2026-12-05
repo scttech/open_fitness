@@ -7,6 +7,7 @@ enum class BadgeCategory(val displayName: String) {
     PROGRAMS("Programs"),
     BODY("Body"),
     STREAKS("Streaks"),
+    RECORDS("Personal Records"),
 }
 
 /**
@@ -36,6 +37,10 @@ enum class Badge(val displayName: String, val description: String, val category:
     WEEK_STREAK_4("Consistent", "Train in 4 weeks in a row.", BadgeCategory.STREAKS),
     WEEK_STREAK_8("Habit Formed", "Train in 8 weeks in a row.", BadgeCategory.STREAKS),
     WEEK_STREAK_12("Iron Habit", "Train in 12 weeks in a row.", BadgeCategory.STREAKS),
+
+    FIRST_PERSONAL_RECORD("Record Breaker", "Beat one of your personal records.", BadgeCategory.RECORDS),
+    PERSONAL_RECORDS_10("Always Improving", "Beat your personal records 10 times.", BadgeCategory.RECORDS),
+    PERSONAL_RECORDS_25("Personal Best", "Beat your personal records 25 times.", BadgeCategory.RECORDS),
 }
 
 /** A [Badge] a profile has earned, and when. */
@@ -54,4 +59,6 @@ data class BadgeStats(
     val longestDayStreak: Int = 0,
     /** Longest run of consecutive weeks (Mon-Sun) with a completed workout or program session. */
     val longestWeekStreak: Int = 0,
+    /** Times a session beat an exercise's earlier best, counted once per session and exercise. */
+    val personalRecordsBroken: Int = 0,
 )
