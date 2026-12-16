@@ -10,6 +10,7 @@ import java.io.File
 import java.io.FileOutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
+import android.util.Log
 
 /**
  * Owns all on-disk storage for user-supplied profile avatars: decoding/downscaling incoming
@@ -21,15 +22,15 @@ class AvatarImageStore @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
     private val avatarsDir: File
-        get() = File(context.filesDir, "avatars").apply { mkdirs() }
+        get() = File(context.filesDir, "avatars").asDirectory()
 
     private val capturesDir: File
-        get() = File(context.cacheDir, "avatar_captures").apply { mkdirs() }
+        get() = File(context.cacheDir, "avatar_captures").asDirectory()
 
     /** Creates an empty file for the camera to write into, returning a FileProvider content Uri. */
     fun createCaptureUri(): Uri {
         val file = File(capturesDir, "capture_${System.currentTimeMillis()}.jpg")
-        file.createNewFile()
+        if (!file.createNewFile()) Log.w(TAG, "${file.name} was already there")
         return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
     }
 
@@ -47,16 +48,29 @@ class AvatarImageStore @Inject constructor(
             FileOutputStream(outFile).use { out -> bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out) }
             outFile.absolutePath
         } catch (e: Exception) {
-            outFile.delete()
+            Log.w(TAG, "Could not save the photo", e)
+            outFile.deleteOrLog()
             null
         } finally {
             bitmap.recycle()
         }
     }
 
+    /** Every stored avatar photo. */
+    fun files(): List<File> = avatarsDir.listFiles().orEmpty().toList()
+
+    /** Stores copies of [photos], returning the path each file name now has. */
+    fun adopt(photos: List<File>): Map<String, String> =
+        photos.associate { it.name to it.copyTo(File(avatarsDir, it.name), overwrite = true).absolutePath }
+
+    /** Deletes the photos not at one of [paths]. */
+    fun keepOnly(paths: Collection<String>) {
+        files().filter { it.absolutePath !in paths }.forEach { it.deleteOrLog() }
+    }
+
     /** Best-effort delete of a previously-persisted avatar file; safe to call on any path/null. */
     fun deleteAvatarFile(path: String?) {
-        if (path != null) File(path).delete()
+        if (path != null) File(path).deleteOrLog()
     }
 
     /** Two-pass decode: measure bounds first, compute inSampleSize, then decode at that size - avoids
@@ -66,20 +80,22 @@ class AvatarImageStore @Inject constructor(
         context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
             ?: return null
 
-        val sampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight, MAX_DIMENSION_PX)
+        val sampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight)
         context.contentResolver.openInputStream(uri)?.use {
             BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sampleSize })
         }
     } catch (e: Exception) {
+        Log.w(TAG, "Could not read the photo", e)
         null
     } catch (e: OutOfMemoryError) {
+        Log.w(TAG, "The photo is too large to read", e)
         null
     }
 
-    private fun calculateInSampleSize(width: Int, height: Int, maxDimension: Int): Int {
+    private fun calculateInSampleSize(width: Int, height: Int): Int {
         var sampleSize = 1
         var longestSide = maxOf(width, height)
-        while (longestSide / 2 >= maxDimension) {
+        while (longestSide / 2 >= MAX_DIMENSION_PX) {
             sampleSize *= 2
             longestSide /= 2
         }
@@ -87,6 +103,7 @@ class AvatarImageStore @Inject constructor(
     }
 
     private companion object {
+        const val TAG = "AvatarImageStore"
         const val MAX_DIMENSION_PX = 512
         const val JPEG_QUALITY = 85
     }

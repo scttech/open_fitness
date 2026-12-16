@@ -67,6 +67,12 @@ class GarminKeyStore @Inject constructor(@ApplicationContext context: Context) {
         changes.value++
     }
 
+    /** Forgets every profile's key. */
+    fun clear() {
+        preferences.edit { clear() }
+        changes.value++
+    }
+
     private fun devKey(profileId: Long): String? = BuildConfig.GARMIN_API_KEY.takeIf {
         it.isNotEmpty() && preferences.getInt(removedName(profileId), 0) != it.hashCode()
     }
@@ -75,12 +81,13 @@ class GarminKeyStore @Inject constructor(@ApplicationContext context: Context) {
 
     private fun removedName(profileId: Long) = "removed_dev_key_$profileId"
 
+    // No sign-in required: a prompt on every sync isn't worth it for a download key that never leaves the phone.
     private fun secret(): SecretKey {
         val store = KeyStore.getInstance(PROVIDER).apply { load(null) }
         (store.getKey(ALIAS, null) as? SecretKey)?.let { return it }
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, PROVIDER)
         generator.init(
-            KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+            KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT) // NOSONAR kotlin:S6288, see above
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                 .build(),

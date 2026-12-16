@@ -279,7 +279,10 @@ fun OpenFitnessNavHost(
         }
 
         composable<SettingsRoute> {
-            SettingsRouteScreen(onBackClick = { navController.popBackStack() })
+            SettingsRouteScreen(
+                onBackClick = { navController.popBackStack() },
+                onRestored = { navController.navigate(ProfilePickerRoute) { popUpTo(0) } },
+            )
         }
 
         composable<MessageCenterRoute> {

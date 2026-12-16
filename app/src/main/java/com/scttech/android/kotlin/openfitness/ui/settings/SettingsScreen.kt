@@ -61,15 +61,20 @@ import com.scttech.android.kotlin.openfitness.domain.model.ThemeMode
 import com.scttech.android.kotlin.openfitness.domain.model.WeightUnit
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 import com.scttech.android.kotlin.openfitness.ui.theme.TimerPaletteColors
+import com.scttech.android.kotlin.openfitness.ui.backup.BackupCard
+import com.scttech.android.kotlin.openfitness.ui.backup.rememberBackupActions
 
 /** Weight unit, appearance and workout-timer preferences, reached from the Profile tab. */
 @Composable
 internal fun SettingsRoute(
     onBackClick: () -> Unit,
+    onRestored: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val backupActions = rememberBackupActions(onRestored)
 
     SettingsScreen(
         uiState = uiState,
@@ -84,6 +89,7 @@ internal fun SettingsRoute(
         onModelGenderChange = viewModel::setModelGender,
         onSessionAnimationsEnabledChange = viewModel::setSessionAnimationsEnabled,
         onWeightUnitChange = viewModel::setWeightUnit,
+        backup = { BackupCard(backupActions) },
         modifier = modifier,
     )
 }
@@ -102,6 +108,7 @@ internal fun SettingsScreen(
     onModelGenderChange: (ModelGender) -> Unit,
     onSessionAnimationsEnabledChange: (Boolean) -> Unit,
     onWeightUnitChange: (WeightUnit) -> Unit,
+    backup: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -278,6 +285,11 @@ internal fun SettingsScreen(
                             }
                         }
                     }
+
+                    item { HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp)) }
+
+                    item { Text(stringResource(R.string.backup), style = MaterialTheme.typography.titleLarge) }
+                    item { backup() }
                 }
             }
         }

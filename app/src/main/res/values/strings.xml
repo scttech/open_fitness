@@ -1180,4 +1180,21 @@
     <string name="run_tap_to_change">Tap a run to change it.</string>
     <string name="run_change_type">Change the type</string>
     <string name="run_save_changes">Save changes</string>
+
+    <!-- Backup -->
+    <string name="backup">Backup</string>
+    <string name="backup_description">Save every profile, its history and your settings to one file. Garmin keys are left out.</string>
+    <string name="backup_export">Export backup</string>
+    <string name="backup_restore">Restore from backup</string>
+    <string name="backup_file_name">openfitness-backup-%1$s.zip</string>
+    <string name="backup_working">Working…</string>
+    <string name="backup_exported">Backup saved.</string>
+    <string name="backup_restore_title">Replace everything?</string>
+    <string name="backup_restore_message">Everything on this phone will be replaced with the backup made on %1$s, for: %2$s. This cannot be undone. Garmin keys are not in a backup, so you will need to add yours again.</string>
+    <string name="backup_replace">Replace</string>
+    <string name="backup_restored">Your backup has been restored.</string>
+    <string name="backup_problem_not_a_backup">That file is not an OpenFitness backup, or it is damaged. Nothing was changed.</string>
+    <string name="backup_problem_newer">That backup was made by a newer version of the app. Update the app, then try again.</string>
+    <string name="backup_problem_syncing">A Garmin sync is running. Try again when it has finished.</string>
+    <string name="backup_problem_failed">Something went wrong. Try again, or choose another file or folder.</string>
 </resources>
