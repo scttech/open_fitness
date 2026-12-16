@@ -21,11 +21,13 @@ class RunTemplateRepositoryImpl @Inject constructor(
 
     override suspend fun save(template: RunTemplate) {
         val json = entityJson.encodeToString(RunDraft.serializer(), template.draft)
-        dao.save(RunTemplateEntity(template.id, template.profileId, template.name, json))
+        dao.save(RunTemplateEntity(template.id, template.profileId, template.name, json, template.onWatch))
     }
+
+    override suspend fun setOnWatch(id: Long, onWatch: Boolean) = dao.setOnWatch(id, onWatch)
 
     override suspend fun delete(id: Long) = dao.delete(id)
 
     private fun RunTemplateEntity.toDomain() =
-        RunTemplate(id, profileId, name, entityJson.decodeFromString(RunDraft.serializer(), draftJson))
+        RunTemplate(id, profileId, name, entityJson.decodeFromString(RunDraft.serializer(), draftJson), onWatch)
 }

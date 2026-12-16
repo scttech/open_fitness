@@ -5,37 +5,37 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.scttech.android.kotlin.openfitness.ui.badges.BadgesRoute as BadgesRouteScreen
+import com.scttech.android.kotlin.openfitness.ui.bloodpressure.BloodPressureRoute as BloodPressureRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.calendar.CalendarRoute as CalendarRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.calendar.ScheduleEditorRoute as ScheduleEditorRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.exercise.builder.ExerciseBuilderRoute as ExerciseBuilderRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.exercise.detail.ExerciseDetailRoute as ExerciseDetailRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.exercise.list.ExerciseListRoute as ExerciseListRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.history.HistoryRoute as HistoryRouteScreen
+import com.scttech.android.kotlin.openfitness.ui.messages.MessageCenterRoute as MessageCenterRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.profile.ProfileRoute as ProfileRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.program.builder.ProgramBuilderRoute as ProgramBuilderRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.program.detail.ProgramDetailRoute as ProgramDetailRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.program.history.ProgramHistoryRoute as ProgramHistoryRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.program.list.ProgramListRoute as ProgramListRouteScreen
-import com.scttech.android.kotlin.openfitness.ui.running.RunPlanRoute as RunPlanRouteScreen
-import com.scttech.android.kotlin.openfitness.ui.running.RunWorkoutRoute as RunWorkoutRouteScreen
+import com.scttech.android.kotlin.openfitness.ui.program.list.SelectProgramTypeRoute as SelectProgramTypeRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.program.session.ActiveProgramSessionRoute as ActiveProgramSessionRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.program.starter.StarterProgramsRoute as StarterProgramsRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.program.testcheckin.ProgramTestCheckInRoute as ProgramTestCheckInRouteScreen
+import com.scttech.android.kotlin.openfitness.ui.running.RunPlanRoute as RunPlanRouteScreen
+import com.scttech.android.kotlin.openfitness.ui.running.RunStatsRoute as RunStatsRouteScreen
+import com.scttech.android.kotlin.openfitness.ui.running.RunWorkoutRoute as RunWorkoutRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.session.ActiveSessionRoute as ActiveSessionRouteScreen
-import com.scttech.android.kotlin.openfitness.ui.badges.BadgesRoute as BadgesRouteScreen
-import com.scttech.android.kotlin.openfitness.ui.messages.MessageCenterRoute as MessageCenterRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.settings.ProfileHomeRoute as ProfileHomeRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.settings.SettingsRoute as SettingsRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.stats.StatsRoute as StatsRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.weight.WeightRoute as WeightRouteScreen
-import com.scttech.android.kotlin.openfitness.ui.bloodpressure.BloodPressureRoute as BloodPressureRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.workout.builder.WorkoutBuilderRoute as WorkoutBuilderRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.workout.detail.WorkoutDetailRoute as WorkoutDetailRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.workout.list.SelectWorkoutStyleRoute as SelectWorkoutStyleRouteScreen
-import com.scttech.android.kotlin.openfitness.ui.program.list.SelectProgramTypeRoute as SelectProgramTypeRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.workout.list.WorkoutListRoute as WorkoutListRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.workout.templates.TemplateBrowserRoute as TemplateBrowserRouteScreen
-
 import kotlinx.datetime.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
@@ -93,6 +93,7 @@ fun OpenFitnessNavHost(
             onBackClick = { navController.popBackStack() },
         ) }
         composable<StatsRoute> { StatsRouteScreen(
+            onRunningStats = { navController.navigate(RunStatsRoute) },
             onBackClick = { navController.popBackStack() },
         ) }
 
@@ -188,8 +189,14 @@ fun OpenFitnessNavHost(
         composable<RunWorkoutRoute> {
             RunWorkoutRouteScreen(onDone = { navController.popBackStack() })
         }
+        composable<RunStatsRoute> {
+            RunStatsRouteScreen(onBackClick = { navController.popBackStack() })
+        }
         composable<RunPlanRoute> {
-            RunPlanRouteScreen(onBackClick = { navController.popBackStack() })
+            RunPlanRouteScreen(
+                onBackClick = { navController.popBackStack() },
+                onStatsClick = { navController.navigate(RunStatsRoute) },
+            )
         }
 
         composable<StarterProgramsRoute> {

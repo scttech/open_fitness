@@ -2,6 +2,15 @@ package com.scttech.android.kotlin.openfitness.domain.running
 
 import kotlinx.serialization.Serializable
 
+/** What a workout mainly builds, for choosing one. */
+enum class RunCategory(val types: List<RunType>) {
+    ENDURANCE(listOf(RunType.EASY, RunType.RECOVERY, RunType.LONG, RunType.LONG_FAST_FINISH)),
+    STAMINA(listOf(RunType.TEMPO, RunType.CRUISE, RunType.ONE_ONES, RunType.GEAR_SHIFT)),
+    CAPACITY(listOf(RunType.INTERVALS, RunType.FARTLEK, RunType.TRACK_5K, RunType.LADDER)),
+    SPEED(listOf(RunType.STRIDES, RunType.BURSTS, RunType.FOUR_TWO_FOUR)),
+    STRENGTH(listOf(RunType.HILLS, RunType.HILL_SPRINTS)),
+}
+
 /** The answers that make up a single running workout. Which of them matter depends on [type]. */
 @Serializable
 data class RunDraft(
@@ -103,16 +112,14 @@ data class RunDraft(
         if (miles > 0) RunBlock(listOf(RunStep(kind, miles = miles))) else null
 
     companion object {
-        /** Steady running, and the runs with a few faster bursts in them. */
-        val RUN_TYPES = listOf(
-            RunType.EASY, RunType.RECOVERY, RunType.LONG, RunType.LONG_FAST_FINISH,
-            RunType.STRIDES, RunType.HILL_SPRINTS,
-        )
-        val SPEED_TYPES = listOf(
+        /** Every type that can be built, listed group by group. */
+        val TYPES: List<RunType> get() = RunCategory.entries.flatMap { it.types }
+
+        /** The workouts with a warm up and cool down around them. */
+        private val STRUCTURED = setOf(
             RunType.TEMPO, RunType.CRUISE, RunType.INTERVALS, RunType.FARTLEK, RunType.ONE_ONES, RunType.GEAR_SHIFT,
             RunType.HILLS, RunType.LADDER, RunType.TRACK_5K, RunType.FOUR_TWO_FOUR, RunType.BURSTS,
         )
-        private val STRUCTURED = SPEED_TYPES.toSet()
         private val HARD_PACED = setOf(RunType.TEMPO, RunType.CRUISE, RunType.INTERVALS, RunType.TRACK_5K)
         private val LADDER_METERS = listOf(800, 400, 200, 400, 800)
 

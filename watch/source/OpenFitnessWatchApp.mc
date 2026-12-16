@@ -7,7 +7,7 @@ class OpenFitnessWatchApp extends Application.AppBase {
     }
 
     function getInitialView() {
-        var view = new DownloadView();
-        return [view, new DownloadDelegate(view)];
+        var view = new SyncView();
+        return [view, new SyncDelegate(view)];
     }
 }

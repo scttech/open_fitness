@@ -16,6 +16,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -23,9 +24,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -42,20 +43,21 @@ import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
 import com.patrykandpatrick.vico.compose.common.ProvideVicoTheme
 import com.patrykandpatrick.vico.compose.m3.common.rememberM3VicoTheme
 import com.scttech.android.kotlin.openfitness.R
-import com.scttech.android.kotlin.openfitness.ui.common.formattedMonthDay
-import com.scttech.android.kotlin.openfitness.ui.common.currentLocale
-import com.scttech.android.kotlin.openfitness.ui.common.rememberLatestFirstScrollState
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 import com.scttech.android.kotlin.openfitness.ui.common.asString
+import com.scttech.android.kotlin.openfitness.ui.common.currentLocale
+import com.scttech.android.kotlin.openfitness.ui.common.formattedMonthDay
+import com.scttech.android.kotlin.openfitness.ui.common.rememberLatestFirstScrollState
 
 @Composable
 internal fun StatsRoute(
+    onRunningStats: () -> Unit,
     modifier: Modifier = Modifier,
     onBackClick: () -> Unit,
     viewModel: StatsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    StatsScreen(uiState = uiState, modifier = modifier, onBackClick = onBackClick, onSetWeeklyGoal = viewModel::setWeeklyGoal)
+    StatsScreen(uiState = uiState, onRunningStats = onRunningStats, modifier = modifier, onBackClick = onBackClick, onSetWeeklyGoal = viewModel::setWeeklyGoal)
 }
 
 @Composable
@@ -63,6 +65,7 @@ internal fun StatsScreen(
     uiState: StatsUiState,
     onBackClick: () -> Unit,
     onSetWeeklyGoal: (Int?) -> Unit,
+    onRunningStats: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var editingGoal by rememberSaveable { mutableStateOf(false) }
@@ -100,6 +103,9 @@ internal fun StatsScreen(
                             progress = uiState.weeklyProgress,
                             onEditGoal = { editingGoal = true },
                         )
+                    }
+                    item {
+                        OutlinedButton(onClick = onRunningStats) { Text(stringResource(R.string.run_stats)) }
                     }
                     if (uiState.totalSessions == 0) {
                         item {

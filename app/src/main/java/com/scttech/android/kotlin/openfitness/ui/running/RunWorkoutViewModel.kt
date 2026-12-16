@@ -28,6 +28,7 @@ data class RunWorkoutUiState(
     /** The running plan's paces, to start new workouts from; null without a plan. */
     val paces: TrainingPaces?,
     val editing: Boolean,
+    val onWatch: Boolean,
 )
 
 @HiltViewModel
@@ -57,6 +58,7 @@ class RunWorkoutViewModel @Inject constructor(
                 draft = saved?.draft ?: RunDraft.of(RunType.EASY, paces),
                 paces = paces,
                 editing = saved != null,
+                onWatch = saved?.onWatch == true,
             )
         }
     }
@@ -74,7 +76,7 @@ class RunWorkoutViewModel @Inject constructor(
         viewModelScope.launch {
             val profileId = profileRepository.currentProfileId.filterNotNull().first()
             val id = if (current.editing) templateId else 0L
-            templateRepository.save(RunTemplate(id, profileId, current.name.trim(), current.draft))
+            templateRepository.save(RunTemplate(id, profileId, current.name.trim(), current.draft, current.onWatch))
             onSaved()
         }
     }

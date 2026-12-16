@@ -17,6 +17,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -29,6 +30,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,6 +52,7 @@ import com.scttech.android.kotlin.openfitness.domain.running.PlanResult
 import com.scttech.android.kotlin.openfitness.domain.running.RaceDistance
 import com.scttech.android.kotlin.openfitness.domain.running.RunSetup
 import com.scttech.android.kotlin.openfitness.domain.running.RunType
+import com.scttech.android.kotlin.openfitness.domain.running.RunWalk
 import com.scttech.android.kotlin.openfitness.domain.running.RunWorkout
 import com.scttech.android.kotlin.openfitness.domain.running.RunningPlanGenerator
 import com.scttech.android.kotlin.openfitness.domain.running.TrainingPaces
@@ -69,6 +72,7 @@ import kotlinx.datetime.todayIn
 @Composable
 internal fun RunPlanRoute(
     onBackClick: () -> Unit,
+    onStatsClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RunPlanViewModel = hiltViewModel(),
 ) {
@@ -88,6 +92,13 @@ internal fun RunPlanRoute(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
+                actions = {
+                    // Only a saved plan has runs to send.
+                    IconButton(onClick = onStatsClick) {
+                        Icon(Icons.Filled.BarChart, contentDescription = stringResource(R.string.run_stats))
+                    }
+                    if (uiState is RunPlanUiState.Plan) WatchSendAction()
+                },
             )
         },
     ) { padding ->
@@ -96,6 +107,7 @@ internal fun RunPlanRoute(
             is RunPlanUiState.Setup -> SetupContent(
                 state = state,
                 onFormChange = viewModel::updateForm,
+                onImport = onStatsClick,
                 onSave = {
                     val names = state.workouts.associate { it.id to it.name }
                     viewModel.save { workout, easyPace -> resources.calendarText(workout, easyPace, state.form.toSetup(), names) }
@@ -123,6 +135,7 @@ private fun SetupContent(
     state: RunPlanUiState.Setup,
     onFormChange: (RunSetupForm) -> Unit,
     onSave: () -> Unit,
+    onImport: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val form = state.form
@@ -131,6 +144,16 @@ private fun SetupContent(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        item {
+            val history = state.history
+            if (history != null) {
+                OutlinedButton(onClick = { onFormChange(form.filledFrom(history)) }) {
+                    Text(stringResource(R.string.run_fill_from_history))
+                }
+            } else {
+                TextButton(onClick = onImport) { Text(stringResource(R.string.run_import_link)) }
+            }
+        }
         item { Text(stringResource(R.string.run_setup_intro), style = MaterialTheme.typography.bodyLarge) }
         item {
             Question(R.string.run_goal_distance) {
@@ -247,6 +270,21 @@ private fun SetupContent(
         }
 
         item {
+            Question(R.string.run_walk_question) {
+                Choice(form.runWalk == null, stringResource(R.string.run_none)) { onFormChange(form.copy(runWalk = null)) }
+                RunWalk.CHOICES.forEach { ratio ->
+                    Choice(
+                        ratio == form.runWalk,
+                        stringResource(
+                            R.string.run_walk_choice,
+                            RunSetupForm.formatTime(ratio.runSeconds),
+                            RunSetupForm.formatTime(ratio.walkSeconds),
+                        ),
+                    ) { onFormChange(form.copy(runWalk = ratio)) }
+                }
+            }
+        }
+        item {
             Question(R.string.run_hills_question) {
                 Choice(form.includeHills, stringResource(R.string.run_hills_include)) {
                     onFormChange(form.copy(includeHills = true))
@@ -331,7 +369,8 @@ private fun PlanContent(
                     stringResource(R.string.run_time_trial_hint, stringResource(trialDistance.labelRes)),
                     style = MaterialTheme.typography.bodySmall,
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // The destructive button sits at the far end, well away from the other.
+                FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     OutlinedButton(onClick = onEdit) { Text(stringResource(R.string.run_change_answers)) }
                     Button(
                         onClick = { confirmingDelete = true },

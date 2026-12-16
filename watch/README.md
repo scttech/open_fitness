@@ -1,7 +1,7 @@
 # Open Fitness watch app
 
-A Connect IQ app for the Forerunner 245 Music. So far it only tests whether a workout can travel
-from the phone to the watch's saved workouts over Bluetooth.
+A Connect IQ app for the Forerunner 245 Music. It brings the running plan's runs for the coming week from the
+phone to the watch's saved workouts over Bluetooth.
 
 ## Setup
 1. Install the [Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/) with the SDK Manager
@@ -17,9 +17,10 @@ from the phone to the watch's saved workouts over Bluetooth.
 
 Copy `build/OpenFitness.prg` to `GARMIN/APPS` on the watch over USB.
 
-## Test
-Install the debug build of the phone app and open its test screen:
+## Use
+1. In the phone app, open Running Plan and tap **Send to watch**. Keep that screen open.
+2. Open Open Fitness on the watch and press START. The phone must stay paired through Garmin Connect.
+3. The runs appear in the watch's My Workouts.
 
-    adb shell am start -n com.scttech.android.kotlin.openfitness/.debug.WatchTestActivity
-
-Then open Open Fitness on the watch and press START. The phone must stay paired through Garmin Connect.
+Each sync first removes the workouts this app saved before, then downloads the plan's unfinished runs
+for the next 7 days. Workouts from anywhere else are left alone.

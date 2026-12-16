@@ -7,6 +7,7 @@ import com.scttech.android.kotlin.openfitness.domain.running.Effort
 import com.scttech.android.kotlin.openfitness.domain.running.PaceRange
 import com.scttech.android.kotlin.openfitness.domain.running.PlanWarning
 import com.scttech.android.kotlin.openfitness.domain.running.RaceDistance
+import com.scttech.android.kotlin.openfitness.domain.running.RunCategory
 import com.scttech.android.kotlin.openfitness.domain.running.RunStep
 import com.scttech.android.kotlin.openfitness.domain.running.RunType
 import com.scttech.android.kotlin.openfitness.domain.running.RunWorkout
@@ -15,6 +16,7 @@ import java.text.NumberFormat
 
 /** Long runs at least this far get a reminder to practice race fueling. */
 private const val FUELING_PRACTICE_MILES = 10.0
+private const val TYPICAL_EASY_PACE = 10 * 60
 
 val RunType.labelRes: Int
     @StringRes get() = when (this) {
@@ -71,6 +73,25 @@ private val Effort.labelRes: Int
         Effort.ALL_OUT -> R.string.run_effort_all_out
     }
 
+val RunCategory.labelRes: Int
+    @StringRes get() = when (this) {
+        RunCategory.ENDURANCE -> R.string.run_group_endurance
+        RunCategory.STAMINA -> R.string.run_group_stamina
+        RunCategory.CAPACITY -> R.string.run_group_capacity
+        RunCategory.SPEED -> R.string.run_group_speed
+        RunCategory.STRENGTH -> R.string.run_group_strength
+    }
+
+/** What the group's workouts are and what they improve. */
+val RunCategory.aboutRes: Int
+    @StringRes get() = when (this) {
+        RunCategory.ENDURANCE -> R.string.run_group_endurance_about
+        RunCategory.STAMINA -> R.string.run_group_stamina_about
+        RunCategory.CAPACITY -> R.string.run_group_capacity_about
+        RunCategory.SPEED -> R.string.run_group_speed_about
+        RunCategory.STRENGTH -> R.string.run_group_strength_about
+    }
+
 val RaceDistance.labelRes: Int
     @StringRes get() = when (this) {
         RaceDistance.FIVE_K -> R.string.race_5k
@@ -112,7 +133,12 @@ private fun Resources.stepText(step: RunStep): String {
     val labelled = when (step.kind) {
         StepKind.WARMUP -> getString(R.string.run_step_warm_up, amount)
         StepKind.RUN -> amount
-        StepKind.RECOVER -> getString(R.string.run_step_recover, amount)
+        // A walk break reads as one, rather than as a recovery walked.
+        StepKind.RECOVER -> if (step.effort == Effort.WALK) {
+            return getString(R.string.run_step_walk, amount)
+        } else {
+            getString(R.string.run_step_recover, amount)
+        }
         StepKind.COOLDOWN -> getString(R.string.run_step_cool_down, amount)
         StepKind.STRIDE -> getString(R.string.run_step_stride, step.seconds.toString())
         StepKind.HILL -> getString(R.string.run_step_hill, step.seconds.toString())
@@ -126,13 +152,27 @@ private fun Resources.stepText(step: RunStep): String {
     }
 }
 
+/** The short label a step carries on the watch. */
+fun Resources.watchStepName(step: RunStep): String = step.effort?.let { getString(it.labelRes) }
+    ?: getString(
+        when (step.kind) {
+            StepKind.WARMUP -> R.string.watch_step_warm_up
+            StepKind.RUN -> R.string.watch_step_run
+            StepKind.RECOVER -> R.string.watch_step_recover
+            StepKind.COOLDOWN -> R.string.watch_step_cool_down
+            StepKind.STRIDE -> R.string.watch_step_stride
+            StepKind.HILL -> R.string.watch_step_hill
+        },
+    )
+
 /** The whole run, one line per block. */
 fun Resources.runSteps(workout: RunWorkout): String {
     val lines = workout.blocks.map { block ->
         val steps = block.steps.joinToString(getString(R.string.run_step_separator)) { stepText(it) }
         if (block.times > 1) getString(R.string.run_repeat, block.times, steps) else steps
     }
-    val miles = workout.blocks.sumOf { block -> block.times * block.steps.sumOf { it.distanceMiles ?: 0.0 } }
+    // Run-walk long runs are timed, so their distance is the estimate.
+    val miles = workout.estimatedMiles(TYPICAL_EASY_PACE)
     val reminder = when {
         workout.type == RunType.TIME_TRIAL -> getString(R.string.run_time_trial_reminder)
         workout.type.isLong && miles >= FUELING_PRACTICE_MILES -> getString(R.string.run_fueling_reminder)

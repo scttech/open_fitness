@@ -6,6 +6,7 @@ import com.scttech.android.kotlin.openfitness.data.local.dao.RunPlanDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.ScheduleDao
 import com.scttech.android.kotlin.openfitness.data.local.entity.RunPlanEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.RunWorkoutEntity
+import com.scttech.android.kotlin.openfitness.data.local.entity.asDomainModel
 import com.scttech.android.kotlin.openfitness.data.local.entity.asEntity
 import com.scttech.android.kotlin.openfitness.data.local.entityJson
 import com.scttech.android.kotlin.openfitness.domain.model.ScheduledEvent
@@ -14,6 +15,7 @@ import com.scttech.android.kotlin.openfitness.domain.running.RunBlock
 import com.scttech.android.kotlin.openfitness.domain.running.RunSetup
 import com.scttech.android.kotlin.openfitness.domain.running.RunType
 import com.scttech.android.kotlin.openfitness.domain.running.RunWorkout
+import com.scttech.android.kotlin.openfitness.domain.running.runsForWatch as selectRunsForWatch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.LocalDate
@@ -67,6 +69,12 @@ class RunPlanRepositoryImpl @Inject constructor(
             }
         }
     }
+
+    override suspend fun runsForWatch(profileId: Long, today: LocalDate): List<RunWorkout> = selectRunsForWatch(
+        runs = runPlanDao.getWorkouts(profileId).map { it.eventId to it.toDomain() },
+        events = scheduleDao.getEventsForProfile(profileId).map { it.asDomainModel() },
+        today = today,
+    )
 
     override suspend fun deletePlan(profileId: Long, today: LocalDate) {
         database.withTransaction { removePlan(profileId, today) }

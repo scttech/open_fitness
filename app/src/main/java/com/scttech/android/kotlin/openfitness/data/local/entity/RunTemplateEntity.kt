@@ -1,5 +1,6 @@
 package com.scttech.android.kotlin.openfitness.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -24,4 +25,6 @@ data class RunTemplateEntity(
     /** Blank when the user did not name it. */
     val name: String,
     val draftJson: String,
+    /** Whether every watch sync takes this workout along. */
+    @ColumnInfo(defaultValue = "0") val onWatch: Boolean = false,
 )

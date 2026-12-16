@@ -121,7 +121,7 @@ object RunningPlanGenerator {
             val quality = runDays(setup).quality
             if (quality == 1 || quality == 6) add(PlanWarning.BACK_TO_BACK)
         }
-        return PlanResult.Success(workouts, paces, total, peakLong, warnings)
+        return PlanResult.Success(setup.runWalk?.let { ratio -> workouts.map(ratio::apply) } ?: workouts, paces, total, peakLong, warnings)
     }
 
     /** Long-run and weekly distance for every week. */

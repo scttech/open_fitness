@@ -29,7 +29,7 @@ class RunDraftTest {
 
     @Test
     fun `every type builds steps with a positive length`() {
-        for (type in RunDraft.RUN_TYPES + RunDraft.SPEED_TYPES) {
+        for (type in RunDraft.TYPES) {
             val steps = RunDraft.of(type, null).blocks().flatMap { it.steps }
             assert(steps.all { (it.distanceMiles ?: it.seconds!!.toDouble()) > 0 }) { type }
         }

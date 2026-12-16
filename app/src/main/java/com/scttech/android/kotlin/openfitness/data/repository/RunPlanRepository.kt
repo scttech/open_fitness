@@ -17,6 +17,9 @@ interface RunPlanRepository {
     /** Replaces any existing plan and puts [runs] on the calendar. */
     suspend fun savePlan(profileId: Long, setup: RunSetup, runs: List<ScheduledRun>, today: LocalDate)
 
+    /** The plan's runs that belong on the watch now, soonest first. */
+    suspend fun runsForWatch(profileId: Long, today: LocalDate): List<RunWorkout>
+
     /** Removes the plan and its calendar entries from [today] on; earlier entries stay as history. */
     suspend fun deletePlan(profileId: Long, today: LocalDate)
 }

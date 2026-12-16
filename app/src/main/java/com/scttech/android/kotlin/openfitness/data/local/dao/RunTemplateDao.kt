@@ -15,6 +15,9 @@ interface RunTemplateDao {
     @Query("SELECT * FROM run_templates WHERE id = :id")
     suspend fun get(id: Long): RunTemplateEntity?
 
+    @Query("UPDATE run_templates SET onWatch = :onWatch WHERE id = :id")
+    suspend fun setOnWatch(id: Long, onWatch: Boolean)
+
     @Upsert
     suspend fun save(template: RunTemplateEntity)
 

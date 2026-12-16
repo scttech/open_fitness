@@ -1,4 +1,4 @@
-package com.scttech.android.kotlin.openfitness.debug
+package com.scttech.android.kotlin.openfitness.data.garmin
 
 import java.io.IOException
 import java.net.InetAddress
@@ -7,15 +7,20 @@ import java.net.Socket
 import kotlin.concurrent.thread
 
 /**
- * Serves one FIT workout to any GET on the loopback address, which is where Garmin Connect makes the
- * watch app's request from. Nothing off this phone can reach it.
+ * Hands workouts to the watch app. Garmin Connect makes the watch's requests from this phone, so the
+ * server listens on the loopback address only and nothing off the phone can reach it.
+ *
+ * [files] maps a path to its content type and bytes; [onServed] is told each path as it is sent.
  */
-class WatchTestServer(private val workout: ByteArray, private val onServed: () -> Unit) : AutoCloseable {
+class WatchSyncServer(
+    private val files: Map<String, Pair<String, ByteArray>>,
+    private val onServed: (String) -> Unit,
+) : AutoCloseable {
 
     private val socket = ServerSocket(PORT, BACKLOG, InetAddress.getByName("127.0.0.1"))
 
     init {
-        thread(name = "watch-test-server", isDaemon = true) {
+        thread(name = "watch-sync-server", isDaemon = true) {
             while (!socket.isClosed) {
                 try {
                     socket.accept().use(::respond)
@@ -29,18 +34,21 @@ class WatchTestServer(private val workout: ByteArray, private val onServed: () -
     private fun respond(client: Socket) {
         client.soTimeout = TIMEOUT_MILLIS
         val request = client.getInputStream().bufferedReader()
+        val path = request.readLine()?.split(' ')?.getOrNull(1)?.substringBefore('?') ?: return
         // Read through the blank line that ends the headers, so closing doesn't reset the connection.
         generateSequence { request.readLine() }.takeWhile { it.isNotEmpty() }.count()
-        val headers = "HTTP/1.1 200 OK\r\n" +
-            "Content-Type: application/vnd.ant.fit\r\n" +
-            "Content-Length: ${workout.size}\r\n" +
+        val file = files[path]
+        val body = file?.second ?: ByteArray(0)
+        val headers = "HTTP/1.1 ${if (file == null) "404 Not Found" else "200 OK"}\r\n" +
+            "Content-Type: ${file?.first ?: "text/plain"}\r\n" +
+            "Content-Length: ${body.size}\r\n" +
             "Connection: close\r\n\r\n"
         client.getOutputStream().apply {
             write(headers.toByteArray(Charsets.US_ASCII))
-            write(workout)
+            write(body)
             flush()
         }
-        onServed()
+        if (file != null) onServed(path)
     }
 
     override fun close() = socket.close()

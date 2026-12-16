@@ -12,9 +12,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,6 +48,7 @@ import com.scttech.android.kotlin.openfitness.ui.common.EmptyState
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 import com.scttech.android.kotlin.openfitness.ui.common.formatted
 import com.scttech.android.kotlin.openfitness.ui.common.labelRes
+import com.scttech.android.kotlin.openfitness.ui.running.WatchSendAction
 import com.scttech.android.kotlin.openfitness.ui.running.formatMiles
 import com.scttech.android.kotlin.openfitness.ui.running.labelRes as runLabelRes
 import com.scttech.android.kotlin.openfitness.ui.running.runSteps
@@ -74,6 +77,7 @@ internal fun WorkoutListRoute(
         onRunWorkoutClick = onRunWorkoutClick,
         onScheduleRun = viewModel::scheduleRun,
         onDeleteRun = viewModel::deleteRun,
+        onWatchChange = viewModel::setOnWatch,
         modifier = modifier,
     )
 }
@@ -88,6 +92,7 @@ internal fun WorkoutListScreen(
     onRunWorkoutClick: (Long) -> Unit,
     onScheduleRun: (RunTemplate, LocalDate, String, String) -> Unit,
     onDeleteRun: (RunTemplate) -> Unit,
+    onWatchChange: (RunTemplate, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var scheduling by remember { mutableStateOf<RunTemplate?>(null) }
@@ -119,6 +124,7 @@ internal fun WorkoutListScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.my_workouts)) },
                 actions = {
+                    if (uiState is WorkoutListUiState.Success && uiState.runs.isNotEmpty()) WatchSendAction()
                     IconButton(onClick = onBrowseTemplates) {
                         Icon(Icons.AutoMirrored.Filled.LibraryBooks, contentDescription = stringResource(R.string.browse_templates))
                     }
@@ -162,6 +168,7 @@ internal fun WorkoutListScreen(
                                     onClick = { onRunWorkoutClick(run.id) },
                                     onSchedule = { scheduling = run },
                                     onDelete = { onDeleteRun(run) },
+                                    onWatchChange = { onWatchChange(run, it) },
                                 )
                             }
                         }
@@ -180,6 +187,7 @@ private fun RunRow(
     onClick: () -> Unit,
     onSchedule: () -> Unit,
     onDelete: () -> Unit,
+    onWatchChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val type = stringResource(run.draft.type.runLabelRes)
@@ -194,6 +202,16 @@ private fun RunRow(
                 if (run.name.isNotBlank()) {
                     Text(type, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                FilterChip(
+                    selected = run.onWatch,
+                    onClick = { onWatchChange(!run.onWatch) },
+                    label = { Text(stringResource(R.string.watch_on_watch)) },
+                    leadingIcon = if (run.onWatch) {
+                        { Icon(Icons.Filled.Check, contentDescription = null) }
+                    } else {
+                        null
+                    },
+                )
             }
             IconButton(onClick = onSchedule) {
                 Icon(Icons.Filled.Event, contentDescription = stringResource(R.string.run_schedule_item, name))

@@ -408,3 +408,29 @@ val MIGRATION_16_17 = object : Migration(16, 17) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_run_templates_profileId` ON `run_templates` (`profileId`)")
     }
 }
+
+val MIGRATION_17_18 = object : Migration(17, 18) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `run_templates` ADD COLUMN `onWatch` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+val MIGRATION_18_19 = object : Migration(18, 19) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `run_activities` (
+                `profileId` INTEGER NOT NULL,
+                `startedAt` TEXT NOT NULL,
+                `title` TEXT NOT NULL,
+                `miles` REAL NOT NULL,
+                `seconds` INTEGER NOT NULL,
+                `avgHeartRate` INTEGER,
+                `maxHeartRate` INTEGER,
+                PRIMARY KEY(`profileId`, `startedAt`),
+                FOREIGN KEY(`profileId`) REFERENCES `profiles`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+            )
+            """.trimIndent(),
+        )
+    }
+}

@@ -3,18 +3,22 @@ package com.scttech.android.kotlin.openfitness.ui.running
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
+import com.scttech.android.kotlin.openfitness.data.repository.RunActivityRepository
 import com.scttech.android.kotlin.openfitness.data.repository.RunPlan
 import com.scttech.android.kotlin.openfitness.data.repository.RunPlanRepository
 import com.scttech.android.kotlin.openfitness.data.repository.ScheduledRun
 import com.scttech.android.kotlin.openfitness.data.repository.WorkoutRepository
 import com.scttech.android.kotlin.openfitness.domain.model.Workout
 import com.scttech.android.kotlin.openfitness.domain.running.Fitness
+import com.scttech.android.kotlin.openfitness.domain.running.HistorySuggestion
 import com.scttech.android.kotlin.openfitness.domain.running.PlanResult
+import com.scttech.android.kotlin.openfitness.domain.running.RunHistory
 import com.scttech.android.kotlin.openfitness.domain.running.RunSetup
 import com.scttech.android.kotlin.openfitness.domain.running.RunWorkout
 import com.scttech.android.kotlin.openfitness.domain.running.RunningPlanGenerator
 import com.scttech.android.kotlin.openfitness.domain.running.TrainingPaces
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -31,7 +35,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
-import javax.inject.Inject
 
 sealed interface RunPlanUiState {
     data object Loading : RunPlanUiState
@@ -43,6 +46,8 @@ sealed interface RunPlanUiState {
         val replacing: Boolean,
         /** The profile's own workouts, for strength and mobility. */
         val workouts: List<Workout>,
+        /** Answers drawn from imported runs; null without recent ones. */
+        val history: HistorySuggestion?,
     ) : RunPlanUiState
 
     data class Plan(
@@ -59,6 +64,7 @@ class RunPlanViewModel @Inject constructor(
     private val runPlanRepository: RunPlanRepository,
     private val profileRepository: ProfileRepository,
     private val workoutRepository: WorkoutRepository,
+    private val activityRepository: RunActivityRepository,
 ) : ViewModel() {
 
     private val today get() = Clock.System.todayIn(TimeZone.currentSystemDefault())
@@ -69,8 +75,9 @@ class RunPlanViewModel @Inject constructor(
     val uiState: StateFlow<RunPlanUiState> = combine(
         profileRepository.currentProfileId.filterNotNull().flatMapLatest { runPlanRepository.observePlan(it) },
         profileRepository.currentProfileId.filterNotNull().flatMapLatest { workoutRepository.observeWorkoutsForProfile(it) },
+        profileRepository.currentProfileId.filterNotNull().flatMapLatest { activityRepository.observe(it) },
         editing,
-    ) { plan, workouts, form ->
+    ) { plan, workouts, activities, form ->
         if (plan != null && form == null) {
             RunPlanUiState.Plan(plan, TrainingPaces.from(plan.setup.fitness, plan.setup.goalSeconds, plan.setup.goalDistance), today, workouts)
         } else {
@@ -85,6 +92,7 @@ class RunPlanViewModel @Inject constructor(
                 preview = answers.toSetup()?.let { RunningPlanGenerator.generate(it) },
                 replacing = plan != null,
                 workouts = workouts,
+                history = RunHistory.suggest(activities, today),
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RunPlanUiState.Loading)

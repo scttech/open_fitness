@@ -57,7 +57,10 @@ data class RunBlock(val steps: List<RunStep>, val times: Int = 1)
 data class RunWorkout(val date: LocalDate, val week: Int, val type: RunType, val blocks: List<RunBlock>) {
     /** Distance covered, estimating timed steps at their target pace or [easyPace] seconds per mile. */
     fun estimatedMiles(easyPace: Int): Double = blocks.sumOf { block ->
-        block.times * block.steps.sumOf { it.distanceMiles ?: ((it.seconds ?: 0).toDouble() / (it.pace?.middle ?: easyPace)) }
+        block.times * block.steps.sumOf { step ->
+            val untargeted = if (step.effort == Effort.WALK) WALK_SECONDS_PER_MILE else easyPace
+            step.distanceMiles ?: ((step.seconds ?: 0).toDouble() / (step.pace?.middle ?: untargeted))
+        }
     }
 }
 
@@ -98,4 +101,6 @@ data class RunSetup(
     val availableDays: Set<Int> = emptySet(),
     /** False for runners with no hills nearby; fartlek takes the place of hill repeats. */
     val includeHills: Boolean = true,
+    /** Breaks up easy and long runs with walking. */
+    val runWalk: RunWalk? = null,
 )

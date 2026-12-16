@@ -60,6 +60,12 @@ class WorkoutListViewModel @Inject constructor(
         }
     }
 
+    fun setOnWatch(run: RunTemplate, onWatch: Boolean) {
+        viewModelScope.launch {
+            runTemplateRepository.setOnWatch(run.id, onWatch)
+        }
+    }
+
     fun deleteRun(run: RunTemplate) {
         viewModelScope.launch {
             runTemplateRepository.delete(run.id)

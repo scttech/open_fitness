@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,6 +14,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
@@ -22,17 +25,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.scttech.android.kotlin.openfitness.R
+import com.scttech.android.kotlin.openfitness.domain.running.RunCategory
 import com.scttech.android.kotlin.openfitness.domain.running.RunDraft
 import com.scttech.android.kotlin.openfitness.domain.running.RunType
 import com.scttech.android.kotlin.openfitness.domain.running.RunWorkout
@@ -71,8 +80,7 @@ internal fun RunWorkoutRoute(
             modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            TypeChoices(R.string.run_group_runs, RunDraft.RUN_TYPES, state.draft.type, viewModel::setType)
-            TypeChoices(R.string.run_group_speed, RunDraft.SPEED_TYPES, state.draft.type, viewModel::setType)
+            RunCategory.entries.forEach { TypeChoices(it, state.draft.type, viewModel::setType) }
             state.draft.type.aboutRes?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
             OutlinedTextField(
                 value = state.name,
@@ -95,17 +103,44 @@ internal fun RunWorkoutRoute(
     }
 }
 
+/** A group's types two to a row, every button the same size. */
 @Composable
-private fun TypeChoices(label: Int, types: List<RunType>, selected: RunType, onSelect: (RunType) -> Unit) {
+private fun TypeChoices(category: RunCategory, selected: RunType, onSelect: (RunType) -> Unit) {
+    var explaining by rememberSaveable { mutableStateOf(false) }
+    val name = stringResource(category.labelRes)
+    if (explaining) {
+        AlertDialog(
+            onDismissRequest = { explaining = false },
+            title = { Text(name) },
+            text = { Text(stringResource(category.aboutRes), modifier = Modifier.verticalScroll(rememberScrollState())) },
+            confirmButton = { TextButton(onClick = { explaining = false }) { Text(stringResource(R.string.ok)) } },
+        )
+    }
     Column {
-        Text(stringResource(label), style = MaterialTheme.typography.titleSmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            types.forEach { type ->
-                FilterChip(
-                    selected = type == selected,
-                    onClick = { onSelect(type) },
-                    label = { Text(stringResource(type.labelRes)) },
-                )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(name, style = MaterialTheme.typography.titleSmall)
+            IconButton(onClick = { explaining = true }) {
+                Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.run_group_info, name))
+            }
+        }
+        category.types.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { type ->
+                    FilterChip(
+                        selected = type == selected,
+                        onClick = { onSelect(type) },
+                        label = {
+                            Text(
+                                stringResource(type.labelRes),
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                // An odd one out keeps the width of the others.
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }

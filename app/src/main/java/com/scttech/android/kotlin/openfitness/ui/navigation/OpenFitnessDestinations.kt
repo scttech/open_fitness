@@ -71,6 +71,9 @@ data object StarterProgramsRoute
 @Serializable
 data object RunPlanRoute
 
+@Serializable
+data object RunStatsRoute
+
 /** Builds a new running workout, or edits the saved one with [templateId]. */
 @Serializable
 data class RunWorkoutRoute(val templateId: Long = 0L)

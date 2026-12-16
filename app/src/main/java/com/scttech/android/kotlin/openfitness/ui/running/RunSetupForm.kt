@@ -1,13 +1,15 @@
 package com.scttech.android.kotlin.openfitness.ui.running
 
 import com.scttech.android.kotlin.openfitness.domain.running.Fitness
+import com.scttech.android.kotlin.openfitness.domain.running.HistorySuggestion
 import com.scttech.android.kotlin.openfitness.domain.running.RaceDistance
 import com.scttech.android.kotlin.openfitness.domain.running.RunSetup
+import com.scttech.android.kotlin.openfitness.domain.running.RunWalk
 import com.scttech.android.kotlin.openfitness.domain.running.RunningPlanGenerator
+import kotlin.math.min
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
-import kotlin.math.min
 
 /** The setup answers as typed; [toSetup] is null until they are all usable. */
 data class RunSetupForm(
@@ -32,6 +34,7 @@ data class RunSetupForm(
     val strengthPerWeek: Int = 2,
     val mobilityWorkoutId: Long? = null,
     val includeHills: Boolean = true,
+    val runWalk: RunWalk? = null,
 ) {
     /** [planWeeks] kept within what the chosen distance allows. */
     val weeks: Int
@@ -69,6 +72,18 @@ data class RunSetupForm(
         return copy(availableDays = days, longRunDay = long)
     }
 
+    /** Takes the answers the run history can give, leaving the rest and any race time it lacks. */
+    fun filledFrom(history: HistorySuggestion) = copy(
+        weeklyMiles = history.weeklyMiles.toString(),
+        longestRunMiles = history.longestRunMiles.toString(),
+        daysPerWeek = history.daysPerWeek,
+        availableDays = history.availableDays,
+        longRunDay = history.longRunDay,
+        useRaceTime = history.race != null || useRaceTime,
+        raceDistance = history.race?.distance ?: raceDistance,
+        raceSeconds = history.race?.seconds ?: raceSeconds,
+    )
+
     fun toSetup(): RunSetup? {
         if (availableDays.size < MIN_RUNS) return null
         return RunSetup(
@@ -87,6 +102,7 @@ data class RunSetupForm(
             strengthPerWeek = if (strengthWorkoutId == null) 0 else strengthPerWeek,
             mobilityWorkoutId = mobilityWorkoutId,
             includeHills = includeHills,
+            runWalk = runWalk,
         )
     }
 
@@ -129,6 +145,7 @@ data class RunSetupForm(
                 strengthPerWeek = setup.strengthPerWeek.takeIf { it > 0 } ?: 2,
                 mobilityWorkoutId = setup.mobilityWorkoutId,
                 includeHills = setup.includeHills,
+                runWalk = setup.runWalk,
             )
         }
 
