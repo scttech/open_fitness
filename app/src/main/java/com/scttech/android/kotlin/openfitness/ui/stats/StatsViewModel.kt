@@ -28,6 +28,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.todayIn
 import javax.inject.Inject
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlin.time.Duration.Companion.seconds
 
 private const val WEEK_COUNT = 8
 
@@ -62,7 +64,7 @@ class StatsViewModel @Inject constructor(
         }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
+            started = SharingStarted.WhileSubscribed(5.seconds),
             initialValue = StatsUiState.Loading,
         )
 

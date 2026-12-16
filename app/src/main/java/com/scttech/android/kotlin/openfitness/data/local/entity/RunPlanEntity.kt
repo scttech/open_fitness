@@ -43,4 +43,6 @@ data class RunWorkoutEntity(
     val week: Int,
     val type: String,
     val blocksJson: String,
+    /** The start time of the activity that last ticked this run off. */
+    val loggedRun: String? = null,
 )

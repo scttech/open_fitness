@@ -12,40 +12,47 @@ import kotlin.math.roundToInt
 object GarminCsvParser {
 
     private const val METERS_PER_MILE = 1609.344
+    private const val ACTIVITY_TYPE = "Activity Type"
 
     fun parse(text: String): List<RunActivity> {
         val rows = rows(text.removePrefix("\uFEFF"))
         val header = rows.firstOrNull() ?: return emptyList()
         val runs = rows.drop(1).map { row -> header.zip(row).toMap() }
-            .filter { it["Activity Type"].orEmpty().contains("Running") }
+            .filter { it[ACTIVITY_TYPE].orEmpty().contains("Running") }
         val kilometres = usesKilometres(runs)
 
-        return runs.mapNotNull { run ->
-            val startedAt = run["Date"]?.trim()?.replace(' ', 'T')?.let {
-                try {
-                    LocalDateTime.parse(it)
-                } catch (_: IllegalArgumentException) {
-                    null
-                }
-            } ?: return@mapNotNull null
-            val distance = number(run["Distance"]) ?: return@mapNotNull null
-            val seconds = duration(run["Time"]) ?: return@mapNotNull null
-            val miles = when {
-                // Track runs are listed in meters.
-                run["Activity Type"] == "Track Running" && distance > 100 -> distance / METERS_PER_MILE
-                kilometres -> distance * 1000 / METERS_PER_MILE
-                else -> distance
-            }
-            if (miles <= 0 || seconds <= 0) return@mapNotNull null
-            RunActivity(
-                startedAt = startedAt,
-                title = run["Title"].orEmpty(),
-                miles = miles,
-                seconds = seconds,
-                avgHeartRate = number(run["Avg HR"])?.roundToInt(),
-                maxHeartRate = number(run["Max HR"])?.roundToInt(),
-            )
+        return runs.mapNotNull { activity(it, kilometres) }
+    }
+
+    private fun activity(run: Map<String, String>, kilometres: Boolean): RunActivity? {
+        val startedAt = startTime(run["Date"]) ?: return null
+        val distance = number(run["Distance"]) ?: return null
+        val seconds = duration(run["Time"]) ?: return null
+        val miles = miles(distance, run[ACTIVITY_TYPE], kilometres)
+        if (miles <= 0 || seconds <= 0) return null
+        return RunActivity(
+            startedAt = startedAt,
+            title = run["Title"].orEmpty(),
+            miles = miles,
+            seconds = seconds,
+            avgHeartRate = number(run["Avg HR"])?.roundToInt(),
+            maxHeartRate = number(run["Max HR"])?.roundToInt(),
+        )
+    }
+
+    private fun startTime(text: String?): LocalDateTime? = text?.trim()?.replace(' ', 'T')?.let {
+        try {
+            LocalDateTime.parse(it)
+        } catch (_: IllegalArgumentException) {
+            null
         }
+    }
+
+    private fun miles(distance: Double, type: String?, kilometres: Boolean): Double = when {
+        // Track runs are listed in meters.
+        type == "Track Running" && distance > 100 -> distance / METERS_PER_MILE
+        kilometres -> distance * 1000 / METERS_PER_MILE
+        else -> distance
     }
 
     /** Steps times stride length is a distance in meters; see which unit the listed distance matches. */
@@ -54,7 +61,7 @@ object GarminCsvParser {
             val steps = number(run["Steps"]) ?: return@mapNotNull null
             val stride = number(run["Avg Stride Length"]) ?: return@mapNotNull null
             val distance = number(run["Distance"]) ?: return@mapNotNull null
-            if (steps <= 0 || stride <= 0 || distance <= 0 || run["Activity Type"] == "Track Running") null
+            if (steps <= 0 || stride <= 0 || distance <= 0 || run[ACTIVITY_TYPE] == "Track Running") null
             else steps * stride / distance
         }.sorted()
         val median = ratios.getOrNull(ratios.size / 2) ?: return false
@@ -70,37 +77,48 @@ object GarminCsvParser {
     }
 
     /** Splits CSV text, allowing for quoted fields that hold commas, quotes or line breaks. */
-    private fun rows(text: String): List<List<String>> {
+    private fun rows(text: String): List<List<String>> = CsvSplitter().apply { read(text) }.rows
+
+    private class CsvSplitter {
         val rows = mutableListOf<List<String>>()
-        var row = mutableListOf<String>()
-        val field = StringBuilder()
-        var quoted = false
-        var index = 0
-        fun endField() {
+        private var row = mutableListOf<String>()
+        private val field = StringBuilder()
+        private var quoted = false
+
+        fun read(text: String) {
+            var index = 0
+            while (index < text.length) {
+                val char = text[index]
+                if (quoted && char == '"' && text.getOrNull(index + 1) == '"') {
+                    field.append('"')
+                    index++
+                } else {
+                    take(char)
+                }
+                index++
+            }
+            if (field.isNotEmpty() || row.isNotEmpty()) endRow()
+        }
+
+        private fun take(char: Char) {
+            when {
+                char == '"' -> quoted = !quoted
+                quoted -> field.append(char)
+                char == ',' -> endField()
+                char == '\n' -> endRow()
+                char != '\r' -> field.append(char)
+            }
+        }
+
+        private fun endField() {
             row.add(field.toString())
             field.clear()
         }
-        fun endRow() {
+
+        private fun endRow() {
             endField()
             if (row.any { it.isNotBlank() }) rows.add(row)
             row = mutableListOf()
         }
-        while (index < text.length) {
-            val char = text[index]
-            when {
-                quoted && char == '"' && text.getOrNull(index + 1) == '"' -> {
-                    field.append('"')
-                    index++
-                }
-                char == '"' -> quoted = !quoted
-                !quoted && char == ',' -> endField()
-                !quoted && char == '\n' -> endRow()
-                !quoted && char == '\r' -> Unit
-                else -> field.append(char)
-            }
-            index++
-        }
-        if (field.isNotEmpty() || row.isNotEmpty()) endRow()
-        return rows
     }
 }

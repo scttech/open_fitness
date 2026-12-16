@@ -42,61 +42,59 @@ object ScheduleProjector {
         timeZone: TimeZone = TimeZone.currentSystemDefault(),
     ): List<CalendarItem> {
         if (to < from) return emptyList()
-        val completedWorkoutDays = inputs.workoutSessions
+        val days = generateSequence(from) { it.plus(1, DateTimeUnit.DAY) }.takeWhile { it <= to }.toList()
+        val projection = Projection(inputs, days, today, timeZone)
+        // Events first: a program day scheduled by hand stands in for the projected one.
+        inputs.events.forEach(projection::addEvent)
+        inputs.programs.associateBy { it.id }.values.filterNot { it.isArchived }.forEach(projection::addProgram)
+
+        return projection.items.sortedWith(
+            compareBy<CalendarItem> { it.date }
+                .thenBy { it.startMinutes ?: Int.MAX_VALUE }
+                .thenBy { it.title },
+        )
+    }
+
+    /** Gathers the [items] of one [project] call over [days]. */
+    private class Projection(
+        inputs: ScheduleInputs,
+        private val days: List<LocalDate>,
+        private val today: LocalDate,
+        private val timeZone: TimeZone,
+    ) {
+        val items = mutableListOf<CalendarItem>()
+
+        private val completedWorkoutDays = inputs.workoutSessions
             .filter { it.isCompleted }
             .map { it.workoutId to it.startedAt.toLocalDateTime(timeZone).date }
             .toSet()
-        val completedProgramDays = inputs.programSessions
+        private val completedProgramDays = inputs.programSessions
             .filter { it.isCompleted }
             .map { it.programId to it.startedAt.toLocalDateTime(timeZone).date }
             .toSet()
-        val testDays = inputs.programTests
+        private val testDays = inputs.programTests
             .map { it.programId to it.testedAt.toLocalDateTime(timeZone).date }
             .toSet()
-        val programsById = inputs.programs.associateBy { it.id }
+        private val skips = inputs.programDaySkips.map { it.programId to it.date }.toSet()
+        private val manualProgramDays = mutableSetOf<Pair<Long, LocalDate>>()
+        private val manualTestDays = mutableSetOf<Pair<Long, LocalDate>>()
 
-        fun statusFor(done: Boolean, day: LocalDate) = when {
+        private fun statusFor(done: Boolean, day: LocalDate) = when {
             done -> CalendarItemStatus.DONE
             day < today -> CalendarItemStatus.MISSED
             else -> CalendarItemStatus.UPCOMING
         }
 
-        val items = mutableListOf<CalendarItem>()
-        val days = generateSequence(from) { it.plus(1, DateTimeUnit.DAY) }.takeWhile { it <= to }.toList()
-
-        // Manual events (including expanded recurrences).
-        val manualProgramDays = mutableSetOf<Pair<Long, LocalDate>>()
-        val manualTestDays = mutableSetOf<Pair<Long, LocalDate>>()
-        for (event in inputs.events) {
-            for (day in days) {
-                if (!event.occursOn(day) || day in event.skippedDates) continue
-                val done = when (event.kind) {
-                    ScheduledEventKind.WORKOUT -> (event.workoutId?.let { (it to day) in completedWorkoutDays } ?: false) ||
-                        day in event.completedDates
-                    ScheduledEventKind.PROGRAM_SESSION -> (event.programId?.let { (it to day) in completedProgramDays } ?: false) ||
-                        day in event.completedDates
-                    ScheduledEventKind.PROGRAM_TEST -> (event.programId?.let { (it to day) in testDays } ?: false) ||
-                        day in event.completedDates
-                    ScheduledEventKind.CUSTOM -> day in event.completedDates
-                }
-                if (event.programId != null) {
-                    when (event.kind) {
-                        ScheduledEventKind.PROGRAM_SESSION -> manualProgramDays += event.programId to day
-                        ScheduledEventKind.PROGRAM_TEST -> manualTestDays += event.programId to day
-                        else -> Unit
-                    }
-                }
+        /** A manual event, including expanded recurrences. */
+        fun addEvent(event: ScheduledEvent) {
+            days.filter { event.occursOn(it) && it !in event.skippedDates }.forEach { day ->
+                noteManual(event, day)
                 items += CalendarItem(
                     date = day,
                     startMinutes = event.startMinutes,
                     title = event.title,
-                    type = when (event.kind) {
-                        ScheduledEventKind.WORKOUT -> CalendarItemType.WORKOUT
-                        ScheduledEventKind.PROGRAM_SESSION -> CalendarItemType.PROGRAM_SESSION
-                        ScheduledEventKind.PROGRAM_TEST -> CalendarItemType.PROGRAM_TEST
-                        ScheduledEventKind.CUSTOM -> CalendarItemType.CUSTOM
-                    },
-                    status = statusFor(done, day),
+                    type = itemType(event.kind),
+                    status = statusFor(day in event.completedDates || isLogged(event, day), day),
                     eventId = event.id,
                     workoutId = event.workoutId,
                     programId = event.programId,
@@ -106,71 +104,75 @@ object ScheduleProjector {
             }
         }
 
-        // Projected program days.
-        val skips = inputs.programDaySkips.map { it.programId to it.date }.toSet()
-        for (program in programsById.values) {
-            if (program.isArchived) continue
-            val createdDay = program.createdAt.toLocalDateTime(timeZone).date
-            val schedule = program.config.weekSchedule
-            val testWeekStarts = testWeekStarts(program, timeZone)
-            for (day in days) {
-                if (day < createdDay) continue
-                val key = program.id to day
-                if (key in skips) continue
-                when (schedule[day.dayOfWeek]) {
-                    ProgramDayType.WORKOUT -> {
-                        if (key in manualProgramDays) continue
-                        items += CalendarItem(
-                            date = day,
-                            startMinutes = null,
-                            title = program.name,
-                            type = CalendarItemType.PROGRAM_SESSION,
-                            status = statusFor(key in completedProgramDays, day),
-                            programId = program.id,
-                            exerciseName = program.exerciseName,
-                        )
-                    }
-                    ProgramDayType.TEST -> {
-                        val weekStart = day.plus(-day.dayOfWeek.ordinal, DateTimeUnit.DAY)
-                        val tested = key in testDays
-                        if (key in manualTestDays) continue
-                        if (tested || weekStart in testWeekStarts) {
-                            items += CalendarItem(
-                                date = day,
-                                startMinutes = null,
-                                title = program.name,
-                                type = CalendarItemType.PROGRAM_TEST,
-                                status = statusFor(tested, day),
-                                programId = program.id,
-                                exerciseName = program.exerciseName,
-                            )
-                        }
-                    }
-                    ProgramDayType.REST -> Unit
-                }
-            }
-            // Tests recorded on days the schedule doesn't call a test day still belong on the calendar.
-            for (day in days) {
-                val key = program.id to day
-                if (key in testDays && key !in manualTestDays && schedule[day.dayOfWeek] != ProgramDayType.TEST) {
-                    items += CalendarItem(
-                        date = day,
-                        startMinutes = null,
-                        title = program.name,
-                        type = CalendarItemType.PROGRAM_TEST,
-                        status = CalendarItemStatus.DONE,
-                        programId = program.id,
-                        exerciseName = program.exerciseName,
-                    )
-                }
+        /** Whether a session or test on [day] shows the event was done. */
+        private fun isLogged(event: ScheduledEvent, day: LocalDate): Boolean = when (event.kind) {
+            ScheduledEventKind.WORKOUT -> event.workoutId?.let { (it to day) in completedWorkoutDays } == true
+            ScheduledEventKind.PROGRAM_SESSION -> event.programId?.let { (it to day) in completedProgramDays } == true
+            ScheduledEventKind.PROGRAM_TEST -> event.programId?.let { (it to day) in testDays } == true
+            ScheduledEventKind.CUSTOM -> false
+        }
+
+        private fun noteManual(event: ScheduledEvent, day: LocalDate) {
+            val programId = event.programId ?: return
+            when (event.kind) {
+                ScheduledEventKind.PROGRAM_SESSION -> manualProgramDays += programId to day
+                ScheduledEventKind.PROGRAM_TEST -> manualTestDays += programId to day
+                else -> Unit
             }
         }
 
-        return items.sortedWith(
-            compareBy<CalendarItem> { it.date }
-                .thenBy { it.startMinutes ?: Int.MAX_VALUE }
-                .thenBy { it.title },
-        )
+        private fun itemType(kind: ScheduledEventKind) = when (kind) {
+            ScheduledEventKind.WORKOUT -> CalendarItemType.WORKOUT
+            ScheduledEventKind.PROGRAM_SESSION -> CalendarItemType.PROGRAM_SESSION
+            ScheduledEventKind.PROGRAM_TEST -> CalendarItemType.PROGRAM_TEST
+            ScheduledEventKind.CUSTOM -> CalendarItemType.CUSTOM
+        }
+
+        fun addProgram(program: Program) {
+            val createdDay = program.createdAt.toLocalDateTime(timeZone).date
+            val testWeekStarts = testWeekStarts(program, timeZone)
+            days.filter { it >= createdDay && (program.id to it) !in skips }
+                .forEach { addScheduledDay(program, it, testWeekStarts) }
+            addUnscheduledTests(program)
+        }
+
+        private fun addScheduledDay(program: Program, day: LocalDate, testWeekStarts: Set<LocalDate>) {
+            val key = program.id to day
+            when (program.config.weekSchedule[day.dayOfWeek]) {
+                ProgramDayType.WORKOUT -> if (key !in manualProgramDays) {
+                    val status = statusFor(key in completedProgramDays, day)
+                    items += programItem(program, day, CalendarItemType.PROGRAM_SESSION, status)
+                }
+                ProgramDayType.TEST -> {
+                    val weekStart = day.plus(-day.dayOfWeek.ordinal, DateTimeUnit.DAY)
+                    val tested = key in testDays
+                    if (key !in manualTestDays && (tested || weekStart in testWeekStarts)) {
+                        items += programItem(program, day, CalendarItemType.PROGRAM_TEST, statusFor(tested, day))
+                    }
+                }
+                ProgramDayType.REST -> Unit
+            }
+        }
+
+        /** Tests recorded on days the schedule doesn't call a test day still belong on the calendar. */
+        private fun addUnscheduledTests(program: Program) {
+            val schedule = program.config.weekSchedule
+            days.filter { day ->
+                val key = program.id to day
+                key in testDays && key !in manualTestDays && schedule[day.dayOfWeek] != ProgramDayType.TEST
+            }.forEach { items += programItem(program, it, CalendarItemType.PROGRAM_TEST, CalendarItemStatus.DONE) }
+        }
+
+        private fun programItem(program: Program, day: LocalDate, type: CalendarItemType, status: CalendarItemStatus) =
+            CalendarItem(
+                date = day,
+                startMinutes = null,
+                title = program.name,
+                type = type,
+                status = status,
+                programId = program.id,
+                exerciseName = program.exerciseName,
+            )
     }
 
     /**

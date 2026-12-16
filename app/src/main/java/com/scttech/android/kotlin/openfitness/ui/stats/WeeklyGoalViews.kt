@@ -36,6 +36,8 @@ import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.goal.WeeklyProgress
 import com.scttech.android.kotlin.openfitness.domain.model.MAX_WEEKLY_SESSION_GOAL
 import com.scttech.android.kotlin.openfitness.domain.model.MIN_WEEKLY_SESSION_GOAL
+import androidx.annotation.PluralsRes
+import androidx.compose.ui.graphics.vector.ImageVector
 
 private const val DEFAULT_WEEKLY_GOAL = 3
 
@@ -57,47 +59,54 @@ internal fun WeeklyGoalCard(
                 TextButton(onClick = onEditGoal) { Text(stringResource(if (progress.goal == null) R.string.set_goal else R.string.edit_goal)) }
             }
             val goal = progress.goal
-            if (goal == null) {
-                Text(sessionsText(progress.sessionsThisWeek), style = MaterialTheme.typography.headlineSmall)
-                Text(
-                    stringResource(R.string.weekly_goal_prompt),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-                Text(pluralStringResource(R.plurals.sessions_of_goal, goal, progress.sessionsThisWeek, goal), style = MaterialTheme.typography.headlineSmall)
-                LinearProgressIndicator(
-                    progress = { (progress.sessionsThisWeek.toFloat() / goal).coerceAtMost(1f) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Text(
-                    statusText(progress),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (progress.isBehind) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (progress.dayStreak > 0 || progress.goalWeekStreak > 0) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (progress.dayStreak > 0) {
-                        AssistChip(
-                            onClick = {},
-                            label = { Text(pluralStringResource(R.plurals.day_streak, progress.dayStreak, progress.dayStreak)) },
-                            leadingIcon = { Icon(Icons.Filled.LocalFireDepartment, contentDescription = null) },
-                        )
-                    }
-                    if (progress.goalWeekStreak > 0) {
-                        AssistChip(
-                            onClick = {},
-                            label = {
-                                Text(pluralStringResource(R.plurals.goal_met_weeks, progress.goalWeekStreak, progress.goalWeekStreak))
-                            },
-                            leadingIcon = { Icon(Icons.Filled.EmojiEvents, contentDescription = null) },
-                        )
-                    }
-                }
-            }
+            if (goal == null) NoGoal(progress.sessionsThisWeek) else GoalStatus(progress, goal)
+            Streaks(progress)
         }
     }
+}
+
+@Composable
+private fun NoGoal(sessionsThisWeek: Int) {
+    Text(sessionsText(sessionsThisWeek), style = MaterialTheme.typography.headlineSmall)
+    Text(
+        stringResource(R.string.weekly_goal_prompt),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun GoalStatus(progress: WeeklyProgress, goal: Int) {
+    Text(pluralStringResource(R.plurals.sessions_of_goal, goal, progress.sessionsThisWeek, goal), style = MaterialTheme.typography.headlineSmall)
+    LinearProgressIndicator(
+        progress = { (progress.sessionsThisWeek.toFloat() / goal).coerceAtMost(1f) },
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Text(
+        statusText(progress),
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (progress.isBehind) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** The day and goal-week streaks, when there are any. */
+@Composable
+private fun Streaks(progress: WeeklyProgress) {
+    if (progress.dayStreak <= 0 && progress.goalWeekStreak <= 0) return
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        StreakChip(R.plurals.day_streak, progress.dayStreak, Icons.Filled.LocalFireDepartment)
+        StreakChip(R.plurals.goal_met_weeks, progress.goalWeekStreak, Icons.Filled.EmojiEvents)
+    }
+}
+
+@Composable
+private fun StreakChip(@PluralsRes label: Int, count: Int, icon: ImageVector) {
+    if (count <= 0) return
+    AssistChip(
+        onClick = {},
+        label = { Text(pluralStringResource(label, count, count)) },
+        leadingIcon = { Icon(icon, contentDescription = null) },
+    )
 }
 
 @Composable

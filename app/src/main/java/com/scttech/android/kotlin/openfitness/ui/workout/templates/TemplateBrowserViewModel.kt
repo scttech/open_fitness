@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlin.time.Duration.Companion.seconds
 
 sealed interface TemplateBrowserUiState {
     data object Loading : TemplateBrowserUiState
@@ -77,7 +79,7 @@ class TemplateBrowserViewModel @Inject constructor(
         }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
+            started = SharingStarted.WhileSubscribed(5.seconds),
             initialValue = TemplateBrowserUiState.Loading,
         )
 

@@ -12,6 +12,11 @@ import com.scttech.android.kotlin.openfitness.domain.model.Workout
 import com.scttech.android.kotlin.openfitness.domain.running.Fitness
 import com.scttech.android.kotlin.openfitness.domain.running.HistorySuggestion
 import com.scttech.android.kotlin.openfitness.domain.running.PlanResult
+import com.scttech.android.kotlin.openfitness.domain.running.RunActivity
+import com.scttech.android.kotlin.openfitness.domain.running.RunDraft
+import com.scttech.android.kotlin.openfitness.domain.running.RunType
+import com.scttech.android.kotlin.openfitness.domain.running.draftOf
+import com.scttech.android.kotlin.openfitness.domain.running.editedWorkout
 import com.scttech.android.kotlin.openfitness.domain.running.RunHistory
 import com.scttech.android.kotlin.openfitness.domain.running.RunSetup
 import com.scttech.android.kotlin.openfitness.domain.running.RunWorkout
@@ -23,6 +28,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -35,6 +42,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlin.time.Duration.Companion.seconds
 
 sealed interface RunPlanUiState {
     data object Loading : RunPlanUiState
@@ -55,8 +64,13 @@ sealed interface RunPlanUiState {
         val paces: TrainingPaces,
         val today: LocalDate,
         val workouts: List<Workout>,
+        /** The runs actually done, from Garmin. */
+        val activities: List<RunActivity>,
     ) : RunPlanUiState
 }
+
+/** A planned run being changed. [initial] is the draft as it was opened. */
+data class RunEdit(val workout: RunWorkout, val initial: RunDraft, val draft: RunDraft)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -79,7 +93,7 @@ class RunPlanViewModel @Inject constructor(
         editing,
     ) { plan, workouts, activities, form ->
         if (plan != null && form == null) {
-            RunPlanUiState.Plan(plan, TrainingPaces.from(plan.setup.fitness, plan.setup.goalSeconds, plan.setup.goalDistance), today, workouts)
+            RunPlanUiState.Plan(plan, TrainingPaces.from(plan.setup.fitness, plan.setup.goalSeconds, plan.setup.goalDistance), today, workouts, activities)
         } else {
             val typed = form ?: RunSetupForm.blank(today)
             // A chosen workout may have been deleted since.
@@ -95,7 +109,7 @@ class RunPlanViewModel @Inject constructor(
                 history = RunHistory.suggest(activities, today),
             )
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RunPlanUiState.Loading)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), RunPlanUiState.Loading)
 
     fun updateForm(form: RunSetupForm) {
         editing.value = form
@@ -143,6 +157,48 @@ class RunPlanViewModel @Inject constructor(
             val profileId = profileRepository.currentProfileId.filterNotNull().first()
             runPlanRepository.savePlan(profileId, setup, runs, from)
             editing.value = null
+        }
+    }
+
+    private val runEdit = MutableStateFlow<RunEdit?>(null)
+    val editedRun: StateFlow<RunEdit?> = runEdit.asStateFlow()
+
+    fun openRun(workout: RunWorkout) {
+        val state = uiState.value as? RunPlanUiState.Plan ?: return
+        val draft = draftOf(workout, state.paces.easy.middle)
+        runEdit.value = RunEdit(workout, draft, draft)
+    }
+
+    /** Another type starts from that type's usual answers; going back to the first restores the run's. */
+    fun setRunType(type: RunType) {
+        val state = uiState.value as? RunPlanUiState.Plan ?: return
+        runEdit.update {
+            when {
+                it == null || it.draft.type == type -> it
+                type == it.initial.type -> it.copy(draft = it.initial)
+                else -> it.copy(draft = RunDraft.of(type, state.paces))
+            }
+        }
+    }
+
+    fun setRunDraft(draft: RunDraft) {
+        runEdit.update { it?.copy(draft = draft) }
+    }
+
+    fun closeRun() {
+        runEdit.value = null
+    }
+
+    fun saveRun(describe: (RunWorkout, Int) -> Pair<String, String>) {
+        val state = uiState.value as? RunPlanUiState.Plan ?: return
+        val edit = runEdit.value ?: return
+        val changed = editedWorkout(edit.workout, edit.initial, edit.draft, state.plan.setup, state.paces)
+        runEdit.value = null
+        if (changed == edit.workout) return
+        val (title, notes) = describe(changed, state.paces.easy.middle)
+        viewModelScope.launch {
+            val profileId = profileRepository.currentProfileId.filterNotNull().first()
+            runPlanRepository.updateRun(profileId, ScheduledRun(changed, title, notes))
         }
     }
 

@@ -153,7 +153,7 @@ class RunningPlanGeneratorTest {
         val types = plan(setup(days = 5)).workouts.map { it.type }.toSet()
         val expected = RunType.entries - setOf(RunType.GOAL_RUN, RunType.STRENGTH, RunType.MOBILITY) -
             // Offered as single workouts only, or in shorter-distance plans.
-            setOf(RunType.STRIDES, RunType.HILL_SPRINTS, RunType.LADDER, RunType.TRACK_5K, RunType.FOUR_TWO_FOUR, RunType.BURSTS)
+            setOf(RunType.STRIDES, RunType.HILL_SPRINTS, RunType.LADDER, RunType.TRACK_5K, RunType.FOUR_TWO_FOUR, RunType.BURSTS, RunType.OUT_AND_BACK)
         assertEquals(expected.toSet(), types)
     }
 

@@ -54,6 +54,8 @@ import com.scttech.android.kotlin.openfitness.ui.common.asString
 import com.scttech.android.kotlin.openfitness.ui.common.timer.PhaseTimerDisplay
 import com.scttech.android.kotlin.openfitness.ui.common.timer.TimerColorPrefs
 import com.scttech.android.kotlin.openfitness.ui.common.timer.TimerPhaseKind
+import com.scttech.android.kotlin.openfitness.domain.model.PerformedSet
+import com.scttech.android.kotlin.openfitness.domain.model.WeightUnit
 
 @Composable
 internal fun ActiveSessionRoute(
@@ -417,56 +419,66 @@ private fun SetLoggingSessionContent(
             Text(stringResource(R.string.set_of_total, state.loggedSets.size + 1, totalSets), style = MaterialTheme.typography.labelLarge)
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
-                value = state.repsInput,
-                onValueChange = actions.onRepsInputChange,
-                label = { Text(stringResource(R.string.reps)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.weight(1f),
-                singleLine = true,
-            )
-            OutlinedTextField(
-                value = state.weightInput,
-                onValueChange = actions.onWeightInputChange,
-                label = { Text(stringResource(R.string.weight_optional, weightUnit.label)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.weight(1f),
-                singleLine = true,
-            )
-        }
-
-        Button(onClick = actions.onLogSet, modifier = Modifier.fillMaxWidth()) {
-            Text(
-                if (totalSets != null && state.loggedSets.size + 1 >= totalSets) {
-                    stringResource(R.string.log_final_set)
-                } else {
-                    stringResource(R.string.log_set_number, state.loggedSets.size + 1)
-                },
-            )
-        }
+        SetEntryFields(state, actions)
 
         Text(stringResource(R.string.logged_sets), style = MaterialTheme.typography.titleLarge)
         LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(state.loggedSets) { set ->
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(stringResource(R.string.set_number, set.setIndex + 1))
-                        val reps = set.reps?.let { pluralStringResource(R.plurals.reps_count, it, it) }
-                        val weight = set.weightKg?.let { weightUnit.format(it) }
-                        Text(
-                            when {
-                                reps != null && weight != null -> stringResource(R.string.dot_separated, reps, weight)
-                                else -> reps ?: weight.orEmpty()
-                            },
-                        )
-                    }
-                }
-            }
+            items(state.loggedSets) { set -> LoggedSetRow(set, weightUnit) }
         }
 
         OutlinedButton(onClick = actions.onFinish, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.finish_session))
+        }
+    }
+}
+
+@Composable
+private fun SetEntryFields(state: ActiveSessionUiState.SetLoggingSession, actions: SetLoggingActions) {
+    val totalSets = state.totalSets
+    val weightUnit = LocalWeightUnit.current
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+            value = state.repsInput,
+            onValueChange = actions.onRepsInputChange,
+            label = { Text(stringResource(R.string.reps)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.weight(1f),
+            singleLine = true,
+        )
+        OutlinedTextField(
+            value = state.weightInput,
+            onValueChange = actions.onWeightInputChange,
+            label = { Text(stringResource(R.string.weight_optional, weightUnit.label)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.weight(1f),
+            singleLine = true,
+        )
+    }
+
+    Button(onClick = actions.onLogSet, modifier = Modifier.fillMaxWidth()) {
+        Text(
+            if (totalSets != null && state.loggedSets.size + 1 >= totalSets) {
+                stringResource(R.string.log_final_set)
+            } else {
+                stringResource(R.string.log_set_number, state.loggedSets.size + 1)
+            },
+        )
+    }
+}
+
+@Composable
+private fun LoggedSetRow(set: PerformedSet, weightUnit: WeightUnit) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(stringResource(R.string.set_number, set.setIndex + 1))
+            val reps = set.reps?.let { pluralStringResource(R.plurals.reps_count, it, it) }
+            val weight = set.weightKg?.let { weightUnit.format(it) }
+            Text(
+                when {
+                    reps != null && weight != null -> stringResource(R.string.dot_separated, reps, weight)
+                    else -> reps ?: weight.orEmpty()
+                },
+            )
         }
     }
 }

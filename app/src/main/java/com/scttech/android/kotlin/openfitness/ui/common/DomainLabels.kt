@@ -27,35 +27,39 @@ import com.scttech.android.kotlin.openfitness.domain.record.RecordKind
 // Display text for domain types. The domain layer holds no user-facing text; these map each value to its
 // string resource, so screens, notifications and the widget all show the same, translatable label.
 
+private val exerciseCategoryLabelResTable = mapOf(
+    ExerciseCategory.CHEST to R.string.exercise_category_chest,
+    ExerciseCategory.BACK to R.string.exercise_category_back,
+    ExerciseCategory.SHOULDERS to R.string.exercise_category_shoulders,
+    ExerciseCategory.ARMS to R.string.exercise_category_arms,
+    ExerciseCategory.LEGS to R.string.exercise_category_legs,
+    ExerciseCategory.CORE to R.string.exercise_category_core,
+    ExerciseCategory.FULL_BODY to R.string.exercise_category_full_body,
+    ExerciseCategory.CARDIO to R.string.exercise_category_cardio,
+    ExerciseCategory.MOBILITY to R.string.exercise_category_mobility,
+    ExerciseCategory.MARTIAL_ARTS to R.string.exercise_category_martial_arts,
+)
+
 @get:StringRes
 val ExerciseCategory.labelRes: Int
-    get() = when (this) {
-        ExerciseCategory.CHEST -> R.string.exercise_category_chest
-        ExerciseCategory.BACK -> R.string.exercise_category_back
-        ExerciseCategory.SHOULDERS -> R.string.exercise_category_shoulders
-        ExerciseCategory.ARMS -> R.string.exercise_category_arms
-        ExerciseCategory.LEGS -> R.string.exercise_category_legs
-        ExerciseCategory.CORE -> R.string.exercise_category_core
-        ExerciseCategory.FULL_BODY -> R.string.exercise_category_full_body
-        ExerciseCategory.CARDIO -> R.string.exercise_category_cardio
-        ExerciseCategory.MOBILITY -> R.string.exercise_category_mobility
-        ExerciseCategory.MARTIAL_ARTS -> R.string.exercise_category_martial_arts
-    }
+    get() = exerciseCategoryLabelResTable.getValue(this)
+
+private val exerciseEquipmentLabelResTable = mapOf(
+    ExerciseEquipment.BODYWEIGHT to R.string.equipment_bodyweight,
+    ExerciseEquipment.BARBELL to R.string.equipment_barbell,
+    ExerciseEquipment.DUMBBELL to R.string.equipment_dumbbell,
+    ExerciseEquipment.KETTLEBELL to R.string.equipment_kettlebell,
+    ExerciseEquipment.MACE to R.string.equipment_mace,
+    ExerciseEquipment.MACHINE to R.string.equipment_machine,
+    ExerciseEquipment.BAND to R.string.equipment_band,
+    ExerciseEquipment.GRAPPLING_DUMMY to R.string.equipment_grappling_dummy,
+    ExerciseEquipment.CARDIO_MACHINE to R.string.equipment_cardio_machine,
+    ExerciseEquipment.OTHER to R.string.equipment_other,
+)
 
 @get:StringRes
 val ExerciseEquipment.labelRes: Int
-    get() = when (this) {
-        ExerciseEquipment.BODYWEIGHT -> R.string.equipment_bodyweight
-        ExerciseEquipment.BARBELL -> R.string.equipment_barbell
-        ExerciseEquipment.DUMBBELL -> R.string.equipment_dumbbell
-        ExerciseEquipment.KETTLEBELL -> R.string.equipment_kettlebell
-        ExerciseEquipment.MACE -> R.string.equipment_mace
-        ExerciseEquipment.MACHINE -> R.string.equipment_machine
-        ExerciseEquipment.BAND -> R.string.equipment_band
-        ExerciseEquipment.GRAPPLING_DUMMY -> R.string.equipment_grappling_dummy
-        ExerciseEquipment.CARDIO_MACHINE -> R.string.equipment_cardio_machine
-        ExerciseEquipment.OTHER -> R.string.equipment_other
-    }
+    get() = exerciseEquipmentLabelResTable.getValue(this)
 
 @get:StringRes
 val BadgeCategory.labelRes: Int
@@ -65,67 +69,111 @@ val BadgeCategory.labelRes: Int
         BadgeCategory.BODY -> R.string.badge_category_body
         BadgeCategory.STREAKS -> R.string.badge_category_streaks
         BadgeCategory.RECORDS -> R.string.badge_category_records
+        BadgeCategory.RUNNING_BESTS -> R.string.badge_category_running_bests
+        BadgeCategory.RUNNING_CONSISTENCY -> R.string.badge_category_running_consistency
+        BadgeCategory.RUNNING_TRAINING -> R.string.badge_category_running_training
+        BadgeCategory.RUNNING_DISTANCE -> R.string.badge_category_running_distance
     }
+
+private val badgeLabelResTable = mapOf(
+    Badge.FIRST_WORKOUT to R.string.badge_first_workout,
+    Badge.WORKOUTS_10 to R.string.badge_workouts_10,
+    Badge.WORKOUTS_25 to R.string.badge_workouts_25,
+    Badge.WORKOUTS_50 to R.string.badge_workouts_50,
+    Badge.WORKOUTS_100 to R.string.badge_workouts_100,
+    Badge.STYLE_SAMPLER to R.string.badge_style_sampler,
+    Badge.FIRST_PROGRAM to R.string.badge_first_program,
+    Badge.FIRST_TEST to R.string.badge_first_test,
+    Badge.FIRST_PROGRAM_SESSION to R.string.badge_first_program_session,
+    Badge.PROGRAM_SESSIONS_10 to R.string.badge_program_sessions_10,
+    Badge.PROGRAM_SESSIONS_25 to R.string.badge_program_sessions_25,
+    Badge.PROGRAM_COMPLETE_1 to R.string.badge_program_complete_1,
+    Badge.PROGRAM_COMPLETE_3 to R.string.badge_program_complete_3,
+    Badge.FIRST_WEIGHT_ENTRY to R.string.badge_first_weight_entry,
+    Badge.FIRST_BLOOD_PRESSURE_ENTRY to R.string.badge_first_blood_pressure_entry,
+    Badge.BLOOD_PRESSURE_DAYS_7 to R.string.badge_blood_pressure_days_7,
+    Badge.BLOOD_PRESSURE_DAYS_30 to R.string.badge_blood_pressure_days_30,
+    Badge.DAY_STREAK_3 to R.string.badge_day_streak_3,
+    Badge.DAY_STREAK_7 to R.string.badge_day_streak_7,
+    Badge.WEEK_STREAK_4 to R.string.badge_week_streak_4,
+    Badge.WEEK_STREAK_8 to R.string.badge_week_streak_8,
+    Badge.WEEK_STREAK_12 to R.string.badge_week_streak_12,
+    Badge.FIRST_PERSONAL_RECORD to R.string.badge_first_personal_record,
+    Badge.PERSONAL_RECORDS_10 to R.string.badge_personal_records_10,
+    Badge.PERSONAL_RECORDS_25 to R.string.badge_personal_records_25,
+    Badge.FASTEST_MILE to R.string.badge_fastest_mile,
+    Badge.FASTEST_FIVE_K to R.string.badge_fastest_five_k,
+    Badge.FASTEST_TEN_K to R.string.badge_fastest_ten_k,
+    Badge.FASTEST_HALF_MARATHON to R.string.badge_fastest_half_marathon,
+    Badge.FASTEST_MARATHON to R.string.badge_fastest_marathon,
+    Badge.RUN_WEEK_STREAK_4 to R.string.badge_run_week_streak_4,
+    Badge.RUN_WEEK_STREAK_12 to R.string.badge_run_week_streak_12,
+    Badge.RUN_WEEK_STREAK_26 to R.string.badge_run_week_streak_26,
+    Badge.FIRST_RUN to R.string.badge_first_run,
+    Badge.RUNS_10 to R.string.badge_runs_10,
+    Badge.RUNS_50 to R.string.badge_runs_50,
+    Badge.RUNS_100 to R.string.badge_runs_100,
+    Badge.RUN_MILES_50 to R.string.badge_run_miles_50,
+    Badge.RUN_MILES_100 to R.string.badge_run_miles_100,
+    Badge.RUN_MILES_500 to R.string.badge_run_miles_500,
+    Badge.RUN_MILES_1000 to R.string.badge_run_miles_1000,
+    Badge.LONG_RUN_10 to R.string.badge_long_run_10,
+    Badge.LONG_RUN_20 to R.string.badge_long_run_20,
+)
 
 @get:StringRes
 val Badge.labelRes: Int
-    get() = when (this) {
-        Badge.FIRST_WORKOUT -> R.string.badge_first_workout
-        Badge.WORKOUTS_10 -> R.string.badge_workouts_10
-        Badge.WORKOUTS_25 -> R.string.badge_workouts_25
-        Badge.WORKOUTS_50 -> R.string.badge_workouts_50
-        Badge.WORKOUTS_100 -> R.string.badge_workouts_100
-        Badge.STYLE_SAMPLER -> R.string.badge_style_sampler
-        Badge.FIRST_PROGRAM -> R.string.badge_first_program
-        Badge.FIRST_TEST -> R.string.badge_first_test
-        Badge.FIRST_PROGRAM_SESSION -> R.string.badge_first_program_session
-        Badge.PROGRAM_SESSIONS_10 -> R.string.badge_program_sessions_10
-        Badge.PROGRAM_SESSIONS_25 -> R.string.badge_program_sessions_25
-        Badge.PROGRAM_COMPLETE_1 -> R.string.badge_program_complete_1
-        Badge.PROGRAM_COMPLETE_3 -> R.string.badge_program_complete_3
-        Badge.FIRST_WEIGHT_ENTRY -> R.string.badge_first_weight_entry
-        Badge.FIRST_BLOOD_PRESSURE_ENTRY -> R.string.badge_first_blood_pressure_entry
-        Badge.BLOOD_PRESSURE_DAYS_7 -> R.string.badge_blood_pressure_days_7
-        Badge.BLOOD_PRESSURE_DAYS_30 -> R.string.badge_blood_pressure_days_30
-        Badge.DAY_STREAK_3 -> R.string.badge_day_streak_3
-        Badge.DAY_STREAK_7 -> R.string.badge_day_streak_7
-        Badge.WEEK_STREAK_4 -> R.string.badge_week_streak_4
-        Badge.WEEK_STREAK_8 -> R.string.badge_week_streak_8
-        Badge.WEEK_STREAK_12 -> R.string.badge_week_streak_12
-        Badge.FIRST_PERSONAL_RECORD -> R.string.badge_first_personal_record
-        Badge.PERSONAL_RECORDS_10 -> R.string.badge_personal_records_10
-        Badge.PERSONAL_RECORDS_25 -> R.string.badge_personal_records_25
-    }
+    get() = badgeLabelResTable.getValue(this)
+
+private val badgeDescriptionResTable = mapOf(
+    Badge.FIRST_WORKOUT to R.string.badge_first_workout_description,
+    Badge.WORKOUTS_10 to R.string.badge_workouts_10_description,
+    Badge.WORKOUTS_25 to R.string.badge_workouts_25_description,
+    Badge.WORKOUTS_50 to R.string.badge_workouts_50_description,
+    Badge.WORKOUTS_100 to R.string.badge_workouts_100_description,
+    Badge.STYLE_SAMPLER to R.string.badge_style_sampler_description,
+    Badge.FIRST_PROGRAM to R.string.badge_first_program_description,
+    Badge.FIRST_TEST to R.string.badge_first_test_description,
+    Badge.FIRST_PROGRAM_SESSION to R.string.badge_first_program_session_description,
+    Badge.PROGRAM_SESSIONS_10 to R.string.badge_program_sessions_10_description,
+    Badge.PROGRAM_SESSIONS_25 to R.string.badge_program_sessions_25_description,
+    Badge.PROGRAM_COMPLETE_1 to R.string.badge_program_complete_1_description,
+    Badge.PROGRAM_COMPLETE_3 to R.string.badge_program_complete_3_description,
+    Badge.FIRST_WEIGHT_ENTRY to R.string.badge_first_weight_entry_description,
+    Badge.FIRST_BLOOD_PRESSURE_ENTRY to R.string.badge_first_blood_pressure_entry_description,
+    Badge.BLOOD_PRESSURE_DAYS_7 to R.string.badge_blood_pressure_days_7_description,
+    Badge.BLOOD_PRESSURE_DAYS_30 to R.string.badge_blood_pressure_days_30_description,
+    Badge.DAY_STREAK_3 to R.string.badge_day_streak_3_description,
+    Badge.DAY_STREAK_7 to R.string.badge_day_streak_7_description,
+    Badge.WEEK_STREAK_4 to R.string.badge_week_streak_4_description,
+    Badge.WEEK_STREAK_8 to R.string.badge_week_streak_8_description,
+    Badge.WEEK_STREAK_12 to R.string.badge_week_streak_12_description,
+    Badge.FIRST_PERSONAL_RECORD to R.string.badge_first_personal_record_description,
+    Badge.PERSONAL_RECORDS_10 to R.string.badge_personal_records_10_description,
+    Badge.PERSONAL_RECORDS_25 to R.string.badge_personal_records_25_description,
+    Badge.FASTEST_MILE to R.string.badge_fastest_mile_description,
+    Badge.FASTEST_FIVE_K to R.string.badge_fastest_five_k_description,
+    Badge.FASTEST_TEN_K to R.string.badge_fastest_ten_k_description,
+    Badge.FASTEST_HALF_MARATHON to R.string.badge_fastest_half_marathon_description,
+    Badge.FASTEST_MARATHON to R.string.badge_fastest_marathon_description,
+    Badge.RUN_WEEK_STREAK_4 to R.string.badge_run_week_streak_4_description,
+    Badge.RUN_WEEK_STREAK_12 to R.string.badge_run_week_streak_12_description,
+    Badge.RUN_WEEK_STREAK_26 to R.string.badge_run_week_streak_26_description,
+    Badge.FIRST_RUN to R.string.badge_first_run_description,
+    Badge.RUNS_10 to R.string.badge_runs_10_description,
+    Badge.RUNS_50 to R.string.badge_runs_50_description,
+    Badge.RUNS_100 to R.string.badge_runs_100_description,
+    Badge.RUN_MILES_50 to R.string.badge_run_miles_50_description,
+    Badge.RUN_MILES_100 to R.string.badge_run_miles_100_description,
+    Badge.RUN_MILES_500 to R.string.badge_run_miles_500_description,
+    Badge.RUN_MILES_1000 to R.string.badge_run_miles_1000_description,
+    Badge.LONG_RUN_10 to R.string.badge_long_run_10_description,
+    Badge.LONG_RUN_20 to R.string.badge_long_run_20_description,
+)
 
 @get:StringRes
 val Badge.descriptionRes: Int
-    get() = when (this) {
-        Badge.FIRST_WORKOUT -> R.string.badge_first_workout_description
-        Badge.WORKOUTS_10 -> R.string.badge_workouts_10_description
-        Badge.WORKOUTS_25 -> R.string.badge_workouts_25_description
-        Badge.WORKOUTS_50 -> R.string.badge_workouts_50_description
-        Badge.WORKOUTS_100 -> R.string.badge_workouts_100_description
-        Badge.STYLE_SAMPLER -> R.string.badge_style_sampler_description
-        Badge.FIRST_PROGRAM -> R.string.badge_first_program_description
-        Badge.FIRST_TEST -> R.string.badge_first_test_description
-        Badge.FIRST_PROGRAM_SESSION -> R.string.badge_first_program_session_description
-        Badge.PROGRAM_SESSIONS_10 -> R.string.badge_program_sessions_10_description
-        Badge.PROGRAM_SESSIONS_25 -> R.string.badge_program_sessions_25_description
-        Badge.PROGRAM_COMPLETE_1 -> R.string.badge_program_complete_1_description
-        Badge.PROGRAM_COMPLETE_3 -> R.string.badge_program_complete_3_description
-        Badge.FIRST_WEIGHT_ENTRY -> R.string.badge_first_weight_entry_description
-        Badge.FIRST_BLOOD_PRESSURE_ENTRY -> R.string.badge_first_blood_pressure_entry_description
-        Badge.BLOOD_PRESSURE_DAYS_7 -> R.string.badge_blood_pressure_days_7_description
-        Badge.BLOOD_PRESSURE_DAYS_30 -> R.string.badge_blood_pressure_days_30_description
-        Badge.DAY_STREAK_3 -> R.string.badge_day_streak_3_description
-        Badge.DAY_STREAK_7 -> R.string.badge_day_streak_7_description
-        Badge.WEEK_STREAK_4 -> R.string.badge_week_streak_4_description
-        Badge.WEEK_STREAK_8 -> R.string.badge_week_streak_8_description
-        Badge.WEEK_STREAK_12 -> R.string.badge_week_streak_12_description
-        Badge.FIRST_PERSONAL_RECORD -> R.string.badge_first_personal_record_description
-        Badge.PERSONAL_RECORDS_10 -> R.string.badge_personal_records_10_description
-        Badge.PERSONAL_RECORDS_25 -> R.string.badge_personal_records_25_description
-    }
+    get() = badgeDescriptionResTable.getValue(this)
 
 @get:StringRes
 val SpeechCue.labelRes: Int
@@ -161,35 +209,39 @@ val WorkoutStyle.descriptionRes: Int
         WorkoutStyle.FOLLOW_ALONG -> R.string.workout_style_follow_along_description
     }
 
+private val templateCategoryLabelResTable = mapOf(
+    TemplateCategory.BONE_HEALTH to R.string.template_category_bone_health,
+    TemplateCategory.FAT_LOSS to R.string.template_category_fat_loss,
+    TemplateCategory.MUSCLE_GAIN to R.string.template_category_muscle_gain,
+    TemplateCategory.STRENGTH to R.string.template_category_strength,
+    TemplateCategory.CONDITIONING to R.string.template_category_conditioning,
+    TemplateCategory.MARTIAL_ARTS to R.string.template_category_martial_arts,
+    TemplateCategory.MOBILITY to R.string.template_category_mobility,
+    TemplateCategory.BACK_POSTURE to R.string.template_category_back_posture,
+    TemplateCategory.BALANCE_AGING to R.string.template_category_balance_aging,
+    TemplateCategory.GENERAL to R.string.template_category_general,
+)
+
 @get:StringRes
 val TemplateCategory.labelRes: Int
-    get() = when (this) {
-        TemplateCategory.BONE_HEALTH -> R.string.template_category_bone_health
-        TemplateCategory.FAT_LOSS -> R.string.template_category_fat_loss
-        TemplateCategory.MUSCLE_GAIN -> R.string.template_category_muscle_gain
-        TemplateCategory.STRENGTH -> R.string.template_category_strength
-        TemplateCategory.CONDITIONING -> R.string.template_category_conditioning
-        TemplateCategory.MARTIAL_ARTS -> R.string.template_category_martial_arts
-        TemplateCategory.MOBILITY -> R.string.template_category_mobility
-        TemplateCategory.BACK_POSTURE -> R.string.template_category_back_posture
-        TemplateCategory.BALANCE_AGING -> R.string.template_category_balance_aging
-        TemplateCategory.GENERAL -> R.string.template_category_general
-    }
+    get() = templateCategoryLabelResTable.getValue(this)
+
+private val templateCategoryDescriptionResTable = mapOf(
+    TemplateCategory.BONE_HEALTH to R.string.template_category_bone_health_description,
+    TemplateCategory.FAT_LOSS to R.string.template_category_fat_loss_description,
+    TemplateCategory.MUSCLE_GAIN to R.string.template_category_muscle_gain_description,
+    TemplateCategory.STRENGTH to R.string.template_category_strength_description,
+    TemplateCategory.CONDITIONING to R.string.template_category_conditioning_description,
+    TemplateCategory.MARTIAL_ARTS to R.string.template_category_martial_arts_description,
+    TemplateCategory.MOBILITY to R.string.template_category_mobility_description,
+    TemplateCategory.BACK_POSTURE to R.string.template_category_back_posture_description,
+    TemplateCategory.BALANCE_AGING to R.string.template_category_balance_aging_description,
+    TemplateCategory.GENERAL to R.string.template_category_general_description,
+)
 
 @get:StringRes
 val TemplateCategory.descriptionRes: Int
-    get() = when (this) {
-        TemplateCategory.BONE_HEALTH -> R.string.template_category_bone_health_description
-        TemplateCategory.FAT_LOSS -> R.string.template_category_fat_loss_description
-        TemplateCategory.MUSCLE_GAIN -> R.string.template_category_muscle_gain_description
-        TemplateCategory.STRENGTH -> R.string.template_category_strength_description
-        TemplateCategory.CONDITIONING -> R.string.template_category_conditioning_description
-        TemplateCategory.MARTIAL_ARTS -> R.string.template_category_martial_arts_description
-        TemplateCategory.MOBILITY -> R.string.template_category_mobility_description
-        TemplateCategory.BACK_POSTURE -> R.string.template_category_back_posture_description
-        TemplateCategory.BALANCE_AGING -> R.string.template_category_balance_aging_description
-        TemplateCategory.GENERAL -> R.string.template_category_general_description
-    }
+    get() = templateCategoryDescriptionResTable.getValue(this)
 
 @get:StringRes
 val RepStrategy.labelRes: Int

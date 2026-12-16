@@ -61,17 +61,7 @@ fun PhaseTimerDisplay(
         modifier = modifier.fillMaxWidth().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        val exerciseId = phase.exerciseId
-        Text(
-            phase.label.asString().uppercase(currentLocale()),
-            style = MaterialTheme.typography.headlineLarge,
-            color = color,
-            modifier = if (exerciseId != null && onExerciseClick != null) {
-                Modifier.clickable { onExerciseClick(exerciseId) }
-            } else {
-                Modifier
-            },
-        )
+        PhaseTitle(phase, color, onExerciseClick)
         phase.subtitle?.let { subtitle ->
             Spacer(Modifier.height(4.dp))
             Text(subtitle.asString(), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -94,28 +84,53 @@ fun PhaseTimerDisplay(
             modifier = Modifier.fillMaxWidth(),
             color = color,
         )
-        if (comingUpLabel != null) {
-            Spacer(Modifier.height(16.dp))
-            Text(stringResource(R.string.coming_up), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(comingUpLabel, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        ComingUp(comingUpLabel)
         Spacer(Modifier.height(24.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            val runButtonLabel = when {
-                !state.hasStarted -> stringResource(R.string.start)
-                state.isRunning -> stringResource(R.string.pause)
-                else -> stringResource(R.string.resume)
-            }
-            FilledTonalButton(onClick = onPauseResume) {
-                Icon(if (state.isRunning) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(runButtonLabel)
-            }
-            OutlinedButton(onClick = onSkip) {
-                Icon(Icons.Filled.SkipNext, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(skipLabel)
-            }
+        TimerControls(state, onPauseResume, onSkip, skipLabel)
+    }
+}
+
+/** The phase's name, which opens its exercise when it has one. */
+@Composable
+private fun PhaseTitle(phase: TimerPhase, color: Color, onExerciseClick: ((Long) -> Unit)?) {
+    val exerciseId = phase.exerciseId
+    Text(
+        phase.label.asString().uppercase(currentLocale()),
+        style = MaterialTheme.typography.headlineLarge,
+        color = color,
+        modifier = if (exerciseId != null && onExerciseClick != null) {
+            Modifier.clickable { onExerciseClick(exerciseId) }
+        } else {
+            Modifier
+        },
+    )
+}
+
+@Composable
+private fun ComingUp(label: String?) {
+    if (label == null) return
+    Spacer(Modifier.height(16.dp))
+    Text(stringResource(R.string.coming_up), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(label, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+private fun TimerControls(state: PhaseTimerState, onPauseResume: () -> Unit, onSkip: () -> Unit, skipLabel: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        val runButtonLabel = when {
+            !state.hasStarted -> stringResource(R.string.start)
+            state.isRunning -> stringResource(R.string.pause)
+            else -> stringResource(R.string.resume)
+        }
+        FilledTonalButton(onClick = onPauseResume) {
+            Icon(if (state.isRunning) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(runButtonLabel)
+        }
+        OutlinedButton(onClick = onSkip) {
+            Icon(Icons.Filled.SkipNext, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(skipLabel)
         }
     }
 }

@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Redraws the widget whenever what it shows changes while the app is running: a finished session, a schedule edit,
@@ -41,13 +42,13 @@ class TodayWidgetUpdater @Inject constructor(
                     }
                 }
                 .distinctUntilChanged()
-                .debounce(UPDATE_DEBOUNCE_MILLIS)
+                .debounce(UPDATE_DEBOUNCE)
                 .collect { TodayWidget().updateAll(context) }
         }
     }
 
     private companion object {
         /** Saving a session touches several tables in a row; one redraw covers them. */
-        const val UPDATE_DEBOUNCE_MILLIS = 500L
+        val UPDATE_DEBOUNCE = 500.milliseconds
     }
 }

@@ -7,6 +7,7 @@ import com.scttech.android.kotlin.openfitness.domain.running.Effort
 import com.scttech.android.kotlin.openfitness.domain.running.PaceRange
 import com.scttech.android.kotlin.openfitness.domain.running.PlanWarning
 import com.scttech.android.kotlin.openfitness.domain.running.RaceDistance
+import com.scttech.android.kotlin.openfitness.domain.running.RecordDistance
 import com.scttech.android.kotlin.openfitness.domain.running.RunCategory
 import com.scttech.android.kotlin.openfitness.domain.running.RunStep
 import com.scttech.android.kotlin.openfitness.domain.running.RunType
@@ -18,50 +19,59 @@ import java.text.NumberFormat
 private const val FUELING_PRACTICE_MILES = 10.0
 private const val TYPICAL_EASY_PACE = 10 * 60
 
-val RunType.labelRes: Int
-    @StringRes get() = when (this) {
-        RunType.EASY -> R.string.run_type_easy
-        RunType.RECOVERY -> R.string.run_type_recovery
-        RunType.LONG_PROGRESSION -> R.string.run_type_long_progression
-        RunType.LONG_BLOCKS -> R.string.run_type_long_blocks
-        RunType.LONG_RACE_PACE -> R.string.run_type_long_race_pace
-        RunType.HILLS -> R.string.run_type_hills
-        RunType.TIME_TRIAL -> R.string.run_type_time_trial
-        RunType.STRIDES -> R.string.run_type_strides
-        RunType.ONE_ONES -> R.string.run_type_one_ones
-        RunType.GEAR_SHIFT -> R.string.run_type_gear_shift
-        RunType.HILL_SPRINTS -> R.string.run_type_hill_sprints
-        RunType.CRUISE -> R.string.run_type_cruise
-        RunType.LADDER -> R.string.run_type_ladder
-        RunType.TRACK_5K -> R.string.run_type_track_5k
-        RunType.FOUR_TWO_FOUR -> R.string.run_type_four_two_four
-        RunType.BURSTS -> R.string.run_type_bursts
-        RunType.STRENGTH -> R.string.run_type_strength
-        RunType.MOBILITY -> R.string.run_type_mobility
-        RunType.LONG -> R.string.run_type_long
-        RunType.LONG_FAST_FINISH -> R.string.run_type_long_fast_finish
-        RunType.FARTLEK -> R.string.run_type_fartlek
-        RunType.INTERVALS -> R.string.run_type_intervals
-        RunType.TEMPO -> R.string.run_type_tempo
-        RunType.RACE_PACE -> R.string.run_type_race_pace
-        RunType.RACE -> R.string.run_type_race
-        RunType.GOAL_RUN -> R.string.run_type_goal_run
-    }
+private val runTypeLabelResTable = mapOf(
+    RunType.EASY to R.string.run_type_easy,
+    RunType.RECOVERY to R.string.run_type_recovery,
+    RunType.LONG_PROGRESSION to R.string.run_type_long_progression,
+    RunType.LONG_BLOCKS to R.string.run_type_long_blocks,
+    RunType.LONG_RACE_PACE to R.string.run_type_long_race_pace,
+    RunType.HILLS to R.string.run_type_hills,
+    RunType.TIME_TRIAL to R.string.run_type_time_trial,
+    RunType.STRIDES to R.string.run_type_strides,
+    RunType.ONE_ONES to R.string.run_type_one_ones,
+    RunType.GEAR_SHIFT to R.string.run_type_gear_shift,
+    RunType.HILL_SPRINTS to R.string.run_type_hill_sprints,
+    RunType.CRUISE to R.string.run_type_cruise,
+    RunType.LADDER to R.string.run_type_ladder,
+    RunType.TRACK_5K to R.string.run_type_track_5k,
+    RunType.FOUR_TWO_FOUR to R.string.run_type_four_two_four,
+    RunType.BURSTS to R.string.run_type_bursts,
+    RunType.OUT_AND_BACK to R.string.run_type_out_and_back,
+    RunType.STRENGTH to R.string.run_type_strength,
+    RunType.MOBILITY to R.string.run_type_mobility,
+    RunType.LONG to R.string.run_type_long,
+    RunType.LONG_FAST_FINISH to R.string.run_type_long_fast_finish,
+    RunType.FARTLEK to R.string.run_type_fartlek,
+    RunType.INTERVALS to R.string.run_type_intervals,
+    RunType.TEMPO to R.string.run_type_tempo,
+    RunType.RACE_PACE to R.string.run_type_race_pace,
+    RunType.RACE to R.string.run_type_race,
+    RunType.GOAL_RUN to R.string.run_type_goal_run,
+)
 
-/** What a speed workout is for and how to approach it, for the less familiar ones. */
+@get:StringRes
+val RunType.labelRes: Int
+    get() = runTypeLabelResTable.getValue(this)
+
+// What a speed workout is for and how to approach it, for the less familiar ones.
+private val runTypeAboutResTable = mapOf(
+    RunType.STRIDES to R.string.run_about_strides,
+    RunType.ONE_ONES to R.string.run_about_one_ones,
+    RunType.GEAR_SHIFT to R.string.run_about_gear_shift,
+    RunType.HILL_SPRINTS to R.string.run_about_hill_sprints,
+    RunType.TEMPO to R.string.run_about_tempo,
+    RunType.CRUISE to R.string.run_about_cruise,
+    RunType.LONG_FAST_FINISH to R.string.run_about_fast_finish,
+    RunType.LADDER to R.string.run_about_track,
+    RunType.FOUR_TWO_FOUR to R.string.run_about_track,
+    RunType.BURSTS to R.string.run_about_track,
+    RunType.TRACK_5K to R.string.run_about_track_5k,
+    RunType.OUT_AND_BACK to R.string.run_about_out_and_back,
+)
+
+@get:StringRes
 val RunType.aboutRes: Int?
-    @StringRes get() = when (this) {
-        RunType.STRIDES -> R.string.run_about_strides
-        RunType.ONE_ONES -> R.string.run_about_one_ones
-        RunType.GEAR_SHIFT -> R.string.run_about_gear_shift
-        RunType.HILL_SPRINTS -> R.string.run_about_hill_sprints
-        RunType.TEMPO -> R.string.run_about_tempo
-        RunType.CRUISE -> R.string.run_about_cruise
-        RunType.LONG_FAST_FINISH -> R.string.run_about_fast_finish
-        RunType.LADDER, RunType.FOUR_TWO_FOUR, RunType.BURSTS -> R.string.run_about_track
-        RunType.TRACK_5K -> R.string.run_about_track_5k
-        else -> null
-    }
+    get() = runTypeAboutResTable[this]
 
 private val Effort.labelRes: Int
     @StringRes get() = when (this) {
@@ -90,6 +100,15 @@ val RunCategory.aboutRes: Int
         RunCategory.CAPACITY -> R.string.run_group_capacity_about
         RunCategory.SPEED -> R.string.run_group_speed_about
         RunCategory.STRENGTH -> R.string.run_group_strength_about
+    }
+
+val RecordDistance.labelRes: Int
+    @StringRes get() = when (this) {
+        RecordDistance.MILE -> R.string.race_mile
+        RecordDistance.FIVE_K -> R.string.race_5k
+        RecordDistance.TEN_K -> R.string.race_10k
+        RecordDistance.HALF_MARATHON -> R.string.race_half
+        RecordDistance.MARATHON -> R.string.race_marathon
     }
 
 val RaceDistance.labelRes: Int
@@ -123,26 +142,33 @@ fun Resources.runTitle(workout: RunWorkout, easyPace: Int): String = getString(
 )
 
 private fun Resources.stepText(step: RunStep): String {
+    val amount = stepAmount(step)
+    // A walk break reads as one, rather than as a recovery walked, and needs nothing after it.
+    if (step.kind == StepKind.RECOVER && step.effort == Effort.WALK) return getString(R.string.run_step_walk, amount)
+    return withTarget(stepLabel(step, amount), step)
+}
+
+private fun Resources.stepAmount(step: RunStep): String {
     val miles = step.miles
     val meters = step.meters
-    val amount = when {
+    return when {
         miles != null -> getString(R.string.run_step_miles, formatMiles(miles))
         meters != null -> getString(R.string.run_step_meters, meters)
         else -> getString(R.string.run_step_time, RunSetupForm.formatTime(step.seconds ?: 0))
     }
-    val labelled = when (step.kind) {
-        StepKind.WARMUP -> getString(R.string.run_step_warm_up, amount)
-        StepKind.RUN -> amount
-        // A walk break reads as one, rather than as a recovery walked.
-        StepKind.RECOVER -> if (step.effort == Effort.WALK) {
-            return getString(R.string.run_step_walk, amount)
-        } else {
-            getString(R.string.run_step_recover, amount)
-        }
-        StepKind.COOLDOWN -> getString(R.string.run_step_cool_down, amount)
-        StepKind.STRIDE -> getString(R.string.run_step_stride, step.seconds.toString())
-        StepKind.HILL -> getString(R.string.run_step_hill, step.seconds.toString())
-    }
+}
+
+private fun Resources.stepLabel(step: RunStep, amount: String): String = when (step.kind) {
+    StepKind.WARMUP -> getString(R.string.run_step_warm_up, amount)
+    StepKind.RUN -> amount
+    StepKind.RECOVER -> getString(R.string.run_step_recover, amount)
+    StepKind.COOLDOWN -> getString(R.string.run_step_cool_down, amount)
+    StepKind.STRIDE -> getString(R.string.run_step_stride, step.seconds.toString())
+    StepKind.HILL -> getString(R.string.run_step_hill, step.seconds.toString())
+}
+
+/** [labelled] with what to hold the step to: heart rate, pace or effort. */
+private fun Resources.withTarget(labelled: String, step: RunStep): String {
     val pace = step.pace
     val effort = step.effort
     val heart = step.heartRate

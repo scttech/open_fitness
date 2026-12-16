@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Drives a sequence of countdown [TimerPhase]s one second at a time - pausable and skippable.
@@ -81,7 +82,7 @@ class PhaseTimerController(
     private fun runTicker() {
         job = scope.launch {
             while (true) {
-                delay(1_000)
+                delay(1.seconds)
                 val current = _state.value
                 if (!current.isRunning) return@launch
                 val remaining = current.secondsRemaining - 1

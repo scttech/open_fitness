@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlin.time.Duration.Companion.seconds
 
 /** Holds the library's exercise -> clip lookup for the screens that run a workout. */
 @HiltViewModel
@@ -27,11 +29,11 @@ class ExerciseAnimationViewModel @Inject constructor(
 
     val clips: StateFlow<ExerciseClips> = exerciseRepository.observeExercises()
         .map { ExerciseClips(it) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ExerciseClips.Empty)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), ExerciseClips.Empty)
 
     /** Null until the setting has been read, so a session the user turned this off for never flashes the figure. */
     val enabled: StateFlow<Boolean?> = profileRepository.sessionAnimationsEnabled
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
 }
 
 /**

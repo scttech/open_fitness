@@ -21,6 +21,8 @@ import kotlinx.datetime.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import javax.inject.Inject
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlin.time.Duration.Companion.seconds
 
 sealed interface ProgramDetailUiState {
     data object Loading : ProgramDetailUiState
@@ -48,7 +50,7 @@ class ProgramDetailViewModel @Inject constructor(
     }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
+            started = SharingStarted.WhileSubscribed(5.seconds),
             initialValue = ProgramDetailUiState.Loading,
         )
 

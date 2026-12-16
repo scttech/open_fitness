@@ -137,48 +137,62 @@ sealed interface StyleFormFields {
 }
 
 fun StyleFormFields.toStyleConfig(unit: WeightUnit = WeightUnit.KG): WorkoutStyleConfig = when (this) {
-    is StyleFormFields.TabataFields -> WorkoutStyleConfig.Tabata(
-        workSeconds = workSeconds.toIntOrNull() ?: 20,
-        restSeconds = restSeconds.toIntOrNull() ?: 10,
-        roundsPerCycle = roundsPerCycle.toIntOrNull() ?: 8,
-        cycles = cycles.toIntOrNull() ?: 1,
-        restBetweenCyclesSeconds = restBetweenCyclesSeconds.toIntOrNull() ?: 60,
-        countdownSoundEnabled = countdownSoundEnabled,
-    )
-    is StyleFormFields.GtgFields -> WorkoutStyleConfig.GreaseTheGroove(
-        exerciseName = exerciseName,
-        repsPerSet = repsPerSet.toIntOrNull() ?: 5,
-        targetSetsPerDay = targetSetsPerDay.toIntOrNull() ?: 10,
-        minRestMinutesBetweenSets = minRestMinutesBetweenSets.toIntOrNull() ?: 30,
-    )
-    is StyleFormFields.PyramidFields -> WorkoutStyleConfig.Pyramid(
-        direction = direction,
-        startReps = startReps.toIntOrNull() ?: 2,
-        stepReps = stepReps.toIntOrNull() ?: 2,
-        peakReps = peakReps.toIntOrNull() ?: 10,
-        restSeconds = restSeconds.toIntOrNull() ?: 60,
-    )
-    is StyleFormFields.DensityFields -> WorkoutStyleConfig.Density(
-        durationMinutes = durationMinutes.toIntOrNull() ?: 15,
-        targetRounds = targetRounds.toIntOrNull(),
-    )
-    is StyleFormFields.StepLoadingFields -> WorkoutStyleConfig.StepLoading(
-        startWeightKg = startWeight.toDoubleOrNull()?.let(unit::toKg) ?: 20.0,
-        stepWeightKg = stepWeight.toDoubleOrNull()?.let(unit::toKg) ?: 5.0,
-        setCount = setCount.toIntOrNull() ?: 5,
-        repsPerSet = repsPerSet.toIntOrNull() ?: 5,
-        deloadEverySessions = deloadEverySessions.toIntOrNull(),
-        restSeconds = restSeconds.toIntOrNull() ?: 60,
-    )
-    is StyleFormFields.EmomFields -> WorkoutStyleConfig.Emom(
-        repGoal = repGoal.toIntOrNull() ?: 10,
-        rounds = rounds.toIntOrNull() ?: 3,
-        restBetweenRoundsSeconds = restBetweenRoundsSeconds.toIntOrNull() ?: 60,
-    )
-    is StyleFormFields.FollowAlongFields -> WorkoutStyleConfig.FollowAlong(
-        defaultRestSeconds = defaultRestSeconds.toIntOrNull() ?: 15,
-    )
+    is StyleFormFields.TabataFields -> toConfig()
+    is StyleFormFields.GtgFields -> toConfig()
+    is StyleFormFields.PyramidFields -> toConfig()
+    is StyleFormFields.DensityFields -> toConfig()
+    is StyleFormFields.StepLoadingFields -> toConfig(unit)
+    is StyleFormFields.EmomFields -> toConfig()
+    is StyleFormFields.FollowAlongFields -> toConfig()
 }
+
+private fun StyleFormFields.TabataFields.toConfig() = WorkoutStyleConfig.Tabata(
+    workSeconds = workSeconds.toIntOrNull() ?: 20,
+    restSeconds = restSeconds.toIntOrNull() ?: 10,
+    roundsPerCycle = roundsPerCycle.toIntOrNull() ?: 8,
+    cycles = cycles.toIntOrNull() ?: 1,
+    restBetweenCyclesSeconds = restBetweenCyclesSeconds.toIntOrNull() ?: 60,
+    countdownSoundEnabled = countdownSoundEnabled,
+)
+
+private fun StyleFormFields.GtgFields.toConfig() = WorkoutStyleConfig.GreaseTheGroove(
+    exerciseName = exerciseName,
+    repsPerSet = repsPerSet.toIntOrNull() ?: 5,
+    targetSetsPerDay = targetSetsPerDay.toIntOrNull() ?: 10,
+    minRestMinutesBetweenSets = minRestMinutesBetweenSets.toIntOrNull() ?: 30,
+)
+
+private fun StyleFormFields.PyramidFields.toConfig() = WorkoutStyleConfig.Pyramid(
+    direction = direction,
+    startReps = startReps.toIntOrNull() ?: 2,
+    stepReps = stepReps.toIntOrNull() ?: 2,
+    peakReps = peakReps.toIntOrNull() ?: 10,
+    restSeconds = restSeconds.toIntOrNull() ?: 60,
+)
+
+private fun StyleFormFields.DensityFields.toConfig() = WorkoutStyleConfig.Density(
+    durationMinutes = durationMinutes.toIntOrNull() ?: 15,
+    targetRounds = targetRounds.toIntOrNull(),
+)
+
+private fun StyleFormFields.StepLoadingFields.toConfig(unit: WeightUnit) = WorkoutStyleConfig.StepLoading(
+    startWeightKg = startWeight.toDoubleOrNull()?.let(unit::toKg) ?: 20.0,
+    stepWeightKg = stepWeight.toDoubleOrNull()?.let(unit::toKg) ?: 5.0,
+    setCount = setCount.toIntOrNull() ?: 5,
+    repsPerSet = repsPerSet.toIntOrNull() ?: 5,
+    deloadEverySessions = deloadEverySessions.toIntOrNull(),
+    restSeconds = restSeconds.toIntOrNull() ?: 60,
+)
+
+private fun StyleFormFields.EmomFields.toConfig() = WorkoutStyleConfig.Emom(
+    repGoal = repGoal.toIntOrNull() ?: 10,
+    rounds = rounds.toIntOrNull() ?: 3,
+    restBetweenRoundsSeconds = restBetweenRoundsSeconds.toIntOrNull() ?: 60,
+)
+
+private fun StyleFormFields.FollowAlongFields.toConfig() = WorkoutStyleConfig.FollowAlong(
+    defaultRestSeconds = defaultRestSeconds.toIntOrNull() ?: 15,
+)
 
 /** Applies a library-picked exercise to the styles that target a single named exercise. */
 fun StyleFormFields.withPickedExercise(name: String, exerciseId: Long?): StyleFormFields = when (this) {
@@ -199,15 +213,11 @@ fun StyleFormFields.toExercises(
     circuitExercises: List<CircuitExerciseField>,
     unit: WeightUnit = WeightUnit.KG,
 ): List<WorkoutExercise> = when (this) {
-    is StyleFormFields.TabataFields -> circuitExercises.mapIndexed { i, ex ->
-        WorkoutExercise(order = i, name = ex.name, exerciseId = ex.exerciseId)
-    }
-    is StyleFormFields.DensityFields -> circuitExercises.mapIndexed { i, ex ->
-        WorkoutExercise(order = i, name = ex.name, exerciseId = ex.exerciseId)
-    }
-    is StyleFormFields.EmomFields -> circuitExercises.mapIndexed { i, ex ->
-        WorkoutExercise(order = i, name = ex.name, exerciseId = ex.exerciseId)
-    }
+    // The styles made of a circuit of exercises.
+    is StyleFormFields.TabataFields, is StyleFormFields.DensityFields, is StyleFormFields.EmomFields ->
+        circuitExercises.mapIndexed { i, ex ->
+            WorkoutExercise(order = i, name = ex.name, exerciseId = ex.exerciseId)
+        }
     is StyleFormFields.GtgFields -> listOf(
         WorkoutExercise(order = 0, name = exerciseName, exerciseId = exerciseId, targetReps = repsPerSet.toIntOrNull()),
     )

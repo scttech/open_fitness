@@ -18,7 +18,9 @@ import com.scttech.android.kotlin.openfitness.domain.running.RunWorkout
 import com.scttech.android.kotlin.openfitness.domain.running.runsForWatch as selectRunsForWatch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.builtins.ListSerializer
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -33,14 +35,33 @@ class RunPlanRepositoryImpl @Inject constructor(
     private val blocks = ListSerializer(RunBlock.serializer())
 
     override fun observePlan(profileId: Long): Flow<RunPlan?> =
-        combine(runPlanDao.observePlan(profileId), runPlanDao.observeWorkouts(profileId)) { plan, workouts ->
+        combine(
+            runPlanDao.observePlan(profileId),
+            runPlanDao.observeWorkouts(profileId),
+            scheduleDao.observeEventsForProfile(profileId),
+        ) { plan, workouts, events ->
             plan?.let {
+                val days = events.associate { event -> event.id to event.dateEpochDay }
                 RunPlan(
                     setup = entityJson.decodeFromString(RunSetup.serializer(), it.setupJson),
                     workouts = workouts.map { entity -> entity.toDomain() },
+                    movedDates = workouts.mapNotNull { entity ->
+                        days[entity.eventId]?.takeIf { day -> day != entity.dateEpochDay }
+                            ?.let { day -> entity.eventId to LocalDate.fromEpochDays(day.toInt()) }
+                    }.toMap(),
                 )
             }
+        }.distinctUntilChanged()
+
+    override suspend fun markRunDone(profileId: Long, eventId: Long, date: LocalDate, startedAt: LocalDateTime) {
+        database.withTransaction {
+            val workout = runPlanDao.getWorkouts(profileId).firstOrNull { it.eventId == eventId }
+            if (workout == null || workout.loggedRun == startedAt.toString()) return@withTransaction
+            val event = scheduleDao.getEvent(eventId)?.asDomainModel() ?: return@withTransaction
+            scheduleDao.update(event.copy(completedDates = event.completedDates + date).asEntity())
+            runPlanDao.setLoggedRun(workout.id, startedAt.toString())
         }
+    }
 
     override suspend fun savePlan(profileId: Long, setup: RunSetup, runs: List<ScheduledRun>, today: LocalDate) {
         database.withTransaction {
@@ -67,6 +88,15 @@ class RunPlanRepositoryImpl @Inject constructor(
                     ),
                 )
             }
+        }
+    }
+
+    override suspend fun updateRun(profileId: Long, run: ScheduledRun) {
+        val workout = run.workout
+        database.withTransaction {
+            runPlanDao.updateWorkout(profileId, workout.eventId, workout.type.name, entityJson.encodeToString(blocks, workout.blocks))
+            // The entry may have been taken off the calendar; the plan still keeps the change.
+            scheduleDao.getEvent(workout.eventId)?.let { scheduleDao.update(it.copy(title = run.title, notes = run.notes)) }
         }
     }
 
@@ -99,5 +129,6 @@ class RunPlanRepositoryImpl @Inject constructor(
         // Plans saved before other distances were supported call race pace "marathon pace".
         type = RunType.valueOf(if (type == "MARATHON_PACE") RunType.RACE_PACE.name else type),
         blocks = entityJson.decodeFromString(blocks, blocksJson),
+        eventId = eventId,
     )
 }

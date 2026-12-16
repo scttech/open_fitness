@@ -210,63 +210,91 @@ internal fun exerciseLine(
 @ReadOnlyComposable
 internal fun styleSummary(workout: Workout, unit: WeightUnit): String {
     val parts: List<String> = when (val config = workout.styleConfig) {
-        is WorkoutStyleConfig.Tabata -> buildList {
-            add(
-                stringResource(
-                    R.string.tabata_summary,
-                    config.workSeconds,
-                    config.restSeconds,
-                    pluralStringResource(R.plurals.rounds_count, config.roundsPerCycle, config.roundsPerCycle),
-                ),
-            )
-            if (config.roundsPerCycle > 1) add(stringResource(R.string.tabata_between_rounds, config.restBetweenCyclesSeconds))
-            if (config.cycles > 1) add(pluralStringResource(R.plurals.cycles_count, config.cycles, config.cycles))
-            if (config.countdownSoundEnabled) add(stringResource(R.string.countdown_sound))
-        }
-        is WorkoutStyleConfig.GreaseTheGroove -> listOf(
-            stringResource(
-                R.string.gtg_summary,
-                pluralStringResource(R.plurals.reps_count, config.repsPerSet, config.repsPerSet),
-                pluralStringResource(R.plurals.sets_per_day, config.targetSetsPerDay, config.targetSetsPerDay),
-                pluralStringResource(R.plurals.minutes_count, config.minRestMinutesBetweenSets, config.minRestMinutesBetweenSets),
-                pluralStringResource(R.plurals.reps_per_day, config.dailyTargetReps, config.dailyTargetReps),
-            ),
-        )
-        is WorkoutStyleConfig.Pyramid -> listOf(
-            stringResource(R.string.pyramid_summary, stringResource(config.direction.labelRes), config.repScheme().joinToString("-")),
-        )
-        is WorkoutStyleConfig.Density -> listOfNotNull(
-            pluralStringResource(R.plurals.density_summary, config.durationMinutes, config.durationMinutes),
-            config.targetRounds?.let { stringResource(R.string.density_target, pluralStringResource(R.plurals.rounds_count, it, it)) },
-        )
-        is WorkoutStyleConfig.StepLoading -> listOfNotNull(
-            stringResource(
-                R.string.step_loading_summary,
-                pluralStringResource(R.plurals.sets_count, config.setCount, config.setCount),
-                pluralStringResource(R.plurals.reps_count, config.repsPerSet, config.repsPerSet),
-                unit.format(config.startWeightKg),
-                unit.format(config.stepWeightKg),
-            ),
-            config.deloadEverySessions?.let { pluralStringResource(R.plurals.deload_every, it, it) },
-        )
-        is WorkoutStyleConfig.Emom -> listOf(
-            stringResource(
-                R.string.emom_summary,
-                pluralStringResource(R.plurals.rounds_count, config.rounds, config.rounds),
-                pluralStringResource(R.plurals.reps_count, config.repGoal, config.repGoal),
-                config.restBetweenRoundsSeconds,
-            ),
-        )
-        is WorkoutStyleConfig.FollowAlong -> {
-            val workCount = workout.exercises.count { !it.isRest }
-            val restCount = workout.exercises.count { it.isRest }
-            val totalMinutes = (workout.exercises.sumOf { it.targetDurationSeconds ?: 0 } + 59) / 60
-            listOfNotNull(
-                pluralStringResource(R.plurals.exercises_count, workCount, workCount),
-                if (restCount > 0) pluralStringResource(R.plurals.rest_breaks_count, restCount, restCount) else null,
-                stringResource(R.string.approx_minutes_total, totalMinutes),
-            )
-        }
+        is WorkoutStyleConfig.Tabata -> tabataSummary(config)
+        is WorkoutStyleConfig.GreaseTheGroove -> greaseTheGrooveSummary(config)
+        is WorkoutStyleConfig.Pyramid -> pyramidSummary(config)
+        is WorkoutStyleConfig.Density -> densitySummary(config)
+        is WorkoutStyleConfig.StepLoading -> stepLoadingSummary(config, unit)
+        is WorkoutStyleConfig.Emom -> emomSummary(config)
+        is WorkoutStyleConfig.FollowAlong -> followAlongSummary(workout)
     }
     return parts.joinToString(stringResource(R.string.list_separator))
+}
+
+@Composable
+@ReadOnlyComposable
+private fun tabataSummary(config: WorkoutStyleConfig.Tabata): List<String> = buildList {
+    add(
+        stringResource(
+            R.string.tabata_summary,
+            config.workSeconds,
+            config.restSeconds,
+            pluralStringResource(R.plurals.rounds_count, config.roundsPerCycle, config.roundsPerCycle),
+        ),
+    )
+    if (config.roundsPerCycle > 1) add(stringResource(R.string.tabata_between_rounds, config.restBetweenCyclesSeconds))
+    if (config.cycles > 1) add(pluralStringResource(R.plurals.cycles_count, config.cycles, config.cycles))
+    if (config.countdownSoundEnabled) add(stringResource(R.string.countdown_sound))
+}
+
+@Composable
+@ReadOnlyComposable
+private fun greaseTheGrooveSummary(config: WorkoutStyleConfig.GreaseTheGroove): List<String> = listOf(
+    stringResource(
+        R.string.gtg_summary,
+        pluralStringResource(R.plurals.reps_count, config.repsPerSet, config.repsPerSet),
+        pluralStringResource(R.plurals.sets_per_day, config.targetSetsPerDay, config.targetSetsPerDay),
+        pluralStringResource(R.plurals.minutes_count, config.minRestMinutesBetweenSets, config.minRestMinutesBetweenSets),
+        pluralStringResource(R.plurals.reps_per_day, config.dailyTargetReps, config.dailyTargetReps),
+    ),
+)
+
+@Composable
+@ReadOnlyComposable
+private fun pyramidSummary(config: WorkoutStyleConfig.Pyramid): List<String> = listOf(
+    stringResource(R.string.pyramid_summary, stringResource(config.direction.labelRes), config.repScheme().joinToString("-")),
+)
+
+@Composable
+@ReadOnlyComposable
+private fun densitySummary(config: WorkoutStyleConfig.Density): List<String> = listOfNotNull(
+    pluralStringResource(R.plurals.density_summary, config.durationMinutes, config.durationMinutes),
+    config.targetRounds?.let { stringResource(R.string.density_target, pluralStringResource(R.plurals.rounds_count, it, it)) },
+)
+
+@Composable
+@ReadOnlyComposable
+private fun stepLoadingSummary(config: WorkoutStyleConfig.StepLoading, unit: WeightUnit): List<String> = listOfNotNull(
+    stringResource(
+        R.string.step_loading_summary,
+        pluralStringResource(R.plurals.sets_count, config.setCount, config.setCount),
+        pluralStringResource(R.plurals.reps_count, config.repsPerSet, config.repsPerSet),
+        unit.format(config.startWeightKg),
+        unit.format(config.stepWeightKg),
+    ),
+    config.deloadEverySessions?.let { pluralStringResource(R.plurals.deload_every, it, it) },
+)
+
+@Composable
+@ReadOnlyComposable
+private fun emomSummary(config: WorkoutStyleConfig.Emom): List<String> = listOf(
+    stringResource(
+        R.string.emom_summary,
+        pluralStringResource(R.plurals.rounds_count, config.rounds, config.rounds),
+        pluralStringResource(R.plurals.reps_count, config.repGoal, config.repGoal),
+        config.restBetweenRoundsSeconds,
+    ),
+)
+
+@Composable
+@ReadOnlyComposable
+private fun followAlongSummary(workout: Workout): List<String> {
+    val workCount = workout.exercises.count { !it.isRest }
+    val restCount = workout.exercises.count { it.isRest }
+    val totalMinutes = (workout.exercises.sumOf { it.targetDurationSeconds ?: 0 } + 59) / 60
+    return listOfNotNull(
+        pluralStringResource(R.plurals.exercises_count, workCount, workCount),
+        if (restCount > 0) pluralStringResource(R.plurals.rest_breaks_count, restCount, restCount) else null,
+        stringResource(R.string.approx_minutes_total, totalMinutes),
+    )
 }

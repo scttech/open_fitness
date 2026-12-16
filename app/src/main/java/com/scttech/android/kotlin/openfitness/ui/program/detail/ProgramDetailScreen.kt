@@ -45,6 +45,7 @@ import com.scttech.android.kotlin.openfitness.ui.common.formatted
 import com.scttech.android.kotlin.openfitness.ui.common.labelRes
 import com.scttech.android.kotlin.openfitness.ui.common.localDate
 import com.scttech.android.kotlin.openfitness.ui.common.unitRes
+import com.scttech.android.kotlin.openfitness.domain.model.Program
 
 @Composable
 internal fun ProgramDetailRoute(
@@ -115,96 +116,15 @@ internal fun ProgramDetailScreen(
         when (uiState) {
             ProgramDetailUiState.Loading -> FullScreenLoading(Modifier.padding(padding))
             ProgramDetailUiState.NotFound -> FullScreenLoading(Modifier.padding(padding))
-            is ProgramDetailUiState.Success -> {
-                val program = uiState.program
-                Column(
-                    modifier = Modifier
-                        .padding(padding)
-                        .verticalScroll(rememberScrollState())
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Text(program.name, style = MaterialTheme.typography.headlineSmall)
-                    Text(
-                        stringResource(R.string.program_goal_summary, program.goalType.amount(program.goalTarget), program.exerciseName),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-
-                    HorizontalDivider()
-
-                    Text(stringResource(R.string.current_prescription), style = MaterialTheme.typography.titleLarge)
-                    Text(
-                        stringResource(program.config.repStrategyConfig.strategy.labelRes),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    val prescription = program.currentPrescription
-                    if (prescription != null) {
-                        Text(
-                            stringResource(
-                                R.string.training_max,
-                                program.goalType.amount(prescription.trainingMax),
-                                prescription.basedOnTestResult,
-                            ),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                        prescription.sets.forEach { set ->
-                            Text(
-                                if (set.isAmrap) {
-                                    stringResource(R.string.set_target_amrap, set.setIndex + 1, set.targetValue, stringResource(program.goalType.unitRes))
-                                } else {
-                                    stringResource(R.string.set_target, set.setIndex + 1, program.goalType.amount(set.targetValue))
-                                },
-                            )
-                        }
-                    } else {
-                        Text(
-                            stringResource(R.string.record_first_test_prompt),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-
-                    HorizontalDivider()
-
-                    Text(stringResource(R.string.testing), style = MaterialTheme.typography.titleLarge)
-                    val weeks = program.config.retestEveryWeeks
-                    val testDay = program.config.weekSchedule.testDay
-                    val retest = if (testDay != null) {
-                        pluralStringResource(R.plurals.retest_every_on, weeks, weeks, testDay.displayName())
-                    } else {
-                        pluralStringResource(R.plurals.retest_every, weeks, weeks)
-                    }
-                    val nextDue = program.nextTestDueAt?.localDate()?.formatted()
-                    Text(
-                        if (nextDue != null) stringResource(R.string.retest_next_due, retest, nextDue) else retest,
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-
-                    if (uiState.tests.isNotEmpty()) {
-                        Text(stringResource(R.string.test_history), style = MaterialTheme.typography.titleMedium)
-                        uiState.tests.forEach { test -> TestRow(test, program.goalType) }
-                    }
-
-                    Button(
-                        onClick = { if (uiState.isRestDayToday) showRestDayWarning = true else onStartSession(program.id) },
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = prescription != null,
-                    ) {
-                        Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                        Text(stringResource(R.string.start_session))
-                    }
-                    OutlinedButton(onClick = { onRecordTest(program.id) }, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Filled.Timeline, contentDescription = null)
-                        Text(stringResource(R.string.record_a_test))
-                    }
-                    OutlinedButton(onClick = { onHistoryClick(program.id) }, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Filled.BarChart, contentDescription = null)
-                        Text(stringResource(R.string.history))
-                    }
-                }
-            }
+            is ProgramDetailUiState.Success -> ProgramDetailContent(
+                uiState,
+                onStartSession = {
+                    if (uiState.isRestDayToday) showRestDayWarning = true else onStartSession(uiState.program.id)
+                },
+                onRecordTest = { onRecordTest(uiState.program.id) },
+                onHistoryClick = { onHistoryClick(uiState.program.id) },
+                modifier = Modifier.padding(padding),
+            )
         }
     }
 
@@ -232,6 +152,119 @@ internal fun ProgramDetailScreen(
             },
             onDismiss = { showRestDayWarning = false },
         )
+    }
+}
+
+@Composable
+private fun ProgramDetailContent(
+    uiState: ProgramDetailUiState.Success,
+    onStartSession: () -> Unit,
+    onRecordTest: () -> Unit,
+    onHistoryClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val program = uiState.program
+    val prescription = program.currentPrescription
+    Column(
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(program.name, style = MaterialTheme.typography.headlineSmall)
+        Text(
+            stringResource(R.string.program_goal_summary, program.goalType.amount(program.goalTarget), program.exerciseName),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        HorizontalDivider()
+
+        PrescriptionSection(program)
+
+        HorizontalDivider()
+
+        TestingSection(program, uiState.tests)
+
+        ProgramActions(prescription != null, onStartSession, onRecordTest, onHistoryClick)
+    }
+}
+
+@Composable
+private fun PrescriptionSection(program: Program) {
+    Text(stringResource(R.string.current_prescription), style = MaterialTheme.typography.titleLarge)
+    Text(
+        stringResource(program.config.repStrategyConfig.strategy.labelRes),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    val prescription = program.currentPrescription
+    if (prescription != null) {
+        Text(
+            stringResource(
+                R.string.training_max,
+                program.goalType.amount(prescription.trainingMax),
+                prescription.basedOnTestResult,
+            ),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        prescription.sets.forEach { set ->
+            Text(
+                if (set.isAmrap) {
+                    stringResource(R.string.set_target_amrap, set.setIndex + 1, set.targetValue, stringResource(program.goalType.unitRes))
+                } else {
+                    stringResource(R.string.set_target, set.setIndex + 1, program.goalType.amount(set.targetValue))
+                },
+            )
+        }
+    } else {
+        Text(
+            stringResource(R.string.record_first_test_prompt),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun TestingSection(program: Program, tests: List<ProgramTest>) {
+    Text(stringResource(R.string.testing), style = MaterialTheme.typography.titleLarge)
+    val weeks = program.config.retestEveryWeeks
+    val testDay = program.config.weekSchedule.testDay
+    val retest = if (testDay != null) {
+        pluralStringResource(R.plurals.retest_every_on, weeks, weeks, testDay.displayName())
+    } else {
+        pluralStringResource(R.plurals.retest_every, weeks, weeks)
+    }
+    val nextDue = program.nextTestDueAt?.localDate()?.formatted()
+    Text(
+        if (nextDue != null) stringResource(R.string.retest_next_due, retest, nextDue) else retest,
+        style = MaterialTheme.typography.bodyLarge,
+    )
+
+    if (tests.isNotEmpty()) {
+        Text(stringResource(R.string.test_history), style = MaterialTheme.typography.titleMedium)
+        tests.forEach { test -> TestRow(test, program.goalType) }
+    }
+}
+
+@Composable
+private fun ProgramActions(canStart: Boolean, onStartSession: () -> Unit, onRecordTest: () -> Unit, onHistoryClick: () -> Unit) {
+    Button(
+        onClick = onStartSession,
+        modifier = Modifier.fillMaxWidth(),
+        enabled = canStart,
+    ) {
+        Icon(Icons.Filled.PlayArrow, contentDescription = null)
+        Text(stringResource(R.string.start_session))
+    }
+    OutlinedButton(onClick = onRecordTest, modifier = Modifier.fillMaxWidth()) {
+        Icon(Icons.Filled.Timeline, contentDescription = null)
+        Text(stringResource(R.string.record_a_test))
+    }
+    OutlinedButton(onClick = onHistoryClick, modifier = Modifier.fillMaxWidth()) {
+        Icon(Icons.Filled.BarChart, contentDescription = null)
+        Text(stringResource(R.string.history))
     }
 }
 

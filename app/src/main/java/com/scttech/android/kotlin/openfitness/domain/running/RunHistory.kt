@@ -33,8 +33,6 @@ data class MonthRunning(
 /** How many recent runs stayed easy by heart rate. */
 data class EasyRuns(val easy: Int, val total: Int, val ceiling: Int)
 
-data class BestTime(val distance: RaceDistance, val seconds: Int, val date: LocalDate)
-
 data class RunningStats(
     val runs: Int,
     val totalMiles: Double,
@@ -42,8 +40,7 @@ data class RunningStats(
     val recentWeeklyMiles: Double,
     /** In the last year. */
     val longestMiles: Double,
-    /** Fastest whole runs of each race distance. */
-    val bests: List<BestTime>,
+    val bests: Map<RecordDistance, RunBest>,
     val weeks: List<WeekMiles>,
     val months: List<MonthRunning>,
     /** Null without heart rate data. */
@@ -119,17 +116,12 @@ object RunHistory {
                     metersPerBeat = metersPerBeat(runs),
                 )
             }
-        val bests = RaceDistance.entries.mapNotNull { distance ->
-            activities.filter { raceDistanceOf(it) == distance }
-                .minByOrNull { it.seconds }
-                ?.let { BestTime(distance, it.seconds, it.startedAt.date) }
-        }
         return RunningStats(
             runs = activities.size,
             totalMiles = activities.sumOf { it.miles },
             recentWeeklyMiles = activities.since(today, 4).sumOf { it.miles } / 4,
             longestMiles = activities.filter { it.startedAt.date > yearAgo }.maxOfOrNull { it.miles } ?: 0.0,
-            bests = bests,
+            bests = runRecords(activities),
             weeks = weeks,
             months = months,
             maxHeartRate = max,
@@ -146,9 +138,8 @@ object RunHistory {
         return if (beats > 0) measured.sumOf { it.miles } * METERS_PER_MILE / beats else null
     }
 
-    /** A watch rarely measures a course exactly, and tends to read long. */
     private fun raceDistanceOf(run: RunActivity): RaceDistance? =
-        RaceDistance.entries.firstOrNull { run.miles >= it.miles * 0.99 && run.miles <= it.miles * 1.04 }
+        RaceDistance.entries.firstOrNull { isRunOfDistance(run.miles, it.miles) }
 
     private fun List<RunActivity>.since(today: LocalDate, weeks: Int): List<RunActivity> {
         val from = today.minus(weeks, DateTimeUnit.WEEK)

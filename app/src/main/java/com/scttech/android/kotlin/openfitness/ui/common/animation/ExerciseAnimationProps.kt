@@ -32,6 +32,22 @@ private val BENCH_CLIPS = setOf(
     "sittostand", "inclinepushup", "declinepushup",
 )
 
+private fun String.containsAny(vararg parts: String) = parts.any { it in this }
+
+private fun isInclineBench(name: String) = name.startsWith("inclinedumbbell") || name.startsWith("inclinebarbell")
+
+/** When each prop shows, by the clip's lower-case name. */
+private val PROP_RULES: Map<AnimationProp, (String) -> Boolean> = mapOf(
+    AnimationProp.KETTLEBELL to { name -> name.containsAny("kettlebell", "kbswing", "goblet") },
+    AnimationProp.MACE to { name -> "mace" in name },
+    AnimationProp.GRAPPLING_DUMMY to { name -> name.startsWith("dummy") },
+    AnimationProp.PULLUP_BAR to { name -> name.containsAny("pullup", "chinup", "hangingleg") },
+    AnimationProp.BARBELL to { name -> name.containsAny("barbell", "closegrip") || name in BARBELL_CLIPS },
+    AnimationProp.DUMBBELLS to { name -> "dumbbell" in name || name in DUMBBELL_CLIPS },
+    AnimationProp.INCLINE_BENCH to ::isInclineBench,
+    AnimationProp.BENCH to { name -> ("benchpress" in name && !isInclineBench(name)) || name in BENCH_CLIPS },
+)
+
 /**
  * The GLB holds every prop at once and animates each from its own bone, so a clip shows only the
  * props it uses by hiding the rest. Clip names carry the equipment, which keeps this mostly free of a
@@ -39,17 +55,9 @@ private val BENCH_CLIPS = setOf(
  * that do not say so in their name are listed above. Machine clips (`LatPulldown`, `RowErg`, …) use no props:
  * the machine is not modelled.
  */
-fun propsFor(animationName: String): Set<AnimationProp> = buildSet {
+fun propsFor(animationName: String): Set<AnimationProp> {
     val name = animationName.lowercase()
-    if ("kettlebell" in name || "kbswing" in name || "goblet" in name) add(AnimationProp.KETTLEBELL)
-    if ("mace" in name) add(AnimationProp.MACE)
-    if (name.startsWith("dummy")) add(AnimationProp.GRAPPLING_DUMMY)
-    if ("pullup" in name || "chinup" in name || "hangingleg" in name) add(AnimationProp.PULLUP_BAR)
-    if ("barbell" in name || "closegrip" in name || name in BARBELL_CLIPS) add(AnimationProp.BARBELL)
-    if ("dumbbell" in name || name in DUMBBELL_CLIPS) add(AnimationProp.DUMBBELLS)
-    val incline = name.startsWith("inclinedumbbell") || name.startsWith("inclinebarbell")
-    if (incline) add(AnimationProp.INCLINE_BENCH)
-    if (("benchpress" in name && !incline) || name in BENCH_CLIPS) add(AnimationProp.BENCH)
+    return PROP_RULES.filterValues { shows -> shows(name) }.keys
 }
 
 /**

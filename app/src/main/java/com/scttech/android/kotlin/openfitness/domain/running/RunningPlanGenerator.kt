@@ -103,25 +103,29 @@ object RunningPlanGenerator {
         val weeks = volume(setup, paces, total)
         val peakLong = weeks.maxOf { it.longMiles }
 
-        // The time trial goes in the lighter week nearest the middle of the build, on fresh legs.
-        val build = total - profile.taperWeeks
-        val trialWeek = weeks.filter { it.index < build && it.isStepBack }.minByOrNull { abs(it.index - build / 2) }?.index
-            ?: (build / 2)
+        val trialWeek = trialWeek(weeks, total - profile.taperWeeks)
 
         val workouts = weeks.flatMap { week ->
             weekWorkouts(setup, paces, week, total, trialWeek, firstMonday.plus(week.index, DateTimeUnit.WEEK))
         }.filter { it.date >= setup.startDate && it.date <= setup.raceDate }.sortedBy { it.date }
 
-        val goal = setup.goalSeconds
-        val warnings = buildList {
-            if (setup.weeklyMiles < profile.lowBase) add(PlanWarning.LOW_BASE)
-            if (total < profile.shortPlan) add(PlanWarning.SHORT_PLAN)
-            if (peakLong < profile.shortLongRun) add(PlanWarning.SHORT_LONG_RUN)
-            if (goal != null && goal < paces.predictedRaceSeconds * 0.95) add(PlanWarning.AMBITIOUS_GOAL)
-            val quality = runDays(setup).quality
-            if (quality == 1 || quality == 6) add(PlanWarning.BACK_TO_BACK)
-        }
+        val warnings = warnings(setup, paces, total, peakLong)
         return PlanResult.Success(finished(workouts, setup, paces), paces, total, peakLong, warnings)
+    }
+
+    /** The time trial goes in the lighter week nearest the middle of the build, on fresh legs. */
+    private fun trialWeek(weeks: List<Week>, build: Int): Int =
+        weeks.filter { it.index < build && it.isStepBack }.minByOrNull { abs(it.index - build / 2) }?.index ?: (build / 2)
+
+    private fun warnings(setup: RunSetup, paces: TrainingPaces, total: Int, peakLong: Double): List<PlanWarning> = buildList {
+        val profile = setup.goalDistance.profile
+        val goal = setup.goalSeconds
+        if (setup.weeklyMiles < profile.lowBase) add(PlanWarning.LOW_BASE)
+        if (total < profile.shortPlan) add(PlanWarning.SHORT_PLAN)
+        if (peakLong < profile.shortLongRun) add(PlanWarning.SHORT_LONG_RUN)
+        if (goal != null && goal < paces.predictedRaceSeconds * 0.95) add(PlanWarning.AMBITIOUS_GOAL)
+        val quality = runDays(setup).quality
+        if (quality == 1 || quality == 6) add(PlanWarning.BACK_TO_BACK)
     }
 
     /** Lays the runner's heart rate and run-walk choices over the plan's runs. */
@@ -171,16 +175,19 @@ object RunningPlanGenerator {
                 full++
             }
         }
-        // Lighter weeks between the build and race week.
-        when (profile.taperWeeks) {
-            3 -> {
-                weeks += Week(build, half(lastLong * 0.65), lastVolume * 0.75, isStepBack = false)
-                weeks += Week(build + 1, half(min(lastLong * 0.5, 10.0)), lastVolume * 0.55, isStepBack = false)
-            }
-            2 -> weeks += Week(build, half(lastLong * 0.6), lastVolume * 0.65, isStepBack = false)
-        }
+        weeks += taperWeeks(profile.taperWeeks, build, lastLong, lastVolume)
         weeks += Week(total - 1, 0.0, lastVolume * 0.3, isStepBack = false)
         return weeks
+    }
+
+    /** Lighter weeks between the build and race week. */
+    private fun taperWeeks(count: Int, build: Int, lastLong: Double, lastVolume: Double): List<Week> = when (count) {
+        3 -> listOf(
+            Week(build, half(lastLong * 0.65), lastVolume * 0.75, isStepBack = false),
+            Week(build + 1, half(min(lastLong * 0.5, 10.0)), lastVolume * 0.55, isStepBack = false),
+        )
+        2 -> listOf(Week(build, half(lastLong * 0.6), lastVolume * 0.65, isStepBack = false))
+        else -> emptyList()
     }
 
     private fun weekWorkouts(
@@ -202,49 +209,72 @@ object RunningPlanGenerator {
         val hardLong = setup.goalDistance >= RaceDistance.HALF_MARATHON && specific && !week.isStepBack &&
             !isTrialWeek && week.index % 2 == 0
         val quality = if (isTrialWeek) timeTrial(setup.goalDistance, paces) else {
-            quality(setup.goalDistance, paces, week, total, hardLong, setup.includeHills)
+            QualityPlan(setup.goalDistance, paces, week, total).session(hardLong, setup.includeHills)
         }
         val qualityWorkout = RunWorkout(dateAt(qualityOffset), number, quality.first, quality.second)
 
-        if (isRaceWeek) {
-            // Short, gentle running, then nothing the day before the race.
-            val lastRunDay = setup.raceDate.plus(-2, DateTimeUnit.DAY)
-            val before = buildList {
-                add(qualityWorkout)
-                val gentle = if (setup.goalDistance == RaceDistance.FIVE_K) 2.0 else 3.0
-                easyOffsets.filter { it != 1 }.forEach { add(easy(dateAt(it), number, gentle, paces)) }
-            }.filter { it.date <= lastRunDay }
-            val race = RunStep(StepKind.RUN, miles = setup.goalDistance.miles, pace = paces.race)
-            return before + RunWorkout(
-                setup.raceDate, number, if (setup.hasRaceDate) RunType.RACE else RunType.GOAL_RUN, listOf(RunBlock(listOf(race))),
-            )
-        }
+        if (isRaceWeek) return raceWeek(setup, paces, number, qualityWorkout, easyOffsets, ::dateAt)
 
         val long = longRun(dateAt(0), week, total, setup.goalDistance, hardLong, paces)
+        val recovery = recoveryRun(setup, paces, number, easyOffsets, ::dateAt)
+        val easyRuns = easyRuns(setup, paces, week, listOf(qualityWorkout) + listOfNotNull(recovery), easyOffsets, ::dateAt)
+        return listOf(long, qualityWorkout) + listOfNotNull(recovery) + easyRuns +
+            crossTraining(setup, number, total, listOf(0, qualityOffset) + easyOffsets, ::dateAt)
+    }
 
-        // The day after the long run, when it is a running day, is very short and very easy.
-        val recovery = easyOffsets.firstOrNull { it == 1 }?.let {
-            val miles = if (setup.weeklyMiles >= 30) 3.0 else 2.0
-            val pace = PaceRange(paces.easy.slow, paces.easy.slow + 30)
-            RunWorkout(
-                dateAt(it), number, RunType.RECOVERY,
-                listOf(RunBlock(listOf(RunStep(StepKind.RUN, miles = miles, pace = pace)))),
-            )
-        }
+    /** Short, gentle running, then nothing the day before the race. */
+    private fun raceWeek(
+        setup: RunSetup,
+        paces: TrainingPaces,
+        number: Int,
+        qualityWorkout: RunWorkout,
+        easyOffsets: List<Int>,
+        dateAt: (Int) -> LocalDate,
+    ): List<RunWorkout> {
+        val lastRunDay = setup.raceDate.plus(-2, DateTimeUnit.DAY)
+        val gentle = if (setup.goalDistance == RaceDistance.FIVE_K) 2.0 else 3.0
+        val others = easyOffsets.filter { it != 1 }.map { easy(dateAt(it), number, gentle, paces) }
+        val before = (listOf(qualityWorkout) + others).filter { it.date <= lastRunDay }
+        val race = RunStep(StepKind.RUN, miles = setup.goalDistance.miles, pace = paces.race)
+        val type = if (setup.hasRaceDate) RunType.RACE else RunType.GOAL_RUN
+        return before + RunWorkout(setup.raceDate, number, type, listOf(RunBlock(listOf(race))))
+    }
+
+    /** The day after the long run, when it is a running day, is very short and very easy. */
+    private fun recoveryRun(
+        setup: RunSetup,
+        paces: TrainingPaces,
+        number: Int,
+        easyOffsets: List<Int>,
+        dateAt: (Int) -> LocalDate,
+    ): RunWorkout? {
+        if (1 !in easyOffsets) return null
+        val miles = if (setup.weeklyMiles >= 30) 3.0 else 2.0
+        val pace = PaceRange(paces.easy.slow, paces.easy.slow + 30)
+        val run = RunStep(StepKind.RUN, miles = miles, pace = pace)
+        return RunWorkout(dateAt(1), number, RunType.RECOVERY, listOf(RunBlock(listOf(run))))
+    }
+
+    /** The other easy runs, sharing what the long run and [others] leave of the week's distance. */
+    private fun easyRuns(
+        setup: RunSetup,
+        paces: TrainingPaces,
+        week: Week,
+        others: List<RunWorkout>,
+        easyOffsets: List<Int>,
+        dateAt: (Int) -> LocalDate,
+    ): List<RunWorkout> {
         val plainOffsets = easyOffsets.filter { it != 1 }
-        val remaining = week.totalMiles - week.longMiles - qualityWorkout.estimatedMiles(paces.easy.middle) -
-            (recovery?.estimatedMiles(paces.easy.middle) ?: 0.0)
+        val remaining = others.fold(week.totalMiles - week.longMiles) { left, run -> left - run.estimatedMiles(paces.easy.middle) }
         val shortest = if (setup.weeklyMiles >= 15) 3.0 else 2.0
         // With no other easy day there is nothing to share the remaining distance between.
         val share = if (plainOffsets.isEmpty()) 0.0 else remaining / plainOffsets.size
         val easyMiles = half(share.coerceIn(shortest, max(shortest, min(10.0, week.longMiles * 0.75))))
         // Strides go on one easy run a week, or two when there are three or more to choose from.
         val stridedRuns = if (plainOffsets.size >= 3) 2 else 1
-        val easyRuns = plainOffsets.mapIndexed { index, offset ->
-            easy(dateAt(offset), number, easyMiles, paces, strides = index < stridedRuns && !week.isStepBack)
+        return plainOffsets.mapIndexed { index, offset ->
+            easy(dateAt(offset), week.index + 1, easyMiles, paces, strides = index < stridedRuns && !week.isStepBack)
         }
-        return listOf(long, qualityWorkout) + listOfNotNull(recovery) + easyRuns +
-            crossTraining(setup, number, total, listOf(0, qualityOffset) + easyOffsets, ::dateAt)
     }
 
     /** Which days the runs other than the long one fall on, counted in days after the long run. */
@@ -385,39 +415,80 @@ object RunningPlanGenerator {
     }
 
     /** The week's harder workout: speed play first, then intervals and tempo, then race pace. */
-    private fun quality(
-        distance: RaceDistance,
-        paces: TrainingPaces,
-        week: Week,
-        total: Int,
-        hardLong: Boolean,
-        includeHills: Boolean,
-    ): Pair<RunType, List<RunBlock>> {
-        val profile = distance.profile
-        val build = total - profile.taperWeeks
-        val progress = (week.index.toDouble() / (build - 1)).coerceIn(0.0, 1.0)
-        val isShort = distance < RaceDistance.HALF_MARATHON
+    private class QualityPlan(
+        private val distance: RaceDistance,
+        private val paces: TrainingPaces,
+        private val week: Week,
+        private val total: Int,
+    ) {
+        private val profile = distance.profile
+        private val build = total - profile.taperWeeks
+        private val progress = (week.index.toDouble() / (build - 1)).coerceIn(0.0, 1.0)
+        private val isShort = distance < RaceDistance.HALF_MARATHON
 
-        fun fartlek(times: Int) = RunType.FARTLEK to sandwich(
+        fun session(hardLong: Boolean, includeHills: Boolean): Pair<RunType, List<RunBlock>> = when {
+            total - week.index == 1 -> racePace(if (isShort) 1.0 else 2.0)
+            week.index >= build -> taper()
+            week.isStepBack -> fartlek(6)
+            week.index >= total - profile.specificWeeks -> specific(hardLong)
+            progress < 0.33 -> early(includeHills)
+            else -> middle()
+        }
+
+        private fun taper() =
+            if (total - week.index == 2) tempo(2.0) else racePace(half(min(5.0, max(3.0, week.totalMiles * 0.3))))
+
+        private fun specific(hardLong: Boolean) = when {
+            isShort && week.index % 2 == 0 -> racePaceRepeats()
+            isShort && distance == RaceDistance.FIVE_K -> intervals()
+            isShort || hardLong -> tempo(tempoMiles())
+            else -> racePace(raceMiles())
+        }
+
+        private fun early(includeHills: Boolean) = when (week.index % 3) {
+            0 -> session(RunType.ONE_ONES, 10 + week.index.coerceAtMost(6))
+            1 -> (6 + week.index.coerceAtMost(4)).let { if (includeHills) hills(it) else fartlek(it) }
+            else -> session(RunType.GEAR_SHIFT, 6 + week.index.coerceAtMost(2))
+        }
+
+        private fun middle() = when {
+            isShort && week.index % 4 == 0 -> session(RunType.LADDER, 1)
+            week.index % 2 == 0 -> intervals()
+            // Break the first tempo work into repeats before holding it in one piece.
+            progress < 0.5 -> session(RunType.CRUISE, 2, paces.tempo)
+            else -> tempo(tempoMiles())
+        }
+
+        private fun tempoMiles() = half(min(2.0 + 3.0 * progress, max(2.0, week.totalMiles * 0.2)))
+
+        private fun raceMiles() = half(
+            if (distance == RaceDistance.MARATHON) {
+                min(3.0 + 5.0 * progress, max(3.0, week.totalMiles * 0.25))
+            } else {
+                min(2.0 + 4.0 * progress, max(2.0, week.totalMiles * 0.25))
+            },
+        )
+
+        private fun fartlek(times: Int) = RunType.FARTLEK to sandwich(
             paces,
             1.0,
             RunBlock(listOf(RunStep(StepKind.RUN, seconds = 60, pace = paces.interval), RunStep(StepKind.RECOVER, seconds = 90)), times),
         )
 
-        fun intervals(): Pair<RunType, List<RunBlock>> {
+        private fun intervals(): Pair<RunType, List<RunBlock>> {
             val times = min(4 + (4 * progress).roundToInt(), max(4, (week.totalMiles * 0.5).toInt()))
             val rep = listOf(RunStep(StepKind.RUN, miles = 0.5, pace = paces.interval), RunStep(StepKind.RECOVER, seconds = 120))
             return RunType.INTERVALS to sandwich(paces, 1.5, RunBlock(rep, times))
         }
 
-        fun tempo(miles: Double) =
+        private fun tempo(miles: Double) =
             RunType.TEMPO to sandwich(paces, 1.5, RunBlock(listOf(RunStep(StepKind.RUN, miles = miles, pace = paces.tempo))))
 
-        fun racePace(miles: Double) =
+        private fun racePace(miles: Double) =
             RunType.RACE_PACE to sandwich(paces, 1.0, RunBlock(listOf(RunStep(StepKind.RUN, miles = miles, pace = paces.race))))
 
-        // A 5K or 10K is too fast to hold for long in training, so its race pace comes in repeats.
-        fun racePaceRepeats(): Pair<RunType, List<RunBlock>> {
+        /** A 5K or 10K is too fast to hold for long in training, so its race pace comes in repeats. */
+        private fun racePaceRepeats(): Pair<RunType, List<RunBlock>> {
             val length = if (distance == RaceDistance.FIVE_K) 0.5 else 1.0
             val most = if (distance == RaceDistance.FIVE_K) 6 else 5
             val times = (most - 3 + (3 * progress).roundToInt()).coerceAtMost(max(2, (week.totalMiles * 0.25 / length).toInt()))
@@ -425,47 +496,15 @@ object RunningPlanGenerator {
             return RunType.RACE_PACE to sandwich(paces, 1.0, RunBlock(rep, times))
         }
 
-        fun hills(times: Int): Pair<RunType, List<RunBlock>> {
+        private fun hills(times: Int): Pair<RunType, List<RunBlock>> {
             val rep = listOf(RunStep(StepKind.HILL, seconds = 45), RunStep(StepKind.RECOVER, seconds = 90))
             return RunType.HILLS to sandwich(paces, 1.5, RunBlock(rep, times))
         }
 
-        val tempoMiles = half(min(2.0 + 3.0 * progress, max(2.0, week.totalMiles * 0.2)))
-        val raceMiles = half(
-            if (distance == RaceDistance.MARATHON) {
-                min(3.0 + 5.0 * progress, max(3.0, week.totalMiles * 0.25))
-            } else {
-                min(2.0 + 4.0 * progress, max(2.0, week.totalMiles * 0.25))
-            },
-        )
-        // The same structures as the single workouts, with a mile to warm up and cool down.
-        fun session(type: RunType, reps: Int, pace: PaceRange? = null): Pair<RunType, List<RunBlock>> {
+        /** The same structures as the single workouts, with a mile to warm up and cool down. */
+        private fun session(type: RunType, reps: Int, pace: PaceRange? = null): Pair<RunType, List<RunBlock>> {
             val draft = RunDraft.of(type, null).copy(reps = reps, paceSeconds = pace?.middle)
             return type to draft.blocks()
-        }
-
-        val taperWeeksLeft = total - week.index
-        return when {
-            taperWeeksLeft == 1 -> if (isShort) racePace(1.0) else racePace(2.0)
-            week.index >= build && taperWeeksLeft == 2 -> tempo(2.0)
-            week.index >= build -> racePace(half(min(5.0, max(3.0, week.totalMiles * 0.3))))
-            week.isStepBack -> fartlek(6)
-            week.index >= total - profile.specificWeeks -> when {
-                isShort && week.index % 2 == 0 -> racePaceRepeats()
-                isShort -> if (distance == RaceDistance.FIVE_K) intervals() else tempo(tempoMiles)
-                hardLong -> tempo(tempoMiles)
-                else -> racePace(raceMiles)
-            }
-            progress < 0.33 -> when (week.index % 3) {
-                0 -> session(RunType.ONE_ONES, 10 + week.index.coerceAtMost(6))
-                1 -> (6 + week.index.coerceAtMost(4)).let { if (includeHills) hills(it) else fartlek(it) }
-                else -> session(RunType.GEAR_SHIFT, 6 + week.index.coerceAtMost(2))
-            }
-            isShort && week.index % 4 == 0 -> session(RunType.LADDER, 1)
-            week.index % 2 == 0 -> intervals()
-            // Break the first tempo work into repeats before holding it in one piece.
-            progress < 0.5 -> session(RunType.CRUISE, 2, paces.tempo)
-            else -> tempo(tempoMiles)
         }
     }
 

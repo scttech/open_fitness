@@ -20,6 +20,7 @@ import com.scttech.android.kotlin.openfitness.ui.theme.AvatarPresets
 import com.scttech.android.kotlin.openfitness.ui.theme.ProfileAccentColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CoroutineDispatcher
 
 /**
  * Renders a profile's avatar: a custom photo or bundled preset when set, falling back to the
@@ -41,15 +42,7 @@ fun ProfileAvatar(profile: Profile, size: Dp, modifier: Modifier = Modifier) {
             )
             avatarFilePath != null -> {
                 val bitmapState = produceState<ImageBitmap?>(initialValue = null, avatarFilePath) {
-                    value = withContext(Dispatchers.IO) {
-                        try {
-                            BitmapFactory.decodeFile(avatarFilePath)?.asImageBitmap()
-                        } catch (e: Exception) {
-                            null
-                        } catch (e: OutOfMemoryError) {
-                            null
-                        }
-                    }
+                    value = loadAvatar(avatarFilePath)
                 }
                 bitmapState.value?.let { bitmap ->
                     Image(
@@ -65,3 +58,15 @@ fun ProfileAvatar(profile: Profile, size: Dp, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** Null when the file is missing or cannot be decoded. */
+private suspend fun loadAvatar(path: String, dispatcher: CoroutineDispatcher = Dispatchers.IO): ImageBitmap? =
+    withContext(dispatcher) {
+        try {
+            BitmapFactory.decodeFile(path)?.asImageBitmap()
+        } catch (e: Exception) {
+            null
+        } catch (e: OutOfMemoryError) {
+            null
+        }
+    }

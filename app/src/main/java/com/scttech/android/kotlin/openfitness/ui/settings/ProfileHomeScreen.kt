@@ -38,7 +38,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,7 +54,6 @@ import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 import com.scttech.android.kotlin.openfitness.ui.common.ProfileAvatar
 import com.scttech.android.kotlin.openfitness.ui.common.TextInputDialog
 import com.scttech.android.kotlin.openfitness.ui.messages.AppAlertsViewModel
-import kotlinx.coroutines.launch
 
 /** The Profile tab: who's signed in, plus shortcuts to messages, settings and history. */
 @Composable
@@ -74,7 +72,6 @@ internal fun ProfileHomeRoute(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val unreadCount by alertsViewModel.unreadCount.collectAsStateWithLifecycle()
-    val coroutineScope = rememberCoroutineScope()
     var showRenameDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showAvatarPicker by remember { mutableStateOf(false) }
@@ -112,12 +109,7 @@ internal fun ProfileHomeRoute(
                     SettingsRow(
                         icon = Icons.Filled.SwitchAccount,
                         label = stringResource(R.string.switch_profile),
-                        onClick = {
-                            coroutineScope.launch {
-                                viewModel.switchProfile()
-                                onSwitchProfile()
-                            }
-                        },
+                        onClick = { viewModel.switchProfile(onSwitchProfile) },
                     )
                 }
 

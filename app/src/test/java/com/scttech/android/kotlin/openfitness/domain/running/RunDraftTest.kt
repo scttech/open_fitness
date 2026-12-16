@@ -46,4 +46,12 @@ class RunDraftTest {
         val steps = RunDraft(type = RunType.FARTLEK, walkRecoveries = true).blocks().flatMap { it.steps }
         assert(steps.all { (it.effort == Effort.WALK) == (it.kind == StepKind.RECOVER) })
     }
+
+    @Test
+    fun outAndBackReturnsTheSameDistanceFaster() {
+        val (out, back) = RunDraft(type = RunType.OUT_AND_BACK, miles = 2.0, paceSeconds = 480).blocks().map { it.steps.single() }
+        assertEquals(out.miles, back.miles)
+        assertEquals(Effort.EASY, out.effort)
+        assertEquals(PaceRange(475, 485), back.pace)
+    }
 }

@@ -144,47 +144,46 @@ class ProgramBuilderViewModel @Inject constructor(
         val state = _uiState.value
         if (state !is ProgramBuilderUiState.Loaded || !state.canSave) return
         viewModelScope.launch {
-            val existing = originalProgram
-            val repStrategyConfig = when (state.repStrategy) {
-                RepStrategy.CUSTOM_MANUAL -> RepStrategyConfig.CustomManual(
-                    setTargets = state.customSetTargets.mapNotNull { it.toIntOrNull() }.filter { it > 0 },
-                )
-                else -> {
-                    // Preserve an unchanged strategy's own parameters rather than resetting them to defaults.
-                    val unchanged = existing?.config?.repStrategyConfig
-                        ?.takeIf { it.strategy == state.repStrategy }
-                    unchanged ?: RepStrategyConfig.default(state.repStrategy)
-                }
-            }
-            val config = (existing?.config ?: ProgramConfig()).copy(
-                repStrategyConfig = repStrategyConfig,
-                weekSchedule = state.weekSchedule,
-                retestEveryWeeks = state.retestEveryWeeks.toIntOrNull()?.coerceAtLeast(1) ?: 1,
-                restSeconds = state.restSeconds.toIntOrNull()?.coerceAtLeast(0) ?: 90,
-            )
-            val program = if (existing != null) {
-                existing.copy(
-                    name = state.name.trim(),
-                    exerciseId = state.exerciseId,
-                    exerciseName = state.exerciseName,
-                    goalType = state.goalType,
-                    goalTarget = state.goalTarget.toIntOrNull() ?: 100,
-                    config = config,
-                )
-            } else {
-                Program(
-                    profileId = profileRepository.currentProfileId.filterNotNull().first(),
-                    name = state.name.trim(),
-                    exerciseId = state.exerciseId,
-                    exerciseName = state.exerciseName,
-                    goalType = state.goalType,
-                    goalTarget = state.goalTarget.toIntOrNull() ?: 100,
-                    config = config,
-                    createdAt = Clock.System.now(),
-                )
-            }
-            programRepository.saveProgram(program)
+            programRepository.saveProgram(programFrom(state, originalProgram))
             _uiState.update { (it as ProgramBuilderUiState.Loaded).copy(saved = true) }
         }
+    }
+
+    /** The program [state] describes: [existing] with the changes, or a new one. */
+    private suspend fun programFrom(state: ProgramBuilderUiState.Loaded, existing: Program?): Program {
+        val config = (existing?.config ?: ProgramConfig()).copy(
+            repStrategyConfig = repStrategyConfigFrom(state, existing),
+            weekSchedule = state.weekSchedule,
+            retestEveryWeeks = state.retestEveryWeeks.toIntOrNull()?.coerceAtLeast(1) ?: 1,
+            restSeconds = state.restSeconds.toIntOrNull()?.coerceAtLeast(0) ?: 90,
+        )
+        val base = existing ?: Program(
+            profileId = profileRepository.currentProfileId.filterNotNull().first(),
+            name = "",
+            exerciseId = state.exerciseId,
+            exerciseName = state.exerciseName,
+            goalType = state.goalType,
+            goalTarget = 0,
+            config = config,
+            createdAt = Clock.System.now(),
+        )
+        return base.copy(
+            name = state.name.trim(),
+            exerciseId = state.exerciseId,
+            exerciseName = state.exerciseName,
+            goalType = state.goalType,
+            goalTarget = state.goalTarget.toIntOrNull() ?: 100,
+            config = config,
+        )
+    }
+
+    private fun repStrategyConfigFrom(state: ProgramBuilderUiState.Loaded, existing: Program?): RepStrategyConfig {
+        if (state.repStrategy == RepStrategy.CUSTOM_MANUAL) {
+            val targets = state.customSetTargets.mapNotNull { it.toIntOrNull() }.filter { it > 0 }
+            return RepStrategyConfig.CustomManual(setTargets = targets)
+        }
+        // Preserve an unchanged strategy's own parameters rather than resetting them to defaults.
+        val unchanged = existing?.config?.repStrategyConfig?.takeIf { it.strategy == state.repStrategy }
+        return unchanged ?: RepStrategyConfig.default(state.repStrategy)
     }
 }

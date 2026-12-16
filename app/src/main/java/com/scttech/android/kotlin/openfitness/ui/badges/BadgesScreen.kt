@@ -11,12 +11,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.EventRepeat
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MilitaryTech
 import androidx.compose.material.icons.filled.MonitorWeight
+import androidx.compose.material.icons.filled.Route
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -38,11 +42,14 @@ import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.model.Badge
 import com.scttech.android.kotlin.openfitness.domain.model.BadgeCategory
 import com.scttech.android.kotlin.openfitness.domain.model.EarnedBadge
+import com.scttech.android.kotlin.openfitness.domain.running.RunBest
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 import com.scttech.android.kotlin.openfitness.ui.common.descriptionRes
 import com.scttech.android.kotlin.openfitness.ui.common.formatted
 import com.scttech.android.kotlin.openfitness.ui.common.labelRes
 import com.scttech.android.kotlin.openfitness.ui.common.localDate
+import com.scttech.android.kotlin.openfitness.ui.running.RunSetupForm
+import kotlin.math.roundToInt
 
 @Composable
 internal fun BadgesRoute(
@@ -98,7 +105,7 @@ internal fun BadgesScreen(
                             )
                         }
                         items(Badge.entries.filter { it.category == category }, key = { it.name }) { badge ->
-                            BadgeRow(badge = badge, earned = earnedAt[badge])
+                            BadgeRow(badge = badge, earned = earnedAt[badge], best = badge.record?.let(uiState.records::get))
                         }
                     }
                 }
@@ -108,7 +115,7 @@ internal fun BadgesScreen(
 }
 
 @Composable
-private fun BadgeRow(badge: Badge, earned: EarnedBadge?, modifier: Modifier = Modifier) {
+private fun BadgeRow(badge: Badge, earned: EarnedBadge?, best: RunBest?, modifier: Modifier = Modifier) {
     val isEarned = earned != null
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -127,27 +134,44 @@ private fun BadgeRow(badge: Badge, earned: EarnedBadge?, modifier: Modifier = Mo
                 modifier = Modifier.size(36.dp),
                 tint = if (isEarned) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.outline,
             )
-            Column {
-                Text(
-                    stringResource(badge.labelRes),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (isEarned) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    stringResource(badge.descriptionRes),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (isEarned) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (earned != null) {
-                    Text(
-                        stringResource(R.string.earned_on, earned.earnedAt.localDate().formatted()),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    )
-                }
-            }
+            BadgeText(badge, earned, best)
         }
     }
+}
+
+@Composable
+private fun BadgeText(badge: Badge, earned: EarnedBadge?, best: RunBest?) {
+    val textColor = if (earned != null) {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Column {
+        Text(stringResource(badge.labelRes), style = MaterialTheme.typography.titleMedium, color = textColor)
+        Text(stringResource(badge.descriptionRes), style = MaterialTheme.typography.bodyMedium, color = textColor)
+        if (best != null) BestTime(best)
+        // A best has its own date, that of the run.
+        if (earned != null && badge.record == null) {
+            Text(
+                stringResource(R.string.earned_on, earned.earnedAt.localDate().formatted()),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+        }
+    }
+}
+
+@Composable
+private fun BestTime(best: RunBest) {
+    Text(
+        stringResource(
+            R.string.badge_run_best,
+            RunSetupForm.formatTime(best.seconds),
+            RunSetupForm.formatTime(best.secondsPerMile.roundToInt()),
+            best.date.formatted(),
+        ),
+        style = MaterialTheme.typography.titleSmall,
+    )
 }
 
 private fun BadgeCategory.icon(): ImageVector = when (this) {
@@ -156,4 +180,8 @@ private fun BadgeCategory.icon(): ImageVector = when (this) {
     BadgeCategory.BODY -> Icons.Filled.MonitorWeight
     BadgeCategory.STREAKS -> Icons.Filled.LocalFireDepartment
     BadgeCategory.RECORDS -> Icons.Filled.MilitaryTech
+    BadgeCategory.RUNNING_BESTS -> Icons.Filled.Timer
+    BadgeCategory.RUNNING_CONSISTENCY -> Icons.Filled.EventRepeat
+    BadgeCategory.RUNNING_TRAINING -> Icons.AutoMirrored.Filled.DirectionsRun
+    BadgeCategory.RUNNING_DISTANCE -> Icons.Filled.Route
 }

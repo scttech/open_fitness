@@ -19,6 +19,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import javax.inject.Inject
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlin.time.Duration.Companion.seconds
 
 /** One completed training session's total for the program's exercise (sum of its logged sets). */
 data class SessionTotal(val date: LocalDate, val total: Int)
@@ -65,7 +67,7 @@ class ProgramHistoryViewModel @Inject constructor(
         }
     }.stateIn(
         scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
+        started = SharingStarted.WhileSubscribed(5.seconds),
         initialValue = ProgramHistoryUiState.Loading,
     )
 }

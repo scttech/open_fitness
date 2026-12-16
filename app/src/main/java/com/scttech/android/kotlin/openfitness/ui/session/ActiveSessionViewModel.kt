@@ -44,6 +44,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import javax.inject.Inject
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.seconds
 
 @HiltViewModel
 class ActiveSessionViewModel @Inject constructor(
@@ -62,7 +65,7 @@ class ActiveSessionViewModel @Inject constructor(
 
     val timerColors: StateFlow<TimerColorPrefs> = profileRepository.observeCurrentProfile()
         .map { it.timerColorPrefs() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TimerColorPrefs())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), TimerColorPrefs())
 
     private lateinit var workout: Workout
 
@@ -147,96 +150,110 @@ class ActiveSessionViewModel @Inject constructor(
     }
 
     private fun initialStateFor(workout: Workout): ActiveSessionUiState = when (val config = workout.styleConfig) {
-        is WorkoutStyleConfig.Tabata -> {
-            val exercises = workout.exercises.sortedBy { it.order }.ifEmpty { listOf(WorkoutExercise(order = 0, name = workout.name)) }
-            val phases = buildTabataPhases(config, exercises)
-            ActiveSessionUiState.TabataSession(
-                workoutName = workout.name,
-                timerState = PhaseTimerState(phases = phases, secondsRemaining = phases.firstOrNull()?.seconds ?: 0),
-                isFinished = false,
-            )
-        }
-        is WorkoutStyleConfig.Density -> ActiveSessionUiState.DensitySession(
+        is WorkoutStyleConfig.Tabata -> tabataState(workout, config)
+        is WorkoutStyleConfig.Density -> densityState(workout, config)
+        is WorkoutStyleConfig.GreaseTheGroove -> greaseTheGrooveState(workout, config)
+        is WorkoutStyleConfig.Pyramid -> pyramidState(workout, config)
+        is WorkoutStyleConfig.StepLoading -> stepLoadingState(workout, config)
+        is WorkoutStyleConfig.Emom -> emomState(workout, config)
+        is WorkoutStyleConfig.FollowAlong -> followAlongState(workout)
+    }
+
+    private fun tabataState(workout: Workout, config: WorkoutStyleConfig.Tabata): ActiveSessionUiState {
+        val exercises = workout.exercises.sortedBy { it.order }.ifEmpty { listOf(WorkoutExercise(order = 0, name = workout.name)) }
+        val phases = buildTabataPhases(config, exercises)
+        return ActiveSessionUiState.TabataSession(
             workoutName = workout.name,
-            config = config,
-            exercises = workout.exercises.sortedBy { it.order },
-            elapsedSeconds = 0,
-            roundsCompleted = 0,
-            isRunning = false,
+            timerState = PhaseTimerState(phases = phases, secondsRemaining = phases.firstOrNull()?.seconds ?: 0),
             isFinished = false,
         )
-        is WorkoutStyleConfig.GreaseTheGroove -> ActiveSessionUiState.SetLoggingSession(
+    }
+
+    private fun densityState(workout: Workout, config: WorkoutStyleConfig.Density) = ActiveSessionUiState.DensitySession(
+        workoutName = workout.name,
+        config = config,
+        exercises = workout.exercises.sortedBy { it.order },
+        elapsedSeconds = 0,
+        roundsCompleted = 0,
+        isRunning = false,
+        isFinished = false,
+    )
+
+    private fun greaseTheGrooveState(workout: Workout, config: WorkoutStyleConfig.GreaseTheGroove) = ActiveSessionUiState.SetLoggingSession(
+        workoutName = workout.name,
+        style = WorkoutStyle.GREASE_THE_GROOVE,
+        exerciseName = config.exerciseName,
+        exerciseId = workout.exercises.firstOrNull()?.exerciseId,
+        targetDescription = UiText.Resource(
+            R.string.gtg_target,
+            UiText.Plural(R.plurals.reps_count, config.repsPerSet),
+            UiText.Plural(R.plurals.sets_count, config.targetSetsPerDay),
+        ),
+        nextSetTargetReps = config.repsPerSet,
+        nextSetTargetWeightKg = null,
+        loggedSets = emptyList(),
+        repsInput = config.repsPerSet.toString(),
+        weightInput = "",
+        isFinished = false,
+        totalSets = null,
+    )
+
+    private fun pyramidState(workout: Workout, config: WorkoutStyleConfig.Pyramid): ActiveSessionUiState {
+        val scheme = config.repScheme()
+        return ActiveSessionUiState.SetLoggingSession(
             workoutName = workout.name,
-            style = WorkoutStyle.GREASE_THE_GROOVE,
-            exerciseName = config.exerciseName,
-            exerciseId = workout.exercises.firstOrNull()?.exerciseId,
-            targetDescription = UiText.Resource(
-                R.string.gtg_target,
-                UiText.Plural(R.plurals.reps_count, config.repsPerSet),
-                UiText.Plural(R.plurals.sets_count, config.targetSetsPerDay),
-            ),
-            nextSetTargetReps = config.repsPerSet,
-            nextSetTargetWeightKg = null,
-            loggedSets = emptyList(),
-            repsInput = config.repsPerSet.toString(),
-            weightInput = "",
-            isFinished = false,
-            totalSets = null,
-        )
-        is WorkoutStyleConfig.Pyramid -> {
-            val scheme = config.repScheme()
-            ActiveSessionUiState.SetLoggingSession(
-                workoutName = workout.name,
-                style = WorkoutStyle.PYRAMID,
-                exerciseName = workout.exercises.firstOrNull()?.name ?: workout.name,
-                exerciseId = workout.exercises.firstOrNull()?.exerciseId,
-                targetDescription = UiText.Resource(R.string.pyramid_scheme, scheme.joinToString("-")),
-                nextSetTargetReps = scheme.firstOrNull(),
-                nextSetTargetWeightKg = null,
-                loggedSets = emptyList(),
-                repsInput = scheme.firstOrNull()?.toString().orEmpty(),
-                weightInput = "",
-                isFinished = false,
-                totalSets = scheme.size,
-            )
-        }
-        is WorkoutStyleConfig.StepLoading -> ActiveSessionUiState.SetLoggingSession(
-            workoutName = workout.name,
-            style = WorkoutStyle.STEP_LOADING,
+            style = WorkoutStyle.PYRAMID,
             exerciseName = workout.exercises.firstOrNull()?.name ?: workout.name,
             exerciseId = workout.exercises.firstOrNull()?.exerciseId,
-            targetDescription = UiText.Resource(
-                R.string.step_loading_target,
-                UiText.Plural(R.plurals.sets_count, config.setCount),
-                UiText.Plural(R.plurals.reps_count, config.repsPerSet),
-            ),
-            nextSetTargetReps = config.repsPerSet,
-            nextSetTargetWeightKg = config.weightForSet(0),
+            targetDescription = UiText.Resource(R.string.pyramid_scheme, scheme.joinToString("-")),
+            nextSetTargetReps = scheme.firstOrNull(),
+            nextSetTargetWeightKg = null,
             loggedSets = emptyList(),
-            repsInput = config.repsPerSet.toString(),
-            weightInput = weightUnit.formatValue(config.weightForSet(0)),
+            repsInput = scheme.firstOrNull()?.toString().orEmpty(),
+            weightInput = "",
             isFinished = false,
-            totalSets = config.setCount,
+            totalSets = scheme.size,
         )
-        is WorkoutStyleConfig.Emom -> {
-            val exercises = workout.exercises.sortedBy { it.order }.ifEmpty { listOf(WorkoutExercise(order = 0, name = workout.name)) }
-            val phases = buildEmomPhases(config, exercises)
-            ActiveSessionUiState.EmomSession(
-                workoutName = workout.name,
-                config = config,
-                timerState = PhaseTimerState(phases = phases, secondsRemaining = phases.firstOrNull()?.seconds ?: 0),
-                isFinished = false,
-            )
-        }
-        is WorkoutStyleConfig.FollowAlong -> {
-            val exercises = workout.exercises.sortedBy { it.order }
-            val phases = buildFollowAlongPhases(exercises)
-            ActiveSessionUiState.FollowAlongSession(
-                workoutName = workout.name,
-                timerState = PhaseTimerState(phases = phases, secondsRemaining = phases.firstOrNull()?.seconds ?: 0),
-                isFinished = false,
-            )
-        }
+    }
+
+    private fun stepLoadingState(workout: Workout, config: WorkoutStyleConfig.StepLoading) = ActiveSessionUiState.SetLoggingSession(
+        workoutName = workout.name,
+        style = WorkoutStyle.STEP_LOADING,
+        exerciseName = workout.exercises.firstOrNull()?.name ?: workout.name,
+        exerciseId = workout.exercises.firstOrNull()?.exerciseId,
+        targetDescription = UiText.Resource(
+            R.string.step_loading_target,
+            UiText.Plural(R.plurals.sets_count, config.setCount),
+            UiText.Plural(R.plurals.reps_count, config.repsPerSet),
+        ),
+        nextSetTargetReps = config.repsPerSet,
+        nextSetTargetWeightKg = config.weightForSet(0),
+        loggedSets = emptyList(),
+        repsInput = config.repsPerSet.toString(),
+        weightInput = weightUnit.formatValue(config.weightForSet(0)),
+        isFinished = false,
+        totalSets = config.setCount,
+    )
+
+    private fun emomState(workout: Workout, config: WorkoutStyleConfig.Emom): ActiveSessionUiState {
+        val exercises = workout.exercises.sortedBy { it.order }.ifEmpty { listOf(WorkoutExercise(order = 0, name = workout.name)) }
+        val phases = buildEmomPhases(config, exercises)
+        return ActiveSessionUiState.EmomSession(
+            workoutName = workout.name,
+            config = config,
+            timerState = PhaseTimerState(phases = phases, secondsRemaining = phases.firstOrNull()?.seconds ?: 0),
+            isFinished = false,
+        )
+    }
+
+    private fun followAlongState(workout: Workout): ActiveSessionUiState {
+        val exercises = workout.exercises.sortedBy { it.order }
+        val phases = buildFollowAlongPhases(exercises)
+        return ActiveSessionUiState.FollowAlongSession(
+            workoutName = workout.name,
+            timerState = PhaseTimerState(phases = phases, secondsRemaining = phases.firstOrNull()?.seconds ?: 0),
+            isFinished = false,
+        )
     }
 
     // ---- Tabata timer ----
@@ -385,7 +402,7 @@ class ActiveSessionViewModel @Inject constructor(
             _uiState.update { (it as ActiveSessionUiState.DensitySession).copy(isRunning = true) }
             densityTickerJob = viewModelScope.launch {
                 while (true) {
-                    delay(1_000)
+                    delay(1.seconds)
                     densityElapsed++
                     _uiState.update { (it as ActiveSessionUiState.DensitySession).copy(elapsedSeconds = densityElapsed) }
                 }

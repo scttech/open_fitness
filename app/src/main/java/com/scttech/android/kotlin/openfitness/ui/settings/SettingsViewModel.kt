@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlin.time.Duration.Companion.seconds
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -55,7 +57,7 @@ class SettingsViewModel @Inject constructor(
     }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
+            started = SharingStarted.WhileSubscribed(5.seconds),
             initialValue = SettingsUiState.Loading,
         )
 
@@ -73,8 +75,11 @@ class SettingsViewModel @Inject constructor(
     }
 
     /** Clears the active profile so the profile picker doesn't immediately navigate back here. */
-    suspend fun switchProfile() {
-        profileRepository.setCurrentProfile(null)
+    fun switchProfile(onSwitched: () -> Unit) {
+        viewModelScope.launch {
+            profileRepository.setCurrentProfile(null)
+            onSwitched()
+        }
     }
 
     fun setWeightUnit(unit: WeightUnit) {

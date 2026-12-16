@@ -30,6 +30,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
 import javax.inject.Inject
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlin.time.Duration.Companion.seconds
 
 /** When a starter plan begins: today, or the coming Monday so week one lines up with the calendar week. */
 enum class PlanStart { TODAY, NEXT_MONDAY }
@@ -64,7 +66,7 @@ class StarterProgramsViewModel @Inject constructor(
                 }
             }.toSet()
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), emptySet())
 
     private val _events = MutableSharedFlow<StarterProgramsEvent>()
     val events: SharedFlow<StarterProgramsEvent> = _events

@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlin.time.Duration.Companion.seconds
 
 sealed interface MessageCenterUiState {
     data object Loading : MessageCenterUiState
@@ -34,7 +36,7 @@ class MessageCenterViewModel @Inject constructor(
         .filterNotNull()
         .flatMapLatest { messageRepository.observeMessages(it) }
         .map<List<AppMessage>, MessageCenterUiState> { MessageCenterUiState.Success(it) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MessageCenterUiState.Loading)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), MessageCenterUiState.Loading)
 
     init {
         viewModelScope.launch { messageRepository.purgeExpired() }

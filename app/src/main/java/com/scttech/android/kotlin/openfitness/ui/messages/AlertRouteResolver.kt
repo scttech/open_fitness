@@ -21,14 +21,17 @@ class AlertRouteResolver @Inject constructor(
 ) {
 
     suspend fun resolve(type: AlertDestinationType?, id: Long?): Any = when (type) {
-        AlertDestinationType.PROGRAM ->
-            if (id != null && programRepository.observeProgram(id).first() != null) ProgramDetailRoute(id) else MessageCenterRoute
-        AlertDestinationType.PROGRAM_TEST ->
-            if (id != null && programRepository.observeProgram(id).first() != null) ProgramTestCheckInRoute(id) else MessageCenterRoute
-        AlertDestinationType.WORKOUT ->
-            if (id != null && workoutRepository.observeWorkout(id).first() != null) WorkoutDetailRoute(id) else MessageCenterRoute
+        AlertDestinationType.PROGRAM -> programRoute(id, ::ProgramDetailRoute)
+        AlertDestinationType.PROGRAM_TEST -> programRoute(id, ::ProgramTestCheckInRoute)
+        AlertDestinationType.WORKOUT -> workoutRoute(id)
         AlertDestinationType.CALENDAR -> CalendarRoute
         AlertDestinationType.STATS -> StatsRoute
         null -> MessageCenterRoute
     }
+
+    private suspend fun programRoute(id: Long?, route: (Long) -> Any): Any =
+        if (id != null && programRepository.observeProgram(id).first() != null) route(id) else MessageCenterRoute
+
+    private suspend fun workoutRoute(id: Long?): Any =
+        if (id != null && workoutRepository.observeWorkout(id).first() != null) WorkoutDetailRoute(id) else MessageCenterRoute
 }

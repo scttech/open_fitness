@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlin.time.Duration.Companion.seconds
 
 sealed interface HistoryUiState {
     data object Loading : HistoryUiState
@@ -33,7 +35,7 @@ class HistoryViewModel @Inject constructor(
         .map<List<WorkoutSession>, HistoryUiState> { HistoryUiState.Success(it) }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
+            started = SharingStarted.WhileSubscribed(5.seconds),
             initialValue = HistoryUiState.Loading,
         )
 }

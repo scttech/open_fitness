@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlin.time.Duration.Companion.seconds
 
 sealed interface WorkoutDetailUiState {
     data object Loading : WorkoutDetailUiState
@@ -35,7 +37,7 @@ class WorkoutDetailViewModel @Inject constructor(
         .map<Workout?, WorkoutDetailUiState> { workout -> workout?.let { WorkoutDetailUiState.Success(it) } ?: WorkoutDetailUiState.NotFound }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
+            started = SharingStarted.WhileSubscribed(5.seconds),
             initialValue = WorkoutDetailUiState.Loading,
         )
 

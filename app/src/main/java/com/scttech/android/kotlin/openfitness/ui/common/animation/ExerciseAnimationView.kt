@@ -42,6 +42,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.nio.ByteBuffer
 import kotlin.math.abs
+import kotlinx.coroutines.CoroutineDispatcher
 
 private const val TAG = "ExerciseAnimation"
 internal const val EXERCISE_ANIMATION_ASSET = "exercises/exercise_animations.glb"
@@ -77,29 +78,8 @@ fun ExerciseAnimationView(
         value = null // drop the old body's player before reading the new file
         value = gender?.let { loadModel(context, it.animationAsset) }
     }
-    var player by remember { mutableStateOf<ExerciseAnimationPlayer?>(null) }
     var failed by remember { mutableStateOf(false) }
-
-    DisposableEffect(model) {
-        val buffer = model
-        val created = if (buffer == null) {
-            null
-        } else {
-            runCatching { ExerciseAnimationPlayer(buffer.duplicate()) }
-                .onFailure {
-                    Log.e(TAG, "Could not start the exercise animation player", it)
-                    failed = true
-                }
-                .getOrNull()
-        }
-        player = created
-        onDispose {
-            created?.destroy()
-            player = null
-        }
-    }
-
-    val current = player
+    val current = rememberPlayer(model, onFailure = { failed = true })
     LaunchedEffect(current, skinTone) { current?.setSkinTone(skinTone) }
     val speed by appearance.speed.collectAsStateWithLifecycle()
     val speedDescription = stringResource(R.string.playback_speed, speed.label)
@@ -114,23 +94,7 @@ fun ExerciseAnimationView(
         if (current != null) clipFound = current.play(animationName)
     }
 
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(current, lifecycleOwner) {
-        if (current == null) return@DisposableEffect onDispose {}
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_START -> current.resume()
-                Lifecycle.Event.ON_STOP -> current.pause()
-                else -> Unit
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) current.resume()
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            current.pause()
-        }
-    }
+    PlayWhileStarted(current)
 
     if (failed || !clipFound) return
 
@@ -157,22 +121,70 @@ fun ExerciseAnimationView(
         if (!rendered) {
             CircularProgressIndicator()
         } else {
-            Surface(
-                onClick = appearance::cycleSpeed,
-                shape = RoundedCornerShape(50),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(8.dp)
-                    .semantics { this.contentDescription = speedDescription },
-            ) {
-                Text(
-                    speed.label,
-                    style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                )
+            SpeedChip(speed.label, speedDescription, appearance::cycleSpeed, Modifier.align(Alignment.BottomEnd))
+        }
+    }
+}
+
+/** A player for [model], destroyed when the model changes; null until there is one. */
+@Composable
+private fun rememberPlayer(model: ByteBuffer?, onFailure: () -> Unit): ExerciseAnimationPlayer? {
+    var player by remember { mutableStateOf<ExerciseAnimationPlayer?>(null) }
+    DisposableEffect(model) {
+        val created = model?.let { buffer ->
+            runCatching { ExerciseAnimationPlayer(buffer.duplicate()) }
+                .onFailure {
+                    Log.e(TAG, "Could not start the exercise animation player", it)
+                    onFailure()
+                }
+                .getOrNull()
+        }
+        player = created
+        onDispose {
+            created?.destroy()
+            player = null
+        }
+    }
+    return player
+}
+
+/** Runs [player] only while the screen is started. */
+@Composable
+private fun PlayWhileStarted(player: ExerciseAnimationPlayer?) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(player, lifecycleOwner) {
+        if (player == null) return@DisposableEffect onDispose {}
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> player.resume()
+                Lifecycle.Event.ON_STOP -> player.pause()
+                else -> Unit
             }
         }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) player.resume()
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            player.pause()
+        }
+    }
+}
+
+@Composable
+private fun SpeedChip(label: String, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+        modifier = modifier
+            .padding(8.dp)
+            .semantics { this.contentDescription = description },
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+        )
     }
 }
 
@@ -219,7 +231,11 @@ private class OrbitTouchListener(private val player: ExerciseAnimationPlayer) : 
 }
 
 /** Reads the bundled GLB into a direct buffer, which is what Filament's parser needs. */
-private suspend fun loadModel(context: Context, assetPath: String): ByteBuffer? = withContext(Dispatchers.IO) {
+private suspend fun loadModel(
+    context: Context,
+    assetPath: String,
+    dispatcher: CoroutineDispatcher = Dispatchers.IO,
+): ByteBuffer? = withContext(dispatcher) {
     runCatching {
         val bytes = context.assets.open(assetPath).use { it.readBytes() }
         ByteBuffer.allocateDirect(bytes.size).apply {

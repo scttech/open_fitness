@@ -47,6 +47,7 @@ import com.scttech.android.kotlin.openfitness.ui.common.currentLocale
 import com.scttech.android.kotlin.openfitness.ui.common.timer.PhaseTimerDisplay
 import com.scttech.android.kotlin.openfitness.ui.common.timer.TimerColorPrefs
 import com.scttech.android.kotlin.openfitness.ui.common.unitRes
+import com.scttech.android.kotlin.openfitness.ui.common.timer.PhaseTimerState
 
 @Composable
 internal fun ActiveProgramSessionRoute(
@@ -107,103 +108,135 @@ internal fun ActiveProgramSessionScreen(
             ActiveProgramSessionUiState.Loading -> FullScreenLoading(Modifier.padding(padding))
             is ActiveProgramSessionUiState.InProgress -> {
                 val restTimerState = uiState.restTimerState
+                val content = Modifier.padding(padding)
                 if (uiState.isFinished) {
                     SessionCompleteContent(
                         message = uiState.completionMessage?.asString().orEmpty(),
                         setsLogged = uiState.loggedSets.size,
                         newRecords = uiState.newRecords,
                         onDone = onDone,
-                        modifier = Modifier.padding(padding),
+                        modifier = content,
                     )
                 } else if (restTimerState != null) {
-                    Column(
-                        modifier = Modifier.padding(padding).fillMaxSize(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        PhaseTimerDisplay(
-                            state = restTimerState,
-                            workColor = timerColors.workColor,
-                            restColor = timerColors.restColor,
-                            onPauseResume = onToggleRestRunning,
-                            onSkip = onSkipRest,
-                            skipLabel = stringResource(R.string.skip_rest),
-                            comingUpLabel = uiState.program.exerciseName,
-                        )
-                    }
+                    RestContent(restTimerState, uiState.program.exerciseName, timerColors, onToggleRestRunning, onSkipRest, content)
                 } else {
-                    Column(modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        val exerciseId = uiState.program.exerciseId
-                        Text(
-                            uiState.program.exerciseName,
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = if (exerciseId != null) MaterialTheme.colorScheme.primary else Color.Unspecified,
-                            modifier = if (exerciseId != null) Modifier.clickable { onExerciseClick(exerciseId) } else Modifier,
-                        )
-                        ExerciseAnimationFor(
-                            exerciseId = exerciseId,
-                            exerciseName = uiState.program.exerciseName,
-                            modifier = Modifier.fillMaxWidth().height(180.dp),
-                        )
-                        val target = uiState.nextSetTarget
-                        val totalSets = uiState.totalSets
-                        Text(
-                            when {
-                                target == null -> stringResource(R.string.free_set_no_target)
-                                uiState.nextSetIsAmrap ->
-                                    stringResource(R.string.target_amrap, target, stringResource(uiState.program.goalType.unitRes))
-                                else -> stringResource(R.string.target_amount, uiState.program.goalType.amount(target))
-                            },
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        if (totalSets != null) {
-                            Text(
-                                stringResource(R.string.set_of_total, uiState.loggedSets.size + 1, totalSets),
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                        }
+                    SetContent(uiState, onValueInputChange, onLogSet, onFinish, onExerciseClick, content)
+                }
+            }
+        }
+    }
+}
 
-                        OutlinedTextField(
-                            value = uiState.valueInput,
-                            onValueChange = onValueInputChange,
-                            label = {
-                                val locale = currentLocale()
-                                Text(stringResource(uiState.program.goalType.unitRes).replaceFirstChar { it.titlecase(locale) })
-                            },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                        )
+@Composable
+private fun RestContent(
+    restTimerState: PhaseTimerState,
+    exerciseName: String,
+    timerColors: TimerColorPrefs,
+    onToggleRestRunning: () -> Unit,
+    onSkipRest: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        PhaseTimerDisplay(
+            state = restTimerState,
+            workColor = timerColors.workColor,
+            restColor = timerColors.restColor,
+            onPauseResume = onToggleRestRunning,
+            onSkip = onSkipRest,
+            skipLabel = stringResource(R.string.skip_rest),
+            comingUpLabel = exerciseName,
+        )
+    }
+}
 
-                        Button(onClick = onLogSet, modifier = Modifier.fillMaxWidth()) {
-                            Text(
-                                if (totalSets != null && uiState.loggedSets.size + 1 >= totalSets) {
-                                    stringResource(R.string.log_final_set)
-                                } else {
-                                    stringResource(R.string.log_set_number, uiState.loggedSets.size + 1)
-                                },
-                            )
-                        }
+@Composable
+private fun SetContent(
+    uiState: ActiveProgramSessionUiState.InProgress,
+    onValueInputChange: (String) -> Unit,
+    onLogSet: () -> Unit,
+    onFinish: () -> Unit,
+    onExerciseClick: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        val exerciseId = uiState.program.exerciseId
+        Text(
+            uiState.program.exerciseName,
+            style = MaterialTheme.typography.headlineSmall,
+            color = if (exerciseId != null) MaterialTheme.colorScheme.primary else Color.Unspecified,
+            modifier = if (exerciseId != null) Modifier.clickable { onExerciseClick(exerciseId) } else Modifier,
+        )
+        ExerciseAnimationFor(
+            exerciseId = exerciseId,
+            exerciseName = uiState.program.exerciseName,
+            modifier = Modifier.fillMaxWidth().height(180.dp),
+        )
+        val target = uiState.nextSetTarget
+        val totalSets = uiState.totalSets
+        Text(
+            when {
+                target == null -> stringResource(R.string.free_set_no_target)
+                uiState.nextSetIsAmrap ->
+                    stringResource(R.string.target_amrap, target, stringResource(uiState.program.goalType.unitRes))
+                else -> stringResource(R.string.target_amount, uiState.program.goalType.amount(target))
+            },
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (totalSets != null) {
+            Text(
+                stringResource(R.string.set_of_total, uiState.loggedSets.size + 1, totalSets),
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
 
-                        Text(stringResource(R.string.logged_sets), style = MaterialTheme.typography.titleLarge)
-                        LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(uiState.loggedSets) { set ->
-                                Card(modifier = Modifier.fillMaxWidth()) {
-                                    Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                        Text(stringResource(R.string.set_number, set.setIndex + 1))
-                                        Text(uiState.program.goalType.amount(set.reps ?: 0))
-                                    }
-                                }
-                            }
-                        }
+        SetEntry(uiState, onValueInputChange, onLogSet)
 
-                        OutlinedButton(onClick = onFinish, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.finish_session))
-                        }
+        Text(stringResource(R.string.logged_sets), style = MaterialTheme.typography.titleLarge)
+        LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(uiState.loggedSets) { set ->
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(stringResource(R.string.set_number, set.setIndex + 1))
+                        Text(uiState.program.goalType.amount(set.reps ?: 0))
                     }
                 }
             }
         }
+
+        OutlinedButton(onClick = onFinish, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.finish_session))
+        }
+    }
+}
+
+/** The value being entered for the next set, and the button that logs it. */
+@Composable
+private fun SetEntry(uiState: ActiveProgramSessionUiState.InProgress, onValueInputChange: (String) -> Unit, onLogSet: () -> Unit) {
+    val totalSets = uiState.totalSets
+    OutlinedTextField(
+        value = uiState.valueInput,
+        onValueChange = onValueInputChange,
+        label = {
+            val locale = currentLocale()
+            Text(stringResource(uiState.program.goalType.unitRes).replaceFirstChar { it.titlecase(locale) })
+        },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+    )
+
+    Button(onClick = onLogSet, modifier = Modifier.fillMaxWidth()) {
+        Text(
+            if (totalSets != null && uiState.loggedSets.size + 1 >= totalSets) {
+                stringResource(R.string.log_final_set)
+            } else {
+                stringResource(R.string.log_set_number, uiState.loggedSets.size + 1)
+            },
+        )
     }
 }
 

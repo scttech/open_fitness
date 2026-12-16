@@ -4,20 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
 import com.scttech.android.kotlin.openfitness.data.schedule.ScheduleInputsSource
-import com.scttech.android.kotlin.openfitness.data.repository.ProgramRepository
-import com.scttech.android.kotlin.openfitness.data.repository.ProgramSessionRepository
 import com.scttech.android.kotlin.openfitness.data.repository.ScheduleRepository
-import com.scttech.android.kotlin.openfitness.data.repository.SessionRepository
 import com.scttech.android.kotlin.openfitness.domain.model.CalendarItem
 import com.scttech.android.kotlin.openfitness.domain.model.CalendarItemType
-import com.scttech.android.kotlin.openfitness.domain.model.Program
-import com.scttech.android.kotlin.openfitness.domain.model.ProgramDaySkip
-import com.scttech.android.kotlin.openfitness.domain.model.ProgramSession
-import com.scttech.android.kotlin.openfitness.domain.model.ProgramTest
 import com.scttech.android.kotlin.openfitness.domain.model.ScheduledEvent
 import com.scttech.android.kotlin.openfitness.domain.model.ScheduledEventKind
-import com.scttech.android.kotlin.openfitness.domain.model.WorkoutSession
-import com.scttech.android.kotlin.openfitness.domain.schedule.ScheduleInputs
 import com.scttech.android.kotlin.openfitness.domain.schedule.ScheduleProjector
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -38,6 +29,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
 import javax.inject.Inject
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -71,7 +64,7 @@ class CalendarViewModel @Inject constructor(
         )
     }.stateIn(
         scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
+        started = SharingStarted.WhileSubscribed(5.seconds),
         initialValue = CalendarUiState(CalendarMode.WEEK, today, today, emptyList(), 0, isLoading = true),
     )
 

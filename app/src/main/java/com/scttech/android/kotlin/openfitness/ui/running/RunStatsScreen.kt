@@ -60,6 +60,8 @@ internal fun RunStatsRoute(
 ) {
     val stats by viewModel.stats.collectAsStateWithLifecycle()
     val importResult by viewModel.importResult.collectAsStateWithLifecycle()
+    val garminKey by viewModel.garminKey.collectAsStateWithLifecycle()
+    val syncState by viewModel.syncState.collectAsStateWithLifecycle()
     // Any file type: apps that hand over files do not agree on what a CSV is.
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { file ->
         file?.let(viewModel::import)
@@ -88,6 +90,15 @@ internal fun RunStatsRoute(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            item {
+                GarminSyncSection(
+                    savedKey = garminKey,
+                    state = syncState,
+                    onSaveKey = viewModel::saveGarminKey,
+                    onRemoveKey = viewModel::removeGarminKey,
+                    onSync = viewModel::sync,
+                )
+            }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.run_import_hint), style = MaterialTheme.typography.bodyMedium)
@@ -127,11 +138,11 @@ private fun Summary(stats: RunningStats) {
             stats.easyRuns?.let {
                 Text(pluralStringResource(R.plurals.run_easy_share, it.total, it.easy, it.total, it.ceiling))
             }
-            stats.bests.forEach { best ->
+            stats.bests.forEach { (distance, best) ->
                 Text(
                     stringResource(
                         R.string.run_best,
-                        stringResource(best.distance.labelRes),
+                        stringResource(distance.labelRes),
                         RunSetupForm.formatTime(best.seconds),
                         best.date.formatted(),
                     ),

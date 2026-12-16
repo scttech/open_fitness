@@ -63,7 +63,7 @@ fun OpenFitnessApp(
     // A tapped alert opens its screen once the user is past the profile picker.
     LaunchedEffect(pendingLink, onProfilePicker) {
         if (pendingLink != null && !onProfilePicker) {
-            alerts.openPendingLink()?.let { navController.navigate(it) }
+            alerts.openPendingLink { navController.navigate(it) }
         }
     }
 

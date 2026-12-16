@@ -493,36 +493,15 @@ private fun CalendarItemSheet(
                     }
                 },
             )
-            val canStart = !item.isDone && when (item.type) {
-                CalendarItemType.WORKOUT -> item.workoutId != null
-                CalendarItemType.PROGRAM_SESSION, CalendarItemType.PROGRAM_TEST -> item.programId != null
-                CalendarItemType.CUSTOM -> false
-            }
-            if (canStart) {
-                SheetAction(
-                    stringResource(
-                        when (item.type) {
-                            CalendarItemType.PROGRAM_TEST -> R.string.record_test
-                            else -> R.string.start_now
-                        },
-                    ),
-                    onStart,
-                )
-            }
-            if (item.eventId != null) {
-                SheetAction(stringResource(if (item.isDone) R.string.mark_as_not_done else R.string.mark_as_done)) {
-                    onSetDone(!item.isDone)
-                }
-            }
-            if (!item.isDone) {
-                val moveLabel = if (item.status == CalendarItemStatus.MISSED) R.string.reschedule_missed_session else R.string.move_to_another_day
-                SheetAction(stringResource(moveLabel)) {
-                    showDatePicker = true
-                }
-            }
-            if (item.eventId != null) SheetAction(stringResource(R.string.edit), onEdit)
-            SheetAction(stringResource(if (item.isRecurring) R.string.remove_this_occurrence else R.string.remove)) { confirmRemove = true }
-            if (item.isRecurring) SheetAction(stringResource(R.string.delete_entire_series)) { confirmDeleteSeries = true }
+            SheetActions(
+                item,
+                onStart = onStart,
+                onSetDone = onSetDone,
+                onPickDate = { showDatePicker = true },
+                onEdit = onEdit,
+                onRemove = { confirmRemove = true },
+                onDeleteSeries = { confirmDeleteSeries = true },
+            )
         }
     }
 
@@ -537,29 +516,81 @@ private fun CalendarItemSheet(
         )
     }
     if (confirmRemove) {
-        ConfirmDialog(
-            title = stringResource(R.string.remove_from_calendar_title),
-            text = stringResource(if (item.eventId == null) R.string.remove_program_day_message else R.string.cannot_be_undone),
-            confirmLabel = stringResource(R.string.remove),
-            onConfirm = {
-                confirmRemove = false
-                onRemoveOccurrence()
-            },
-            onDismiss = { confirmRemove = false },
-        )
+        RemoveOccurrenceDialog(item, onConfirm = onRemoveOccurrence, onDismiss = { confirmRemove = false })
     }
     if (confirmDeleteSeries) {
-        ConfirmDialog(
-            title = stringResource(R.string.delete_series_title),
-            text = stringResource(R.string.delete_series_message),
-            confirmLabel = stringResource(R.string.delete),
-            onConfirm = {
-                confirmDeleteSeries = false
-                onDeleteSeries()
-            },
-            onDismiss = { confirmDeleteSeries = false },
-        )
+        DeleteSeriesDialog(onConfirm = onDeleteSeries, onDismiss = { confirmDeleteSeries = false })
     }
+}
+
+@Composable
+private fun SheetActions(
+    item: CalendarItem,
+    onStart: () -> Unit,
+    onSetDone: (Boolean) -> Unit,
+    onPickDate: () -> Unit,
+    onEdit: () -> Unit,
+    onRemove: () -> Unit,
+    onDeleteSeries: () -> Unit,
+) {
+    StartAction(item, onStart)
+    if (item.eventId != null) {
+        SheetAction(stringResource(if (item.isDone) R.string.mark_as_not_done else R.string.mark_as_done)) {
+            onSetDone(!item.isDone)
+        }
+    }
+    if (!item.isDone) MoveAction(item.status, onPickDate)
+    if (item.eventId != null) SheetAction(stringResource(R.string.edit), onEdit)
+    SheetAction(stringResource(if (item.isRecurring) R.string.remove_this_occurrence else R.string.remove), onRemove)
+    if (item.isRecurring) SheetAction(stringResource(R.string.delete_entire_series), onDeleteSeries)
+}
+
+private val CalendarItem.canStart: Boolean
+    get() = !isDone && when (type) {
+        CalendarItemType.WORKOUT -> workoutId != null
+        CalendarItemType.PROGRAM_SESSION, CalendarItemType.PROGRAM_TEST -> programId != null
+        CalendarItemType.CUSTOM -> false
+    }
+
+@Composable
+private fun StartAction(item: CalendarItem, onStart: () -> Unit) {
+    if (!item.canStart) return
+    val label = if (item.type == CalendarItemType.PROGRAM_TEST) R.string.record_test else R.string.start_now
+    SheetAction(stringResource(label), onStart)
+}
+
+@Composable
+private fun MoveAction(status: CalendarItemStatus, onClick: () -> Unit) {
+    val label = if (status == CalendarItemStatus.MISSED) R.string.reschedule_missed_session else R.string.move_to_another_day
+    SheetAction(stringResource(label), onClick)
+}
+
+@Composable
+private fun RemoveOccurrenceDialog(item: CalendarItem, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    ConfirmDialog(
+        title = stringResource(R.string.remove_from_calendar_title),
+        text = stringResource(if (item.eventId == null) R.string.remove_program_day_message else R.string.cannot_be_undone),
+        confirmLabel = stringResource(R.string.remove),
+        onConfirm = {
+            onDismiss()
+            onConfirm()
+        },
+        onDismiss = onDismiss,
+    )
+}
+
+@Composable
+private fun DeleteSeriesDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    ConfirmDialog(
+        title = stringResource(R.string.delete_series_title),
+        text = stringResource(R.string.delete_series_message),
+        confirmLabel = stringResource(R.string.delete),
+        onConfirm = {
+            onDismiss()
+            onConfirm()
+        },
+        onDismiss = onDismiss,
+    )
 }
 
 @Composable

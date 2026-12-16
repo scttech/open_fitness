@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlin.time.Duration.Companion.seconds
 
 /** A tapped alert waiting for the app shell to navigate to it. */
 data class AlertLink(
@@ -38,7 +40,7 @@ class AppAlertsViewModel @Inject constructor(
 
     val unreadCount: StateFlow<Int> = profileRepository.currentProfileId
         .flatMapLatest { id -> if (id == null) flowOf(0) else messageRepository.observeUnreadCount(id) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), 0)
 
     private val _pendingLink = MutableStateFlow<AlertLink?>(null)
     val pendingLink: StateFlow<AlertLink?> = _pendingLink
@@ -59,14 +61,16 @@ class AppAlertsViewModel @Inject constructor(
         )
     }
 
-    /** Switches to the alert's profile if needed, marks it read, and returns the route to open. */
-    suspend fun openPendingLink(): Any? {
-        val link = _pendingLink.value ?: return null
+    /** Switches to the alert's profile if needed, marks it read, and passes [onRoute] the screen to open. */
+    fun openPendingLink(onRoute: (Any) -> Unit) {
+        val link = _pendingLink.value ?: return
         _pendingLink.value = null
-        if (profileRepository.currentProfileId.first() != link.profileId) {
-            profileRepository.setCurrentProfile(link.profileId)
+        viewModelScope.launch {
+            if (profileRepository.currentProfileId.first() != link.profileId) {
+                profileRepository.setCurrentProfile(link.profileId)
+            }
+            link.messageId?.let { messageRepository.markRead(it) }
+            onRoute(routeResolver.resolve(link.destinationType, link.destinationId))
         }
-        link.messageId?.let { messageRepository.markRead(it) }
-        return routeResolver.resolve(link.destinationType, link.destinationId)
     }
 }

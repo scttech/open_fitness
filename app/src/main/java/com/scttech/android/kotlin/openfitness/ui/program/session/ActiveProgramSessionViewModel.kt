@@ -37,6 +37,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import javax.inject.Inject
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlin.time.Duration.Companion.seconds
 
 @HiltViewModel
 class ActiveProgramSessionViewModel @Inject constructor(
@@ -57,7 +59,7 @@ class ActiveProgramSessionViewModel @Inject constructor(
 
     val timerColors: StateFlow<TimerColorPrefs> = profileRepository.observeCurrentProfile()
         .map { it.timerColorPrefs() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TimerColorPrefs())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), TimerColorPrefs())
 
     private val audio = TimerAudio(context)
     private val restTimer = PhaseTimerController(
