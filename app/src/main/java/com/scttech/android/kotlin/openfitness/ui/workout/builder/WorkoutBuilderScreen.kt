@@ -1,8 +1,5 @@
 package com.scttech.android.kotlin.openfitness.ui.workout.builder
 
-import androidx.compose.ui.res.stringResource
-import com.scttech.android.kotlin.openfitness.R
-import com.scttech.android.kotlin.openfitness.ui.common.LocalWeightUnit
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,14 +7,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -40,13 +36,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutStyleConfig
 import com.scttech.android.kotlin.openfitness.ui.common.ExercisePickerDialog
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
+import com.scttech.android.kotlin.openfitness.ui.common.InfoIcon
+import com.scttech.android.kotlin.openfitness.ui.common.LocalWeightUnit
 import com.scttech.android.kotlin.openfitness.ui.common.RestGuidanceDialog
 import com.scttech.android.kotlin.openfitness.ui.common.SetsRepsGuidanceDialog
 import com.scttech.android.kotlin.openfitness.ui.common.asString
@@ -555,7 +555,7 @@ private fun NumberField(
         trailingIcon = onHelpClick?.let {
             {
                 IconButton(onClick = it) {
-                    Icon(Icons.Filled.Info, contentDescription = helpContentDescription)
+                    InfoIcon(contentDescription = helpContentDescription)
                 }
             }
         },

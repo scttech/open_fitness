@@ -15,6 +15,8 @@ val Surface40 = Color(0xFFFBFDF8)
 val Surface80 = Color(0xFF1A1C1A)
 val Error80 = Color(0xFFFFB4AB)
 val Error40 = Color(0xFFBA1A1A)
+val InfoBlue80 = Color(0xFF9ECAFF)
+val InfoBlue40 = Color(0xFF0B61C4)
 
 /** Distinct accent colors used to visually tell profiles ("save slots") apart. */
 val ProfileAccentColors = listOf(

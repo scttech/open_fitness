@@ -14,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -41,11 +40,14 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.scttech.android.kotlin.openfitness.R
+import com.scttech.android.kotlin.openfitness.domain.running.HeartRange
+import com.scttech.android.kotlin.openfitness.domain.running.HeartRate
 import com.scttech.android.kotlin.openfitness.domain.running.RunCategory
 import com.scttech.android.kotlin.openfitness.domain.running.RunDraft
 import com.scttech.android.kotlin.openfitness.domain.running.RunType
 import com.scttech.android.kotlin.openfitness.domain.running.RunWorkout
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
+import com.scttech.android.kotlin.openfitness.ui.common.InfoIcon
 import kotlinx.datetime.LocalDate
 
 @Composable
@@ -91,6 +93,9 @@ internal fun RunWorkoutRoute(
                 modifier = Modifier.fillMaxWidth(),
             )
             DraftFields(state.draft, viewModel::setDraft)
+            if (state.draft.type in RunDraft.HEART_RATE_TYPES) {
+                HeartRateFields(state.draft, state.maxHeartRate, viewModel::setDraft)
+            }
             Card(modifier = Modifier.fillMaxWidth()) {
                 // The date plays no part in how the steps read.
                 val preview = RunWorkout(LocalDate(2000, 1, 1), 0, state.draft.type, state.draft.blocks())
@@ -120,7 +125,7 @@ private fun TypeChoices(category: RunCategory, selected: RunType, onSelect: (Run
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(name, style = MaterialTheme.typography.titleSmall)
             IconButton(onClick = { explaining = true }) {
-                Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.run_group_info, name))
+                InfoIcon(contentDescription = stringResource(R.string.run_group_info, name))
             }
         }
         category.types.chunked(2).forEach { pair ->
@@ -225,6 +230,39 @@ private fun DraftFields(draft: RunDraft, onChange: (RunDraft) -> Unit) {
             onClear = { onChange(draft.copy(paceSeconds = null)) },
         )
     }
+}
+
+/** An optional heart rate range for the easy running, started from the runner's maximum when known. */
+@Composable
+private fun HeartRateFields(draft: RunDraft, max: Int?, onChange: (RunDraft) -> Unit) {
+    val range = draft.heartRate
+    FilterChip(
+        selected = range != null,
+        onClick = {
+            val start = when {
+                range != null -> null
+                max == null -> HeartRange(120, 140)
+                draft.type == RunType.RECOVERY -> HeartRate.recovery(max)
+                else -> HeartRate.easy(max)
+            }
+            onChange(draft.copy(heartRate = start))
+        },
+        label = { Text(stringResource(R.string.run_heart_rate_target)) },
+    )
+    if (range == null) return
+    Stepper(
+        label = R.string.run_heart_rate_low,
+        value = range.low.toString(),
+        onLess = { onChange(draft.copy(heartRate = range.copy(low = range.low - 5))) }.takeIf { range.low > 80 },
+        onMore = { onChange(draft.copy(heartRate = range.copy(low = range.low + 5))) }.takeIf { range.low + 5 < range.high },
+    )
+    Stepper(
+        label = R.string.run_heart_rate_high,
+        value = range.high.toString(),
+        onLess = { onChange(draft.copy(heartRate = range.copy(high = range.high - 5))) }.takeIf { range.high - 5 > range.low },
+        onMore = { onChange(draft.copy(heartRate = range.copy(high = range.high + 5))) }.takeIf { range.high < 220 },
+    )
+    Text(stringResource(R.string.run_heart_rate_replaces_pace), style = MaterialTheme.typography.bodySmall)
 }
 
 private val RECOVERY_TIMED = setOf(
