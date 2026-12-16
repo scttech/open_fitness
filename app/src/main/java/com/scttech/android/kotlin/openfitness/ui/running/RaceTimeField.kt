@@ -79,9 +79,14 @@ internal fun RaceTimeField(
     )
 }
 
-/** A comfortable running pace, in seconds per mile. */
+/** A running pace, in seconds per mile. [onClear] makes it optional. */
 @Composable
-internal fun EasyPaceField(@StringRes label: Int, seconds: Int?, onChange: (Int) -> Unit) {
+internal fun PaceField(
+    @StringRes label: Int,
+    seconds: Int?,
+    onChange: (Int) -> Unit,
+    onClear: (() -> Unit)? = null,
+) {
     PickerField(
         label = label,
         choices = easyPaceChoices,
@@ -91,6 +96,7 @@ internal fun EasyPaceField(@StringRes label: Int, seconds: Int?, onChange: (Int)
         headline = { RunSetupForm.formatTime(it) },
         detail = { stringResource(R.string.run_minutes_per_mile) },
         onChange = onChange,
+        onClear = onClear,
     )
 }
 
@@ -118,7 +124,7 @@ private fun PickerField(
                 Text(seconds?.let { summary(it) } ?: stringResource(R.string.run_choose_time))
             }
             if (seconds != null && onClear != null) {
-                TextButton(onClick = onClear) { Text(stringResource(R.string.run_clear_goal)) }
+                TextButton(onClick = onClear) { Text(stringResource(R.string.run_clear)) }
             }
         }
     }

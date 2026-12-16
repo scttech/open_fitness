@@ -3,6 +3,7 @@ package com.scttech.android.kotlin.openfitness.ui.running
 import android.content.res.Resources
 import androidx.annotation.StringRes
 import com.scttech.android.kotlin.openfitness.R
+import com.scttech.android.kotlin.openfitness.domain.running.Effort
 import com.scttech.android.kotlin.openfitness.domain.running.PaceRange
 import com.scttech.android.kotlin.openfitness.domain.running.PlanWarning
 import com.scttech.android.kotlin.openfitness.domain.running.RaceDistance
@@ -24,6 +25,15 @@ val RunType.labelRes: Int
         RunType.LONG_RACE_PACE -> R.string.run_type_long_race_pace
         RunType.HILLS -> R.string.run_type_hills
         RunType.TIME_TRIAL -> R.string.run_type_time_trial
+        RunType.STRIDES -> R.string.run_type_strides
+        RunType.ONE_ONES -> R.string.run_type_one_ones
+        RunType.GEAR_SHIFT -> R.string.run_type_gear_shift
+        RunType.HILL_SPRINTS -> R.string.run_type_hill_sprints
+        RunType.CRUISE -> R.string.run_type_cruise
+        RunType.LADDER -> R.string.run_type_ladder
+        RunType.TRACK_5K -> R.string.run_type_track_5k
+        RunType.FOUR_TWO_FOUR -> R.string.run_type_four_two_four
+        RunType.BURSTS -> R.string.run_type_bursts
         RunType.STRENGTH -> R.string.run_type_strength
         RunType.MOBILITY -> R.string.run_type_mobility
         RunType.LONG -> R.string.run_type_long
@@ -34,6 +44,31 @@ val RunType.labelRes: Int
         RunType.RACE_PACE -> R.string.run_type_race_pace
         RunType.RACE -> R.string.run_type_race
         RunType.GOAL_RUN -> R.string.run_type_goal_run
+    }
+
+/** What a speed workout is for and how to approach it, for the less familiar ones. */
+val RunType.aboutRes: Int?
+    @StringRes get() = when (this) {
+        RunType.STRIDES -> R.string.run_about_strides
+        RunType.ONE_ONES -> R.string.run_about_one_ones
+        RunType.GEAR_SHIFT -> R.string.run_about_gear_shift
+        RunType.HILL_SPRINTS -> R.string.run_about_hill_sprints
+        RunType.TEMPO -> R.string.run_about_tempo
+        RunType.CRUISE -> R.string.run_about_cruise
+        RunType.LONG_FAST_FINISH -> R.string.run_about_fast_finish
+        RunType.LADDER, RunType.FOUR_TWO_FOUR, RunType.BURSTS -> R.string.run_about_track
+        RunType.TRACK_5K -> R.string.run_about_track_5k
+        else -> null
+    }
+
+private val Effort.labelRes: Int
+    @StringRes get() = when (this) {
+        Effort.WALK -> R.string.run_effort_walk
+        Effort.EASY -> R.string.run_effort_easy
+        Effort.MEDIUM -> R.string.run_effort_medium
+        Effort.FAST -> R.string.run_effort_fast
+        Effort.HARD -> R.string.run_effort_hard
+        Effort.ALL_OUT -> R.string.run_effort_all_out
     }
 
 val RaceDistance.labelRes: Int
@@ -50,9 +85,12 @@ val PlanWarning.messageRes: Int
         PlanWarning.SHORT_PLAN -> R.string.run_warning_short_plan
         PlanWarning.SHORT_LONG_RUN -> R.string.run_warning_short_long_run
         PlanWarning.AMBITIOUS_GOAL -> R.string.run_warning_ambitious_goal
+        PlanWarning.BACK_TO_BACK -> R.string.run_warning_back_to_back
     }
 
-fun formatMiles(miles: Double): String = NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 }.format(miles)
+/** Short repeats keep a second decimal, so a quarter mile does not read as 0.2. */
+fun formatMiles(miles: Double): String =
+    NumberFormat.getNumberInstance().apply { maximumFractionDigits = if (miles < 1) 2 else 1 }.format(miles)
 
 fun Resources.paceText(pace: PaceRange): String =
     getString(R.string.run_pace_range, RunSetupForm.formatTime(pace.fast), RunSetupForm.formatTime(pace.slow))
@@ -65,10 +103,11 @@ fun Resources.runTitle(workout: RunWorkout, easyPace: Int): String = getString(
 
 private fun Resources.stepText(step: RunStep): String {
     val miles = step.miles
-    val amount = if (miles != null) {
-        getString(R.string.run_step_miles, formatMiles(miles))
-    } else {
-        getString(R.string.run_step_time, RunSetupForm.formatTime(step.seconds ?: 0))
+    val meters = step.meters
+    val amount = when {
+        miles != null -> getString(R.string.run_step_miles, formatMiles(miles))
+        meters != null -> getString(R.string.run_step_meters, meters)
+        else -> getString(R.string.run_step_time, RunSetupForm.formatTime(step.seconds ?: 0))
     }
     val labelled = when (step.kind) {
         StepKind.WARMUP -> getString(R.string.run_step_warm_up, amount)
@@ -78,8 +117,13 @@ private fun Resources.stepText(step: RunStep): String {
         StepKind.STRIDE -> getString(R.string.run_step_stride, step.seconds.toString())
         StepKind.HILL -> getString(R.string.run_step_hill, step.seconds.toString())
     }
-    val pace = step.pace ?: return labelled
-    return getString(R.string.run_step_at_pace, labelled, paceText(pace))
+    val pace = step.pace
+    val effort = step.effort
+    return when {
+        pace != null -> getString(R.string.run_step_at_pace, labelled, paceText(pace))
+        effort != null -> getString(R.string.run_step_effort, labelled, getString(effort.labelRes))
+        else -> labelled
+    }
 }
 
 /** The whole run, one line per block. */
@@ -88,7 +132,7 @@ fun Resources.runSteps(workout: RunWorkout): String {
         val steps = block.steps.joinToString(getString(R.string.run_step_separator)) { stepText(it) }
         if (block.times > 1) getString(R.string.run_repeat, block.times, steps) else steps
     }
-    val miles = workout.blocks.sumOf { block -> block.times * block.steps.sumOf { it.miles ?: 0.0 } }
+    val miles = workout.blocks.sumOf { block -> block.times * block.steps.sumOf { it.distanceMiles ?: 0.0 } }
     val reminder = when {
         workout.type == RunType.TIME_TRIAL -> getString(R.string.run_time_trial_reminder)
         workout.type.isLong && miles >= FUELING_PRACTICE_MILES -> getString(R.string.run_fueling_reminder)

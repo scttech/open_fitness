@@ -20,6 +20,8 @@ import com.scttech.android.kotlin.openfitness.data.repository.BloodPressureRepos
 import com.scttech.android.kotlin.openfitness.data.repository.BloodPressureRepositoryImpl
 import com.scttech.android.kotlin.openfitness.data.repository.RunPlanRepository
 import com.scttech.android.kotlin.openfitness.data.repository.RunPlanRepositoryImpl
+import com.scttech.android.kotlin.openfitness.data.repository.RunTemplateRepository
+import com.scttech.android.kotlin.openfitness.data.repository.RunTemplateRepositoryImpl
 import com.scttech.android.kotlin.openfitness.data.repository.WeightRepository
 import com.scttech.android.kotlin.openfitness.data.repository.WeightRepositoryImpl
 import com.scttech.android.kotlin.openfitness.data.repository.WorkoutRepository
@@ -68,4 +70,7 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindRunPlanRepository(impl: RunPlanRepositoryImpl): RunPlanRepository
+
+    @Binds
+    abstract fun bindRunTemplateRepository(impl: RunTemplateRepositoryImpl): RunTemplateRepository
 }

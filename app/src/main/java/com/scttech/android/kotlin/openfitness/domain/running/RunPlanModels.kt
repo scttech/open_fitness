@@ -7,6 +7,7 @@ enum class RunType {
     EASY, RECOVERY,
     LONG, LONG_PROGRESSION, LONG_BLOCKS, LONG_RACE_PACE, LONG_FAST_FINISH,
     FARTLEK, HILLS, INTERVALS, TEMPO, RACE_PACE,
+    STRIDES, ONE_ONES, GEAR_SHIFT, HILL_SPRINTS, CRUISE, LADDER, TRACK_5K, FOUR_TWO_FOUR, BURSTS,
     TIME_TRIAL, RACE, GOAL_RUN,
 
     /** Not runs: one of the profile's own workouts, on the plan's calendar. */
@@ -16,6 +17,11 @@ enum class RunType {
 }
 
 enum class StepKind { WARMUP, RUN, RECOVER, COOLDOWN, STRIDE, HILL }
+
+/** How hard a step should feel, for the steps that are not run to a pace. */
+enum class Effort { WALK, EASY, MEDIUM, FAST, HARD, ALL_OUT }
+
+private const val METERS_PER_MILE = 1609.344
 
 enum class RaceDistance(val miles: Double) {
     FIVE_K(3.10686),
@@ -30,9 +36,19 @@ data class PaceRange(val fast: Int, val slow: Int) {
     val middle: Int get() = (fast + slow) / 2
 }
 
-/** One part of a run, measured by [miles] or by [seconds]. */
+/** One part of a run, measured by [miles], by [meters] (on a track) or by [seconds]. */
 @Serializable
-data class RunStep(val kind: StepKind, val miles: Double? = null, val seconds: Int? = null, val pace: PaceRange? = null)
+data class RunStep(
+    val kind: StepKind,
+    val miles: Double? = null,
+    val seconds: Int? = null,
+    val pace: PaceRange? = null,
+    val meters: Int? = null,
+    val effort: Effort? = null,
+) {
+    /** Length in miles, when the step is measured by distance. */
+    val distanceMiles: Double? get() = miles ?: meters?.let { it / METERS_PER_MILE }
+}
 
 /** [steps] performed [times] in a row. */
 @Serializable
@@ -41,7 +57,7 @@ data class RunBlock(val steps: List<RunStep>, val times: Int = 1)
 data class RunWorkout(val date: LocalDate, val week: Int, val type: RunType, val blocks: List<RunBlock>) {
     /** Distance covered, estimating timed steps at their target pace or [easyPace] seconds per mile. */
     fun estimatedMiles(easyPace: Int): Double = blocks.sumOf { block ->
-        block.times * block.steps.sumOf { it.miles ?: ((it.seconds ?: 0).toDouble() / (it.pace?.middle ?: easyPace)) }
+        block.times * block.steps.sumOf { it.distanceMiles ?: ((it.seconds ?: 0).toDouble() / (it.pace?.middle ?: easyPace)) }
     }
 }
 
@@ -78,4 +94,8 @@ data class RunSetup(
     val strengthPerWeek: Int = 0,
     /** A workout scheduled once a week for mobility, if any. */
     val mobilityWorkoutId: Long? = null,
+    /** The days the runner can run, 0 being Monday. Empty in plans saved before this was asked. */
+    val availableDays: Set<Int> = emptySet(),
+    /** False for runners with no hills nearby; fartlek takes the place of hill repeats. */
+    val includeHills: Boolean = true,
 )

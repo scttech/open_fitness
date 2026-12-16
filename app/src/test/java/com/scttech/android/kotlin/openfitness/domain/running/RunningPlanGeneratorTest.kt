@@ -94,7 +94,7 @@ class RunningPlanGeneratorTest {
     @Test
     fun `warns about a low base and an ambitious goal`() {
         val warnings = plan(setup(weekly = 8, longest = 3, weeks = 10, goal = 3 * 3600)).warnings
-        assertTrue(warnings.containsAll(PlanWarning.entries))
+        assertTrue(warnings.containsAll(PlanWarning.entries - PlanWarning.BACK_TO_BACK))
     }
 
     @Test
@@ -151,7 +151,9 @@ class RunningPlanGeneratorTest {
     @Test
     fun `a marathon plan uses every kind of run`() {
         val types = plan(setup(days = 5)).workouts.map { it.type }.toSet()
-        val expected = RunType.entries - setOf(RunType.GOAL_RUN, RunType.STRENGTH, RunType.MOBILITY)
+        val expected = RunType.entries - setOf(RunType.GOAL_RUN, RunType.STRENGTH, RunType.MOBILITY) -
+            // Offered as single workouts only, or in shorter-distance plans.
+            setOf(RunType.STRIDES, RunType.HILL_SPRINTS, RunType.LADDER, RunType.TRACK_5K, RunType.FOUR_TWO_FOUR, RunType.BURSTS)
         assertEquals(expected.toSet(), types)
     }
 
@@ -186,5 +188,59 @@ class RunningPlanGeneratorTest {
             }
         }
         assertTrue(plan(setup()).workouts.none { it.type == RunType.STRENGTH || it.type == RunType.MOBILITY })
+    }
+
+    private fun weekTwo(available: Set<Int>, runs: Int, long: Int = 6) =
+        plan(setup(days = runs, longRunDay = long).copy(availableDays = available)).workouts.filter { it.week == 2 }
+
+    @Test
+    fun `runs only fall on available days, for any choice of days`() {
+        for (mask in 0 until 128) {
+            val available = (0..6).filter { mask and (1 shl it) != 0 }.toSet()
+            for (runs in 3..minOf(6, available.size)) {
+                for (long in available) {
+                    val week = weekTwo(available, runs, long)
+                    val days = week.map { it.date.dayOfWeek.ordinal }
+                    assertEquals(runs, days.distinct().size)
+                    assertTrue(available.containsAll(days))
+                    assertEquals(long, week.single { it.type.isLong }.date.dayOfWeek.ordinal)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `the harder workout keeps away from the long run when the days allow`() {
+        // Monday, Friday, Saturday and a Sunday long run: Friday is the only day not touching Sunday.
+        val week = weekTwo(setOf(0, 4, 5, 6), runs = 3)
+        val quality = week.single { it.type == RunType.FARTLEK || it.type == RunType.HILLS }
+        assertEquals(DayOfWeek.FRIDAY, quality.date.dayOfWeek)
+    }
+
+    @Test
+    fun `warns when the harder workout has to sit next to the long run`() {
+        val result = plan(setup(days = 3).copy(availableDays = setOf(0, 5, 6)))
+        assertTrue(PlanWarning.BACK_TO_BACK in result.warnings)
+    }
+
+    @Test
+    fun `every day free gives the same layout as before days were asked`() {
+        for (runs in 3..5) {
+            val before = plan(setup(days = runs)).workouts.map { it.date }
+            val after = plan(setup(days = runs).copy(availableDays = (0..6).toSet())).workouts.map { it.date }
+            assertEquals(before, after)
+        }
+    }
+
+    @Test
+    fun `without hills, fartlek takes the place of hill repeats`() {
+        val hilly = plan(setup()).workouts
+        val flat = plan(setup().copy(includeHills = false)).workouts
+        assertTrue(hilly.any { it.type == RunType.HILLS })
+        assertTrue(flat.none { it.type == RunType.HILLS })
+        assertEquals(
+            hilly.map { it.date to if (it.type == RunType.HILLS) RunType.FARTLEK else it.type },
+            flat.map { it.date to it.type },
+        )
     }
 }

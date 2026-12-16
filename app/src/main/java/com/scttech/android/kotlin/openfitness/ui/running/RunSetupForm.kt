@@ -7,6 +7,7 @@ import com.scttech.android.kotlin.openfitness.domain.running.RunningPlanGenerato
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
+import kotlin.math.min
 
 /** The setup answers as typed; [toSetup] is null until they are all usable. */
 data class RunSetupForm(
@@ -17,6 +18,8 @@ data class RunSetupForm(
     val startDate: LocalDate,
     val weeklyMiles: String = "",
     val longestRunMiles: String = "",
+    /** The days the runner can run, 0 being Monday. */
+    val availableDays: Set<Int> = setOf(1, 3, 5, 6),
     val daysPerWeek: Int = 4,
     val longRunDay: Int = 6,
     val useRaceTime: Boolean = true,
@@ -28,6 +31,7 @@ data class RunSetupForm(
     val strengthWorkoutId: Long? = null,
     val strengthPerWeek: Int = 2,
     val mobilityWorkoutId: Long? = null,
+    val includeHills: Boolean = true,
 ) {
     /** [planWeeks] kept within what the chosen distance allows. */
     val weeks: Int
@@ -52,13 +56,28 @@ data class RunSetupForm(
     fun withGoalDistance(distance: RaceDistance) =
         if (distance == goalDistance) this else copy(goalDistance = distance, goalSeconds = null)
 
+    /** How many runs a week can be asked for with the days ticked. */
+    val runsPerWeekRange: IntRange get() = MIN_RUNS..min(MAX_RUNS, availableDays.size)
+
+    /** [daysPerWeek] kept within [runsPerWeekRange]. */
+    val runsPerWeek: Int get() = daysPerWeek.coerceAtMost(runsPerWeekRange.last).coerceAtLeast(MIN_RUNS)
+
+    /** Ticks or unticks a day, moving the long run if its day is taken away. */
+    fun toggleDay(day: Int): RunSetupForm {
+        val days = if (day in availableDays) availableDays - day else availableDays + day
+        val long = if (longRunDay in days) longRunDay else days.maxOrNull() ?: longRunDay
+        return copy(availableDays = days, longRunDay = long)
+    }
+
     fun toSetup(): RunSetup? {
+        if (availableDays.size < MIN_RUNS) return null
         return RunSetup(
             raceDate = endDate ?: return null,
             startDate = startDate,
             weeklyMiles = weeklyMiles.toIntOrNull()?.takeIf { it in 0..150 } ?: return null,
             longestRunMiles = longestRunMiles.toIntOrNull()?.takeIf { it in 0..30 } ?: return null,
-            daysPerWeek = daysPerWeek,
+            daysPerWeek = runsPerWeek,
+            availableDays = availableDays,
             longRunDay = longRunDay,
             fitness = fitness ?: return null,
             goalSeconds = goalSeconds,
@@ -67,10 +86,16 @@ data class RunSetupForm(
             strengthWorkoutId = strengthWorkoutId,
             strengthPerWeek = if (strengthWorkoutId == null) 0 else strengthPerWeek,
             mobilityWorkoutId = mobilityWorkoutId,
+            includeHills = includeHills,
         )
     }
 
     companion object {
+        const val MIN_RUNS = 3
+
+        /** A day of rest is kept even when every day is free. */
+        const val MAX_RUNS = 6
+
         fun blank(today: LocalDate) = RunSetupForm(startDate = today.plus(7 - today.dayOfWeek.ordinal, DateTimeUnit.DAY))
 
         fun from(setup: RunSetup): RunSetupForm {
@@ -83,6 +108,15 @@ data class RunSetupForm(
                 startDate = setup.startDate,
                 weeklyMiles = setup.weeklyMiles.toString(),
                 longestRunMiles = setup.longestRunMiles.toString(),
+                // Plans saved before the days were asked start from the usual layout for their count.
+                availableDays = setup.availableDays.ifEmpty {
+                    when (setup.daysPerWeek) {
+                        3 -> listOf(0, 2, 4)
+                        4 -> listOf(0, 2, 3, 5)
+                        5 -> listOf(0, 1, 2, 3, 5)
+                        else -> listOf(0, 1, 2, 3, 4, 6)
+                    }.map { (setup.longRunDay + it) % 7 }.toSet()
+                },
                 daysPerWeek = setup.daysPerWeek,
                 longRunDay = setup.longRunDay,
                 useRaceTime = race != null,
@@ -94,6 +128,7 @@ data class RunSetupForm(
                 strengthWorkoutId = setup.strengthWorkoutId,
                 strengthPerWeek = setup.strengthPerWeek.takeIf { it > 0 } ?: 2,
                 mobilityWorkoutId = setup.mobilityWorkoutId,
+                includeHills = setup.includeHills,
             )
         }
 

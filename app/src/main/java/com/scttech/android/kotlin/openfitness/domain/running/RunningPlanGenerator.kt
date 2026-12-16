@@ -11,7 +11,7 @@ import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
-enum class PlanWarning { LOW_BASE, SHORT_PLAN, SHORT_LONG_RUN, AMBITIOUS_GOAL }
+enum class PlanWarning { LOW_BASE, SHORT_PLAN, SHORT_LONG_RUN, AMBITIOUS_GOAL, BACK_TO_BACK }
 
 sealed interface PlanResult {
     data class Success(
@@ -118,6 +118,8 @@ object RunningPlanGenerator {
             if (total < profile.shortPlan) add(PlanWarning.SHORT_PLAN)
             if (peakLong < profile.shortLongRun) add(PlanWarning.SHORT_LONG_RUN)
             if (goal != null && goal < paces.predictedRaceSeconds * 0.95) add(PlanWarning.AMBITIOUS_GOAL)
+            val quality = runDays(setup).quality
+            if (quality == 1 || quality == 6) add(PlanWarning.BACK_TO_BACK)
         }
         return PlanResult.Success(workouts, paces, total, peakLong, warnings)
     }
@@ -185,20 +187,14 @@ object RunningPlanGenerator {
         val number = week.index + 1
         val isRaceWeek = week.index == total - 1
         val isTrialWeek = week.index == trialWeek
-        // Days after the long run, so the harder workout always has a day or more of recovery first.
-        val (qualityOffset, easyOffsets) = when (setup.daysPerWeek) {
-            3 -> 2 to listOf(4)
-            4 -> 2 to listOf(3, 5)
-            5 -> 2 to listOf(1, 3, 5)
-            else -> 2 to listOf(1, 3, 4, 6)
-        }
+        val (qualityOffset, easyOffsets) = runDays(setup)
         fun dateAt(offset: Int) = monday.plus((setup.longRunDay + offset) % 7, DateTimeUnit.DAY)
 
         val specific = week.index >= total - profile.specificWeeks && week.index < total - profile.taperWeeks
         val hardLong = setup.goalDistance >= RaceDistance.HALF_MARATHON && specific && !week.isStepBack &&
             !isTrialWeek && week.index % 2 == 0
         val quality = if (isTrialWeek) timeTrial(setup.goalDistance, paces) else {
-            quality(setup.goalDistance, paces, week, total, hardLong)
+            quality(setup.goalDistance, paces, week, total, hardLong, setup.includeHills)
         }
         val qualityWorkout = RunWorkout(dateAt(qualityOffset), number, quality.first, quality.second)
 
@@ -231,9 +227,9 @@ object RunningPlanGenerator {
         val remaining = week.totalMiles - week.longMiles - qualityWorkout.estimatedMiles(paces.easy.middle) -
             (recovery?.estimatedMiles(paces.easy.middle) ?: 0.0)
         val shortest = if (setup.weeklyMiles >= 15) 3.0 else 2.0
-        val easyMiles = half(
-            (remaining / plainOffsets.size).coerceIn(shortest, max(shortest, min(10.0, week.longMiles * 0.75))),
-        )
+        // With no other easy day there is nothing to share the remaining distance between.
+        val share = if (plainOffsets.isEmpty()) 0.0 else remaining / plainOffsets.size
+        val easyMiles = half(share.coerceIn(shortest, max(shortest, min(10.0, week.longMiles * 0.75))))
         // Strides go on one easy run a week, or two when there are three or more to choose from.
         val stridedRuns = if (plainOffsets.size >= 3) 2 else 1
         val easyRuns = plainOffsets.mapIndexed { index, offset ->
@@ -241,6 +237,41 @@ object RunningPlanGenerator {
         }
         return listOf(long, qualityWorkout) + listOfNotNull(recovery) + easyRuns +
             crossTraining(setup, number, total, listOf(0, qualityOffset) + easyOffsets, ::dateAt)
+    }
+
+    /** Which days the runs other than the long one fall on, counted in days after the long run. */
+    private data class RunDays(val quality: Int, val easy: List<Int>)
+
+    /**
+     * Picks from the available days: the harder workout as close to two days after the long run as
+     * possible, then whichever set spreads the runs most evenly through the week.
+     */
+    private fun runDays(setup: RunSetup): RunDays {
+        val available = setup.availableDays.map { (it - setup.longRunDay + 7) % 7 }.filter { it != 0 }.sorted()
+        // Plans saved before the days were asked keep the layout they were built with.
+        if (available.isEmpty()) {
+            return when (setup.daysPerWeek) {
+                3 -> RunDays(2, listOf(4))
+                4 -> RunDays(2, listOf(3, 5))
+                5 -> RunDays(2, listOf(1, 3, 5))
+                else -> RunDays(2, listOf(1, 3, 4, 6))
+            }
+        }
+        val others = min(setup.daysPerWeek - 1, available.size)
+        fun qualityRank(days: List<Int>) = QUALITY_PREFERENCE.indexOfFirst { it in days }
+        fun unevenness(days: List<Int>) = (listOf(0) + days + 7).zipWithNext { a, b -> (b - a) * (b - a) }.sum()
+        val chosen = available.combinations(others)
+            .minWith(compareBy<List<Int>>({ qualityRank(it) }, { unevenness(it) }, { it.joinToString("") }))
+        val quality = QUALITY_PREFERENCE.first { it in chosen }
+        return RunDays(quality, chosen - quality)
+    }
+
+    private val QUALITY_PREFERENCE = listOf(2, 3, 4, 5, 6, 1)
+
+    private fun <T> List<T>.combinations(size: Int): List<List<T>> = when {
+        size == 0 -> listOf(emptyList())
+        size > this.size -> emptyList()
+        else -> drop(1).combinations(size - 1).map { listOf(first()) + it } + drop(1).combinations(size)
     }
 
     /** Strength and mobility sessions, on rest days where there are enough of them. */
@@ -352,6 +383,7 @@ object RunningPlanGenerator {
         week: Week,
         total: Int,
         hardLong: Boolean,
+        includeHills: Boolean,
     ): Pair<RunType, List<RunBlock>> {
         val profile = distance.profile
         val build = total - profile.taperWeeks
@@ -398,6 +430,12 @@ object RunningPlanGenerator {
                 min(2.0 + 4.0 * progress, max(2.0, week.totalMiles * 0.25))
             },
         )
+        // The same structures as the single workouts, with a mile to warm up and cool down.
+        fun session(type: RunType, reps: Int, pace: PaceRange? = null): Pair<RunType, List<RunBlock>> {
+            val draft = RunDraft.of(type, null).copy(reps = reps, paceSeconds = pace?.middle)
+            return type to draft.blocks()
+        }
+
         val taperWeeksLeft = total - week.index
         return when {
             taperWeeksLeft == 1 -> if (isShort) racePace(1.0) else racePace(2.0)
@@ -410,8 +448,15 @@ object RunningPlanGenerator {
                 hardLong -> tempo(tempoMiles)
                 else -> racePace(raceMiles)
             }
-            progress < 0.33 -> if (week.index % 2 == 0) fartlek(6 + week.index.coerceAtMost(4)) else hills(6 + week.index.coerceAtMost(4))
+            progress < 0.33 -> when (week.index % 3) {
+                0 -> session(RunType.ONE_ONES, 10 + week.index.coerceAtMost(6))
+                1 -> (6 + week.index.coerceAtMost(4)).let { if (includeHills) hills(it) else fartlek(it) }
+                else -> session(RunType.GEAR_SHIFT, 6 + week.index.coerceAtMost(2))
+            }
+            isShort && week.index % 4 == 0 -> session(RunType.LADDER, 1)
             week.index % 2 == 0 -> intervals()
+            // Break the first tempo work into repeats before holding it in one piece.
+            progress < 0.5 -> session(RunType.CRUISE, 2, paces.tempo)
             else -> tempo(tempoMiles)
         }
     }

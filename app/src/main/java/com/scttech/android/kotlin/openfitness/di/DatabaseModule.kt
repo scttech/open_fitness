@@ -14,6 +14,7 @@ import com.scttech.android.kotlin.openfitness.data.local.dao.ScheduleDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.WeightEntryDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.BloodPressureEntryDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.RunPlanDao
+import com.scttech.android.kotlin.openfitness.data.local.dao.RunTemplateDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.WorkoutDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.WorkoutSessionDao
 import com.scttech.android.kotlin.openfitness.data.local.migration.MIGRATION_1_2
@@ -30,6 +31,7 @@ import com.scttech.android.kotlin.openfitness.data.local.migration.MIGRATION_12_
 import com.scttech.android.kotlin.openfitness.data.local.migration.MIGRATION_13_14
 import com.scttech.android.kotlin.openfitness.data.local.migration.MIGRATION_14_15
 import com.scttech.android.kotlin.openfitness.data.local.migration.MIGRATION_15_16
+import com.scttech.android.kotlin.openfitness.data.local.migration.MIGRATION_16_17
 import com.scttech.android.kotlin.openfitness.data.local.migration.MIGRATION_9_10
 import dagger.Module
 import dagger.Provides
@@ -46,7 +48,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): OpenFitnessDatabase =
         Room.databaseBuilder(context, OpenFitnessDatabase::class.java, OpenFitnessDatabase.DATABASE_NAME)
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17)
             .build()
 
     @Provides
@@ -87,4 +89,7 @@ object DatabaseModule {
 
     @Provides
     fun provideRunPlanDao(database: OpenFitnessDatabase): RunPlanDao = database.runPlanDao()
+
+    @Provides
+    fun provideRunTemplateDao(database: OpenFitnessDatabase): RunTemplateDao = database.runTemplateDao()
 }

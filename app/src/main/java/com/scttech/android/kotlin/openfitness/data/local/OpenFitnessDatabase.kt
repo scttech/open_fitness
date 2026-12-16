@@ -11,6 +11,7 @@ import com.scttech.android.kotlin.openfitness.data.local.dao.ProgramDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.ProgramSessionDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.ProgramTestDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.RunPlanDao
+import com.scttech.android.kotlin.openfitness.data.local.dao.RunTemplateDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.ScheduleDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.WeightEntryDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.BloodPressureEntryDao
@@ -25,6 +26,7 @@ import com.scttech.android.kotlin.openfitness.data.local.entity.ProgramEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.ProgramSessionEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.ProgramTestEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.RunPlanEntity
+import com.scttech.android.kotlin.openfitness.data.local.entity.RunTemplateEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.RunWorkoutEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.ScheduledEventEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.WeightEntryEntity
@@ -49,8 +51,9 @@ import com.scttech.android.kotlin.openfitness.data.local.entity.WorkoutSessionEn
         MessageEntity::class,
         RunPlanEntity::class,
         RunWorkoutEntity::class,
+        RunTemplateEntity::class,
     ],
-    version = 16,
+    version = 17,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -68,6 +71,7 @@ abstract class OpenFitnessDatabase : RoomDatabase() {
     abstract fun scheduleDao(): ScheduleDao
     abstract fun messageDao(): MessageDao
     abstract fun runPlanDao(): RunPlanDao
+    abstract fun runTemplateDao(): RunTemplateDao
 
     companion object {
         const val DATABASE_NAME = "openfitness.db"

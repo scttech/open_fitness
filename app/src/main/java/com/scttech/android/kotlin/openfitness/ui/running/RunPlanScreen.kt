@@ -19,6 +19,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -28,7 +29,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,12 +59,12 @@ import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 import com.scttech.android.kotlin.openfitness.ui.common.displayName
 import com.scttech.android.kotlin.openfitness.ui.common.formatted
 import com.scttech.android.kotlin.openfitness.ui.common.formattedWeekdayMonthDay
+import java.time.format.TextStyle
 import kotlinx.datetime.Clock
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
-import java.time.format.TextStyle
 
 @Composable
 internal fun RunPlanRoute(
@@ -166,17 +166,35 @@ private fun SetupContent(
             NumberField(R.string.run_longest_miles, form.longestRunMiles) { onFormChange(form.copy(longestRunMiles = it)) }
         }
         item {
-            Question(R.string.run_days_per_week) {
-                (3..6).forEach { days ->
-                    Choice(days == form.daysPerWeek, days.toString()) { onFormChange(form.copy(daysPerWeek = days)) }
+            Question(R.string.run_available_days) {
+                DayOfWeek.entries.forEach { day ->
+                    Choice(day.ordinal in form.availableDays, day.displayName(TextStyle.SHORT)) {
+                        onFormChange(form.toggleDay(day.ordinal))
+                    }
                 }
             }
         }
-        item {
-            Question(R.string.run_long_day) {
-                DayOfWeek.entries.forEach { day ->
-                    Choice(day.ordinal == form.longRunDay, day.displayName(TextStyle.SHORT)) {
-                        onFormChange(form.copy(longRunDay = day.ordinal))
+        if (form.availableDays.size < RunSetupForm.MIN_RUNS) {
+            item {
+                Text(
+                    pluralStringResource(R.plurals.run_need_days, RunSetupForm.MIN_RUNS, RunSetupForm.MIN_RUNS),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        } else {
+            item {
+                Question(R.string.run_days_per_week) {
+                    form.runsPerWeekRange.forEach { days ->
+                        Choice(days == form.runsPerWeek, days.toString()) { onFormChange(form.copy(daysPerWeek = days)) }
+                    }
+                }
+            }
+            item {
+                Question(R.string.run_long_day) {
+                    DayOfWeek.entries.filter { it.ordinal in form.availableDays }.forEach { day ->
+                        Choice(day.ordinal == form.longRunDay, day.displayName(TextStyle.SHORT)) {
+                            onFormChange(form.copy(longRunDay = day.ordinal))
+                        }
                     }
                 }
             }
@@ -208,9 +226,11 @@ private fun SetupContent(
             }
         } else {
             item {
-                EasyPaceField(R.string.run_easy_pace, form.easyPaceSeconds) {
-                    onFormChange(form.copy(easyPaceSeconds = it))
-                }
+                PaceField(
+                    R.string.run_easy_pace,
+                    form.easyPaceSeconds,
+                    onChange = { onFormChange(form.copy(easyPaceSeconds = it)) },
+                )
             }
         }
         item {
@@ -226,6 +246,16 @@ private fun SetupContent(
             )
         }
 
+        item {
+            Question(R.string.run_hills_question) {
+                Choice(form.includeHills, stringResource(R.string.run_hills_include)) {
+                    onFormChange(form.copy(includeHills = true))
+                }
+                Choice(!form.includeHills, stringResource(R.string.run_hills_swap)) {
+                    onFormChange(form.copy(includeHills = false))
+                }
+            }
+        }
         item { StrengthFields(form, state.workouts, onFormChange) }
 
         when (val preview = state.preview) {
@@ -303,7 +333,13 @@ private fun PlanContent(
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = onEdit) { Text(stringResource(R.string.run_change_answers)) }
-                    TextButton(onClick = { confirmingDelete = true }) { Text(stringResource(R.string.run_delete_plan)) }
+                    Button(
+                        onClick = { confirmingDelete = true },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError,
+                        ),
+                    ) { Text(stringResource(R.string.run_delete_plan)) }
                 }
             }
         }

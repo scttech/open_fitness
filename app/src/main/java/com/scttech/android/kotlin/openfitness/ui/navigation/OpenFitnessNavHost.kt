@@ -17,6 +17,7 @@ import com.scttech.android.kotlin.openfitness.ui.program.detail.ProgramDetailRou
 import com.scttech.android.kotlin.openfitness.ui.program.history.ProgramHistoryRoute as ProgramHistoryRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.program.list.ProgramListRoute as ProgramListRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.running.RunPlanRoute as RunPlanRouteScreen
+import com.scttech.android.kotlin.openfitness.ui.running.RunWorkoutRoute as RunWorkoutRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.program.session.ActiveProgramSessionRoute as ActiveProgramSessionRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.program.starter.StarterProgramsRoute as StarterProgramsRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.program.testcheckin.ProgramTestCheckInRoute as ProgramTestCheckInRouteScreen
@@ -31,6 +32,7 @@ import com.scttech.android.kotlin.openfitness.ui.bloodpressure.BloodPressureRout
 import com.scttech.android.kotlin.openfitness.ui.workout.builder.WorkoutBuilderRoute as WorkoutBuilderRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.workout.detail.WorkoutDetailRoute as WorkoutDetailRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.workout.list.SelectWorkoutStyleRoute as SelectWorkoutStyleRouteScreen
+import com.scttech.android.kotlin.openfitness.ui.program.list.SelectProgramTypeRoute as SelectProgramTypeRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.workout.list.WorkoutListRoute as WorkoutListRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.workout.templates.TemplateBrowserRoute as TemplateBrowserRouteScreen
 
@@ -63,6 +65,7 @@ fun OpenFitnessNavHost(
                 onWorkoutClick = { id -> navController.navigate(WorkoutDetailRoute(id)) },
                 onNewWorkout = { navController.navigate(SelectWorkoutStyleRoute) },
                 onBrowseTemplates = { navController.navigate(TemplateBrowserRoute) },
+                onRunWorkoutClick = { navController.navigate(RunWorkoutRoute(it)) },
             )
         }
 
@@ -71,6 +74,10 @@ fun OpenFitnessNavHost(
                 onStyleSelected = { style ->
                     navController.popBackStack()
                     navController.navigate(WorkoutBuilderRoute(newWorkoutStyle = style.name))
+                },
+                onRunningSelected = {
+                    navController.popBackStack()
+                    navController.navigate(RunWorkoutRoute())
                 },
                 onBackClick = { navController.popBackStack() },
             )
@@ -158,12 +165,29 @@ fun OpenFitnessNavHost(
         composable<ProgramsRoute> {
             ProgramListRouteScreen(
                 onProgramClick = { id -> navController.navigate(ProgramDetailRoute(id)) },
-                onNewProgram = { navController.navigate(ProgramBuilderRoute()) },
+                onNewProgram = { navController.navigate(SelectProgramTypeRoute) },
                 onBrowseStarters = { navController.navigate(StarterProgramsRoute) },
                 onRunningClick = { navController.navigate(RunPlanRoute) },
             )
         }
 
+        composable<SelectProgramTypeRoute> {
+            SelectProgramTypeRouteScreen(
+                onWorkoutSelected = {
+                    navController.popBackStack()
+                    navController.navigate(ProgramBuilderRoute())
+                },
+                onRunningSelected = {
+                    navController.popBackStack()
+                    navController.navigate(RunPlanRoute)
+                },
+                onBackClick = { navController.popBackStack() },
+            )
+        }
+
+        composable<RunWorkoutRoute> {
+            RunWorkoutRouteScreen(onDone = { navController.popBackStack() })
+        }
         composable<RunPlanRoute> {
             RunPlanRouteScreen(onBackClick = { navController.popBackStack() })
         }

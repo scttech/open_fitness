@@ -39,6 +39,9 @@ data object TemplateBrowserRoute
 data object SelectWorkoutStyleRoute
 
 @Serializable
+data object SelectProgramTypeRoute
+
+@Serializable
 data class WorkoutBuilderRoute(val workoutId: Long = 0L, val newWorkoutStyle: String? = null)
 
 @Serializable
@@ -67,6 +70,10 @@ data object StarterProgramsRoute
 
 @Serializable
 data object RunPlanRoute
+
+/** Builds a new running workout, or edits the saved one with [templateId]. */
+@Serializable
+data class RunWorkoutRoute(val templateId: Long = 0L)
 
 @Serializable
 data class ProgramBuilderRoute(val programId: Long = 0L)
