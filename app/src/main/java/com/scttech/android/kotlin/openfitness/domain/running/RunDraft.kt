@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 /** What a workout mainly builds, for choosing one. */
 enum class RunCategory(val types: List<RunType>) {
     ENDURANCE(listOf(RunType.EASY, RunType.RECOVERY, RunType.LONG, RunType.LONG_FAST_FINISH)),
-    STAMINA(listOf(RunType.TEMPO, RunType.CRUISE, RunType.ONE_ONES, RunType.GEAR_SHIFT)),
+    STAMINA(listOf(RunType.TEMPO, RunType.CRUISE, RunType.OUT_AND_BACK, RunType.ONE_ONES, RunType.GEAR_SHIFT)),
     CAPACITY(listOf(RunType.INTERVALS, RunType.FARTLEK, RunType.TRACK_5K, RunType.LADDER)),
     SPEED(listOf(RunType.STRIDES, RunType.BURSTS, RunType.FOUR_TWO_FOUR)),
     STRENGTH(listOf(RunType.HILLS, RunType.HILL_SPRINTS)),
@@ -15,7 +15,7 @@ enum class RunCategory(val types: List<RunType>) {
 @Serializable
 data class RunDraft(
     val type: RunType = RunType.EASY,
-    /** The whole run, or the hard middle part of a tempo run. */
+    /** The whole run, the hard middle part of a tempo run, or each way of an out and back. */
     val miles: Double = 3.0,
     val warmUpMiles: Double = 1.0,
     val coolDownMiles: Double = 1.0,
@@ -92,6 +92,11 @@ data class RunDraft(
                     block(1, RunStep(StepKind.RUN, miles = finish, pace = pace, effort = Effort.MEDIUM)),
                 )
             }
+            // The same distance each way: easy to the turnaround, then quicker home.
+            RunType.OUT_AND_BACK -> listOf(
+                block(1, RunStep(StepKind.RUN, miles = miles, effort = Effort.EASY)),
+                block(1, RunStep(StepKind.RUN, miles = miles, pace = pace, effort = Effort.MEDIUM)),
+            )
             RunType.LADDER -> LADDER_METERS.flatMapIndexed { index, meters ->
                 val rung = block(1, track(meters, Effort.HARD))
                 if (index == LADDER_METERS.lastIndex) listOf(rung) else listOf(rung, block(1, rest(5 * 60)))
@@ -122,7 +127,7 @@ data class RunDraft(
 
     companion object {
         /** The types a heart rate target can be set on. */
-        val HEART_RATE_TYPES = setOf(RunType.EASY, RunType.RECOVERY, RunType.LONG, RunType.LONG_FAST_FINISH)
+        val HEART_RATE_TYPES = setOf(RunType.EASY, RunType.RECOVERY, RunType.LONG, RunType.LONG_FAST_FINISH, RunType.OUT_AND_BACK)
 
         /** Every type that can be built, listed group by group. */
         val TYPES: List<RunType> get() = RunCategory.entries.flatMap { it.types }
@@ -132,7 +137,7 @@ data class RunDraft(
             RunType.TEMPO, RunType.CRUISE, RunType.INTERVALS, RunType.FARTLEK, RunType.ONE_ONES, RunType.GEAR_SHIFT,
             RunType.HILLS, RunType.LADDER, RunType.TRACK_5K, RunType.FOUR_TWO_FOUR, RunType.BURSTS,
         )
-        private val HARD_PACED = setOf(RunType.TEMPO, RunType.CRUISE, RunType.INTERVALS, RunType.TRACK_5K)
+        private val HARD_PACED = setOf(RunType.TEMPO, RunType.CRUISE, RunType.INTERVALS, RunType.TRACK_5K, RunType.OUT_AND_BACK)
         private val LADDER_METERS = listOf(800, 400, 200, 400, 800)
 
         /** A sensible starting point for [type], at the plan's pace for it when there is a plan. */
@@ -148,6 +153,7 @@ data class RunDraft(
                 RunType.CRUISE -> base.copy(reps = 2, workSeconds = 8 * 60, recoverSeconds = 180, paceSeconds = paces?.tempo?.middle)
                 RunType.INTERVALS -> base.copy(recoverSeconds = 120, paceSeconds = paces?.interval?.middle)
                 RunType.TRACK_5K -> base.copy(paceSeconds = paces?.interval?.fast)
+                RunType.OUT_AND_BACK -> base.copy(miles = 2.0, paceSeconds = paces?.tempo?.middle)
                 RunType.FARTLEK -> base.copy(reps = 8)
                 RunType.ONE_ONES -> base.copy(reps = 10)
                 RunType.GEAR_SHIFT -> base.copy(reps = 6)

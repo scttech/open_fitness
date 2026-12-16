@@ -3,7 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Lets Garmin Connect fetch workouts for the watch from this phone over the loopback address. -->
+    <!-- Downloads runs from Garmin, and lets Garmin Connect fetch workouts for the watch from this phone
+         over the loopback address. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 

@@ -110,7 +110,7 @@ internal fun RunWorkoutRoute(
 
 /** A group's types two to a row, every button the same size. */
 @Composable
-private fun TypeChoices(category: RunCategory, selected: RunType, onSelect: (RunType) -> Unit) {
+internal fun TypeChoices(category: RunCategory, selected: RunType, onSelect: (RunType) -> Unit) {
     var explaining by rememberSaveable { mutableStateOf(false) }
     val name = stringResource(category.labelRes)
     if (explaining) {
@@ -152,7 +152,7 @@ private fun TypeChoices(category: RunCategory, selected: RunType, onSelect: (Run
 }
 
 @Composable
-private fun DraftFields(draft: RunDraft, onChange: (RunDraft) -> Unit) {
+internal fun DraftFields(draft: RunDraft, onChange: (RunDraft) -> Unit) {
     val type = draft.type
     fun reps(range: IntRange): @Composable () -> Unit = {
         CountStepper(R.string.run_reps, draft.reps, range) { onChange(draft.copy(reps = it)) }
@@ -193,6 +193,8 @@ private fun DraftFields(draft: RunDraft, onChange: (RunDraft) -> Unit) {
         }
         RunType.TEMPO -> MilesStepper(R.string.run_tempo_distance, draft.miles, 1.0..15.0) { onChange(draft.copy(miles = it)) }
         RunType.LADDER, RunType.TRACK_5K, RunType.FOUR_TWO_FOUR, RunType.BURSTS -> Unit
+        RunType.OUT_AND_BACK ->
+            MilesStepper(R.string.run_each_way_distance, draft.miles, 0.5..15.0) { onChange(draft.copy(miles = it)) }
         RunType.LONG_FAST_FINISH -> {
             MilesStepper(R.string.run_distance, draft.miles, 5.0..30.0) { onChange(draft.copy(miles = it)) }
             MilesStepper(R.string.run_finish_distance, draft.finishMiles, 1.0..4.0) { onChange(draft.copy(finishMiles = it)) }
@@ -224,7 +226,11 @@ private fun DraftFields(draft: RunDraft, onChange: (RunDraft) -> Unit) {
     }
     if (type !in EFFORT_ONLY) {
         PaceField(
-            if (type == RunType.LONG_FAST_FINISH) R.string.run_finish_pace else R.string.run_target_pace,
+            when (type) {
+                RunType.LONG_FAST_FINISH -> R.string.run_finish_pace
+                RunType.OUT_AND_BACK -> R.string.run_return_pace
+                else -> R.string.run_target_pace
+            },
             draft.paceSeconds,
             onChange = { onChange(draft.copy(paceSeconds = it)) },
             onClear = { onChange(draft.copy(paceSeconds = null)) },
@@ -234,7 +240,7 @@ private fun DraftFields(draft: RunDraft, onChange: (RunDraft) -> Unit) {
 
 /** An optional heart rate range for the easy running, started from the runner's maximum when known. */
 @Composable
-private fun HeartRateFields(draft: RunDraft, max: Int?, onChange: (RunDraft) -> Unit) {
+internal fun HeartRateFields(draft: RunDraft, max: Int?, onChange: (RunDraft) -> Unit) {
     val range = draft.heartRate
     FilterChip(
         selected = range != null,

@@ -8,6 +8,7 @@ enum class RunType {
     LONG, LONG_PROGRESSION, LONG_BLOCKS, LONG_RACE_PACE, LONG_FAST_FINISH,
     FARTLEK, HILLS, INTERVALS, TEMPO, RACE_PACE,
     STRIDES, ONE_ONES, GEAR_SHIFT, HILL_SPRINTS, CRUISE, LADDER, TRACK_5K, FOUR_TWO_FOUR, BURSTS,
+    OUT_AND_BACK,
     TIME_TRIAL, RACE, GOAL_RUN,
 
     /** Not runs: one of the profile's own workouts, on the plan's calendar. */
@@ -57,7 +58,14 @@ data class RunStep(
 @Serializable
 data class RunBlock(val steps: List<RunStep>, val times: Int = 1)
 
-data class RunWorkout(val date: LocalDate, val week: Int, val type: RunType, val blocks: List<RunBlock>) {
+data class RunWorkout(
+    val date: LocalDate,
+    val week: Int,
+    val type: RunType,
+    val blocks: List<RunBlock>,
+    /** The calendar entry of a saved plan's run; 0 before the plan is saved. */
+    val eventId: Long = 0,
+) {
     /** Distance covered, estimating timed steps at their target pace or [easyPace] seconds per mile. */
     fun estimatedMiles(easyPace: Int): Double = blocks.sumOf { block ->
         block.times * block.steps.sumOf { step ->

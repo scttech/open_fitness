@@ -21,6 +21,7 @@ import com.scttech.android.kotlin.openfitness.data.local.dao.WorkoutSessionDao
 import com.scttech.android.kotlin.openfitness.data.local.entity.BadgeEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.BloodPressureEntryEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.ExerciseEntity
+import com.scttech.android.kotlin.openfitness.data.local.entity.GarminRunEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.MessageEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.ProfileEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.ProgramDaySkipEntity
@@ -35,6 +36,7 @@ import com.scttech.android.kotlin.openfitness.data.local.entity.ScheduledEventEn
 import com.scttech.android.kotlin.openfitness.data.local.entity.WeightEntryEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.WorkoutEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.WorkoutSessionEntity
+import com.scttech.android.kotlin.openfitness.data.local.entity.GarminSkippedEntity
 
 @Database(
     entities = [
@@ -55,8 +57,10 @@ import com.scttech.android.kotlin.openfitness.data.local.entity.WorkoutSessionEn
         RunWorkoutEntity::class,
         RunTemplateEntity::class,
         RunActivityEntity::class,
+        GarminRunEntity::class,
+        GarminSkippedEntity::class,
     ],
-    version = 19,
+    version = 22,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

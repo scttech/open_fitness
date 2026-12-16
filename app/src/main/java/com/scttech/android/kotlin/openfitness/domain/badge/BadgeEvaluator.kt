@@ -7,6 +7,8 @@ import com.scttech.android.kotlin.openfitness.domain.model.Program
 import com.scttech.android.kotlin.openfitness.domain.model.ProgramSession
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutSession
 import com.scttech.android.kotlin.openfitness.domain.record.PersonalRecords
+import com.scttech.android.kotlin.openfitness.domain.running.RunActivity
+import com.scttech.android.kotlin.openfitness.domain.running.runRecords
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
@@ -43,7 +45,37 @@ object BadgeEvaluator {
         if (stats.personalRecordsBroken >= 1) add(Badge.FIRST_PERSONAL_RECORD)
         if (stats.personalRecordsBroken >= 10) add(Badge.PERSONAL_RECORDS_10)
         if (stats.personalRecordsBroken >= 25) add(Badge.PERSONAL_RECORDS_25)
+
+        Badge.entries.filter { it.record != null && it.record in stats.runRecords }.forEach(::add)
+
+        if (stats.longestRunWeekStreak >= 4) add(Badge.RUN_WEEK_STREAK_4)
+        if (stats.longestRunWeekStreak >= 12) add(Badge.RUN_WEEK_STREAK_12)
+        if (stats.longestRunWeekStreak >= 26) add(Badge.RUN_WEEK_STREAK_26)
+
+        if (stats.runs >= 1) add(Badge.FIRST_RUN)
+        if (stats.runs >= 10) add(Badge.RUNS_10)
+        if (stats.runs >= 50) add(Badge.RUNS_50)
+        if (stats.runs >= 100) add(Badge.RUNS_100)
+
+        if (stats.runMiles >= 50) add(Badge.RUN_MILES_50)
+        if (stats.runMiles >= 100) add(Badge.RUN_MILES_100)
+        if (stats.runMiles >= 500) add(Badge.RUN_MILES_500)
+        if (stats.runMiles >= 1000) add(Badge.RUN_MILES_1000)
+        if (stats.longestRunMiles >= 10 * WATCH_SHORTFALL) add(Badge.LONG_RUN_10)
+        if (stats.longestRunMiles >= 20 * WATCH_SHORTFALL) add(Badge.LONG_RUN_20)
     }
+
+    /** A watch can read a measured course a little short. */
+    private const val WATCH_SHORTFALL = 0.99
+
+    /** [stats] with the running counts taken from [activities]. */
+    fun withRuns(stats: BadgeStats, activities: List<RunActivity>): BadgeStats = stats.copy(
+        runs = activities.size,
+        runMiles = activities.sumOf { it.miles },
+        longestRunMiles = activities.maxOfOrNull { it.miles } ?: 0.0,
+        longestRunWeekStreak = StreakCalculator.longestWeekStreak(activities.map { it.startedAt.date }),
+        runRecords = runRecords(activities).keys,
+    )
 
     /** A program's goal is reached once its latest test meets or beats the goal target. */
     fun isGoalReached(program: Program): Boolean =

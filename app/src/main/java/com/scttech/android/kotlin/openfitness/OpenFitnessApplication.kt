@@ -9,6 +9,7 @@ import androidx.work.WorkManager
 import com.scttech.android.kotlin.openfitness.data.badge.BadgeAwarder
 import com.scttech.android.kotlin.openfitness.data.repository.ExerciseRepository
 import com.scttech.android.kotlin.openfitness.data.repository.WorkoutRepository
+import com.scttech.android.kotlin.openfitness.data.running.RunLogger
 import com.scttech.android.kotlin.openfitness.di.ApplicationScope
 import com.scttech.android.kotlin.openfitness.notification.ProgramDayAlertWorker
 import com.scttech.android.kotlin.openfitness.notification.RetestReminderWorker
@@ -30,6 +31,8 @@ class OpenFitnessApplication : Application(), Configuration.Provider {
 
     @Inject lateinit var badgeAwarder: BadgeAwarder
 
+    @Inject lateinit var runLogger: RunLogger
+
     @Inject lateinit var todayWidgetUpdater: TodayWidgetUpdater
 
     @Inject lateinit var hiltWorkerFactory: HiltWorkerFactory
@@ -48,6 +51,7 @@ class OpenFitnessApplication : Application(), Configuration.Provider {
             exerciseRepository.seedExercisesIfNeeded()
         }
         badgeAwarder.start()
+        runLogger.start()
         todayWidgetUpdater.start()
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
             RETEST_REMINDER_WORK_NAME,

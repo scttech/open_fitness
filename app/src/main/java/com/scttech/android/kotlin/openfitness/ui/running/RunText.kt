@@ -7,6 +7,7 @@ import com.scttech.android.kotlin.openfitness.domain.running.Effort
 import com.scttech.android.kotlin.openfitness.domain.running.PaceRange
 import com.scttech.android.kotlin.openfitness.domain.running.PlanWarning
 import com.scttech.android.kotlin.openfitness.domain.running.RaceDistance
+import com.scttech.android.kotlin.openfitness.domain.running.RecordDistance
 import com.scttech.android.kotlin.openfitness.domain.running.RunCategory
 import com.scttech.android.kotlin.openfitness.domain.running.RunStep
 import com.scttech.android.kotlin.openfitness.domain.running.RunType
@@ -36,6 +37,7 @@ val RunType.labelRes: Int
         RunType.TRACK_5K -> R.string.run_type_track_5k
         RunType.FOUR_TWO_FOUR -> R.string.run_type_four_two_four
         RunType.BURSTS -> R.string.run_type_bursts
+        RunType.OUT_AND_BACK -> R.string.run_type_out_and_back
         RunType.STRENGTH -> R.string.run_type_strength
         RunType.MOBILITY -> R.string.run_type_mobility
         RunType.LONG -> R.string.run_type_long
@@ -60,6 +62,7 @@ val RunType.aboutRes: Int?
         RunType.LONG_FAST_FINISH -> R.string.run_about_fast_finish
         RunType.LADDER, RunType.FOUR_TWO_FOUR, RunType.BURSTS -> R.string.run_about_track
         RunType.TRACK_5K -> R.string.run_about_track_5k
+        RunType.OUT_AND_BACK -> R.string.run_about_out_and_back
         else -> null
     }
 
@@ -90,6 +93,15 @@ val RunCategory.aboutRes: Int
         RunCategory.CAPACITY -> R.string.run_group_capacity_about
         RunCategory.SPEED -> R.string.run_group_speed_about
         RunCategory.STRENGTH -> R.string.run_group_strength_about
+    }
+
+val RecordDistance.labelRes: Int
+    @StringRes get() = when (this) {
+        RecordDistance.MILE -> R.string.race_mile
+        RecordDistance.FIVE_K -> R.string.race_5k
+        RecordDistance.TEN_K -> R.string.race_10k
+        RecordDistance.HALF_MARATHON -> R.string.race_half
+        RecordDistance.MARATHON -> R.string.race_marathon
     }
 
 val RaceDistance.labelRes: Int

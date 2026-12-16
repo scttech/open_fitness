@@ -25,6 +25,12 @@ interface RunPlanDao {
     @Insert
     suspend fun insertWorkout(workout: RunWorkoutEntity)
 
+    @Query("UPDATE run_workouts SET type = :type, blocksJson = :blocksJson WHERE profileId = :profileId AND eventId = :eventId")
+    suspend fun updateWorkout(profileId: Long, eventId: Long, type: String, blocksJson: String)
+
+    @Query("UPDATE run_workouts SET loggedRun = :loggedRun WHERE id = :id")
+    suspend fun setLoggedRun(id: Long, loggedRun: String)
+
     /** Removes the plan and, by cascade, its workouts. */
     @Query("DELETE FROM run_plans WHERE profileId = :profileId")
     suspend fun deletePlan(profileId: Long)

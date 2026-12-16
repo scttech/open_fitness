@@ -1,5 +1,6 @@
 package com.scttech.android.kotlin.openfitness.data.repository
 
+import com.scttech.android.kotlin.openfitness.data.garmin.GarminKeyStore
 import android.net.Uri
 import com.scttech.android.kotlin.openfitness.data.datastore.UserPreferencesDataSource
 import com.scttech.android.kotlin.openfitness.data.local.AvatarImageStore
@@ -32,6 +33,7 @@ import javax.inject.Singleton
 class ProfileRepositoryImpl @Inject constructor(
     private val profileDao: ProfileDao,
     private val preferencesDataSource: UserPreferencesDataSource,
+    private val garminKeyStore: GarminKeyStore,
     private val avatarImageStore: AvatarImageStore,
 ) : ProfileRepository {
 
@@ -91,6 +93,7 @@ class ProfileRepositoryImpl @Inject constructor(
 
     override suspend fun deleteProfile(profile: Profile) {
         avatarImageStore.deleteAvatarFile(profile.avatarFilePath)
+        garminKeyStore.remove(profile.id)
         profileDao.delete(profile.asEntity())
     }
 

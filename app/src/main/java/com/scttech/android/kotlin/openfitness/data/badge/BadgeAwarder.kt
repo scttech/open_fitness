@@ -5,6 +5,7 @@ import com.scttech.android.kotlin.openfitness.data.repository.BloodPressureRepos
 import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
 import com.scttech.android.kotlin.openfitness.data.repository.ProgramRepository
 import com.scttech.android.kotlin.openfitness.data.repository.ProgramSessionRepository
+import com.scttech.android.kotlin.openfitness.data.repository.RunActivityRepository
 import com.scttech.android.kotlin.openfitness.data.repository.SessionRepository
 import com.scttech.android.kotlin.openfitness.data.repository.WeightRepository
 import com.scttech.android.kotlin.openfitness.di.ApplicationScope
@@ -23,7 +24,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Watches the active profile's workouts, programs, weight and blood pressure logs and awards any [Badge] newly
+ * Watches the active profile's workouts, programs, weight and blood pressure logs and runs, and awards any [Badge] newly
  * satisfied, so no individual screen needs to know about badges.
  *
  * The first evaluation per profile after launch is silent - it backfills badges for history that
@@ -39,10 +40,11 @@ class BadgeAwarder @Inject constructor(
     private val programRepository: ProgramRepository,
     private val weightRepository: WeightRepository,
     private val bloodPressureRepository: BloodPressureRepository,
+    private val runActivityRepository: RunActivityRepository,
     private val badgeRepository: BadgeRepository,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
-    private val _newlyEarned = MutableSharedFlow<Badge>(extraBufferCapacity = 16)
+    private val _newlyEarned = MutableSharedFlow<Badge>(extraBufferCapacity = Badge.entries.size)
     val newlyEarned: SharedFlow<Badge> = _newlyEarned
 
     private val evaluatedProfiles = mutableSetOf<Long>()
@@ -59,9 +61,9 @@ class BadgeAwarder @Inject constructor(
                         weightRepository.observeEntriesForProfile(profileId),
                         bloodPressureRepository.observeEntriesForProfile(profileId),
                     ) { workouts, programSessions, programs, weights, bloodPressure ->
-                        profileId to BadgeEvaluator.earned(
-                            BadgeEvaluator.statsFrom(workouts, programSessions, programs, weights.size, bloodPressureEntries = bloodPressure),
-                        )
+                        BadgeEvaluator.statsFrom(workouts, programSessions, programs, weights.size, bloodPressureEntries = bloodPressure)
+                    }.combine(runActivityRepository.observe(profileId)) { stats, runs ->
+                        profileId to BadgeEvaluator.earned(BadgeEvaluator.withRuns(stats, runs))
                     }
                 }
                 .distinctUntilChanged()

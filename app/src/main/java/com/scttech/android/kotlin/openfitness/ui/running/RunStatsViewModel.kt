@@ -3,6 +3,9 @@ package com.scttech.android.kotlin.openfitness.ui.running
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.scttech.android.kotlin.openfitness.data.garmin.GarminKeyStore
+import com.scttech.android.kotlin.openfitness.data.garmin.GarminSync
+import com.scttech.android.kotlin.openfitness.data.garmin.SyncState
 import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
 import com.scttech.android.kotlin.openfitness.data.repository.RunActivityRepository
 import com.scttech.android.kotlin.openfitness.domain.running.RunHistory
@@ -13,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -32,7 +36,36 @@ data class ImportResult(val runs: Int?)
 class RunStatsViewModel @Inject constructor(
     private val profileRepository: ProfileRepository,
     private val activityRepository: RunActivityRepository,
+    private val keys: GarminKeyStore,
+    private val garminSync: GarminSync,
 ) : ViewModel() {
+
+    val garminKey: StateFlow<String?> = profileRepository.currentProfileId
+        .filterNotNull()
+        .flatMapLatest { keys.observe(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val syncState: StateFlow<SyncState> =
+        combine(profileRepository.currentProfileId.filterNotNull(), garminSync.state) { profileId, latest ->
+            latest?.takeIf { it.first == profileId }?.second ?: SyncState.Idle
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SyncState.Idle)
+
+    /** Saves the key and syncs straight away, which also shows whether Garmin accepts it. */
+    fun saveGarminKey(apiKey: String) {
+        viewModelScope.launch {
+            val profileId = profileRepository.currentProfileId.filterNotNull().first()
+            keys.set(profileId, apiKey)
+            garminSync.start(profileId)
+        }
+    }
+
+    fun removeGarminKey() {
+        viewModelScope.launch { keys.remove(profileRepository.currentProfileId.filterNotNull().first()) }
+    }
+
+    fun sync() {
+        viewModelScope.launch { garminSync.start(profileRepository.currentProfileId.filterNotNull().first()) }
+    }
 
     /** Null while loading. */
     val stats: StateFlow<RunningStats?> = profileRepository.currentProfileId

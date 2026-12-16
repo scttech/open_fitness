@@ -34,7 +34,7 @@ class RunHistoryTest {
     @Test
     fun `stats keep the fastest run of each distance`() {
         val stats = RunHistory.stats(listOf(run(12, 12, 3.11, 1517), run(12, 1, 3.12, 1600), run(12, 2, 4.0, 2000)), today)
-        assertEquals(1517, stats.bests.single().seconds)
+        assertEquals(1517, stats.bests.values.single().seconds)
         assertEquals(12, stats.weeks.size)
     }
 

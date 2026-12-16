@@ -2,6 +2,7 @@ package com.scttech.android.kotlin.openfitness.ui.running
 
 import android.content.res.Resources
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -35,6 +36,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -56,6 +58,7 @@ import com.scttech.android.kotlin.openfitness.domain.running.RunWalk
 import com.scttech.android.kotlin.openfitness.domain.running.RunWorkout
 import com.scttech.android.kotlin.openfitness.domain.running.RunningPlanGenerator
 import com.scttech.android.kotlin.openfitness.domain.running.TrainingPaces
+import com.scttech.android.kotlin.openfitness.domain.running.isEditable
 import com.scttech.android.kotlin.openfitness.ui.calendar.MoveDatePickerDialog
 import com.scttech.android.kotlin.openfitness.ui.common.ConfirmDialog
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
@@ -68,6 +71,18 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
+import com.scttech.android.kotlin.openfitness.domain.running.RunActivity
+import com.scttech.android.kotlin.openfitness.domain.running.actualWeeklyMiles
+import com.scttech.android.kotlin.openfitness.domain.running.matchRuns
+import com.scttech.android.kotlin.openfitness.domain.running.weekMonday
+import com.scttech.android.kotlin.openfitness.domain.running.isRun
+import kotlin.math.roundToInt
+import com.scttech.android.kotlin.openfitness.domain.running.RunComparison
+import com.scttech.android.kotlin.openfitness.domain.running.Verdict
+import com.scttech.android.kotlin.openfitness.domain.running.compareRuns
+import com.scttech.android.kotlin.openfitness.domain.running.LapKind
+import com.scttech.android.kotlin.openfitness.domain.running.LapResult
+import com.scttech.android.kotlin.openfitness.domain.running.RunLap
 
 @Composable
 internal fun RunPlanRoute(
@@ -79,6 +94,23 @@ internal fun RunPlanRoute(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val resources = LocalResources.current
     val setup = uiState as? RunPlanUiState.Setup
+    val editedRun by viewModel.editedRun.collectAsStateWithLifecycle()
+    val plan = uiState as? RunPlanUiState.Plan
+    val edit = editedRun
+    if (plan != null && edit != null) {
+        val names = plan.workouts.associate { it.id to it.name }
+        RunEditScreen(
+            edit = edit,
+            setup = plan.plan.setup,
+            paces = plan.paces,
+            onType = viewModel::setRunType,
+            onDraft = viewModel::setRunDraft,
+            onSave = { viewModel.saveRun { workout, easyPace -> resources.calendarText(workout, easyPace, plan.plan.setup, names) } },
+            onClose = viewModel::closeRun,
+            modifier = modifier,
+        )
+        return
+    }
     // Backing out of "change answers" returns to the saved plan, not out of the screen.
     BackHandler(enabled = setup?.replacing == true, onBack = viewModel::cancelEditing)
 
@@ -118,6 +150,7 @@ internal fun RunPlanRoute(
                 state = state,
                 onEdit = { viewModel.editAnswers(state.plan) },
                 onDelete = viewModel::deletePlan,
+                onRunClick = viewModel::openRun,
                 onTimeTrial = { seconds ->
                     val names = state.workouts.associate { it.id to it.name }
                     viewModel.recordTimeTrial(seconds) { workout, easyPace ->
@@ -341,6 +374,7 @@ private fun SetupContent(
                             Text(stringResource(it.messageRes), color = MaterialTheme.colorScheme.error)
                         }
                         if (state.replacing) Text(stringResource(R.string.run_replace_note))
+                        PlanMileageChart(preview.workouts, preview.paces.easy.middle)
                         Button(onClick = onSave, modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(R.string.run_add_to_calendar))
                         }
@@ -358,12 +392,31 @@ private fun PlanContent(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onTimeTrial: (Int) -> Unit,
+    onRunClick: (RunWorkout) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
     var trialSeconds by rememberSaveable { mutableStateOf<Int?>(null) }
     val trialDistance = RunningPlanGenerator.timeTrialDistance(state.plan.setup.goalDistance)
-    val upcoming = state.plan.workouts.filter { it.date >= state.today }
+    var showingEarlier by rememberSaveable { mutableStateOf(false) }
+    // Weeks before a change of paces are no longer saved, so they are worked out from the answers.
+    val wholePlan = remember(state.plan) {
+        val saved = state.plan.workouts
+        val generated = (RunningPlanGenerator.generate(state.plan.setup) as? PlanResult.Success)?.workouts.orEmpty()
+        val from = saved.minOfOrNull { it.date }
+        generated.filter { from == null || it.date < from } + saved
+    }
+    val easyPace = state.paces.easy.middle
+    val scheduled = remember(wholePlan, state.plan) { state.plan.onCalendarDays(wholePlan) }
+    val matches = remember(scheduled, state.activities) { matchRuns(scheduled, state.activities, easyPace) }
+    val comparisons = remember(matches) { compareRuns(matches, state.paces.easy) }
+    val actual = remember(wholePlan, state.activities, state.today) {
+        actualWeeklyMiles(wholePlan, state.activities, state.plan.setup, state.today)
+    }
+    // A week counts as earlier once all of it is past.
+    val earlier = remember(wholePlan, state.today) {
+        wholePlan.filter { it.date.weekMonday() < state.today.weekMonday() }.map { it.week }.toSet()
+    }
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -380,6 +433,8 @@ private fun PlanContent(
                     style = MaterialTheme.typography.titleLarge,
                 )
                 PaceSummary(state.paces, state.plan.setup.goalDistance)
+                PlanMileageChart(wholePlan, easyPace, actual = actual)
+                PlanComparisonChart(comparisons)
                 RaceTimeField(
                     label = R.string.run_time_trial_result,
                     distance = trialDistance,
@@ -404,7 +459,28 @@ private fun PlanContent(
                 }
             }
         }
-        weeks(upcoming, state.paces.easy.middle, state.plan.setup, state.workouts.associate { it.id to it.name })
+        item { Text(stringResource(R.string.run_tap_to_change), style = MaterialTheme.typography.bodySmall) }
+        if (earlier.isNotEmpty()) {
+            item {
+                TextButton(onClick = { showingEarlier = !showingEarlier }) {
+                    Text(stringResource(if (showingEarlier) R.string.run_hide_earlier else R.string.run_show_earlier))
+                }
+            }
+        }
+        weeks(
+            scheduled.filter { showingEarlier || it.week !in earlier },
+            easyPace,
+            state.plan.setup,
+            state.workouts.associate { it.id to it.name },
+            onRunClick,
+            Progress(
+                matches,
+                comparisons.associateBy { it.planned },
+                actual,
+                state.today,
+                hasRuns = state.activities.isNotEmpty(),
+            ),
+        )
     }
     trialSeconds?.let { seconds ->
         ConfirmDialog(
@@ -430,12 +506,23 @@ private fun PlanContent(
     }
 }
 
+/** How a saved plan is going: the runs done against those planned. */
+private class Progress(
+    val matches: Map<RunWorkout, RunActivity>,
+    val comparisons: Map<RunWorkout, RunComparison>,
+    val weekMiles: Map<Int, Double>,
+    val today: LocalDate,
+    val hasRuns: Boolean,
+)
+
 /** One card for each week of [workouts]. */
 private fun LazyListScope.weeks(
     workouts: List<RunWorkout>,
     easyPace: Int,
     setup: RunSetup?,
     names: Map<Long, String>,
+    onRunClick: ((RunWorkout) -> Unit)? = null,
+    progress: Progress? = null,
 ) {
     items(workouts.groupBy { it.week }.entries.toList(), key = { it.key }) { (week, runs) ->
         val resources = LocalResources.current
@@ -445,9 +532,17 @@ private fun LazyListScope.weeks(
                     stringResource(R.string.run_week, week, formatMiles(runs.sumOf { it.estimatedMiles(easyPace) })),
                     style = MaterialTheme.typography.titleMedium,
                 )
+                progress?.weekMiles?.get(week)?.let {
+                    Text(stringResource(R.string.run_week_actual, formatMiles(it)), color = MaterialTheme.colorScheme.tertiary)
+                }
                 runs.sortedBy { it.date }.forEach { run ->
                     val (title, notes) = resources.calendarText(run, easyPace, setup, names)
-                    Column {
+                    // Runs already past, or worked out again for past weeks, are not there to change.
+                    val past = progress != null && run.date < progress.today
+                    val click = onRunClick?.takeIf { run.isEditable && run.eventId != 0L && !past }
+                    Column(
+                        modifier = if (click == null) Modifier else Modifier.fillMaxWidth().clickable { click(run) },
+                    ) {
                         Text(run.date.formattedWeekdayMonthDay(), style = MaterialTheme.typography.labelLarge)
                         Text(title, style = MaterialTheme.typography.titleSmall)
                         if (notes.isNotEmpty()) Text(
@@ -455,6 +550,23 @@ private fun LazyListScope.weeks(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        val done = progress?.matches?.get(run)
+                        if (done != null) {
+                            Text(
+                                stringResource(
+                                    R.string.run_done_summary,
+                                    formatMiles(done.miles),
+                                    formatMiles(run.estimatedMiles(easyPace)),
+                                    RunSetupForm.formatTime((done.seconds / done.miles).roundToInt()),
+                                ),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.tertiary,
+                            )
+                            progress.comparisons[run]?.let { ComparisonNotes(it) }
+                            LapList(done.laps, progress.comparisons[run]?.laps)
+                        } else if (past && progress.hasRuns && run.type.isRun) {
+                            Text(stringResource(R.string.run_none_synced), style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                 }
             }
@@ -462,8 +574,101 @@ private fun LazyListScope.weeks(
     }
 }
 
+/** How a run's pace and heart rate sat against the plan's. */
+@Composable
+private fun ComparisonNotes(comparison: RunComparison) {
+    val pace = comparison.targetPace
+    comparison.paceVerdict?.let { verdict ->
+        if (pace == null) return@let
+        if (comparison.byLaps) {
+            VerdictText(
+                stringResource(
+                    R.string.run_reps_summary,
+                    RunSetupForm.formatTime(comparison.actualPace),
+                    RunSetupForm.formatTime(pace.fast),
+                    RunSetupForm.formatTime(pace.slow),
+                ),
+                verdict,
+            )
+            val reps = comparison.laps.orEmpty().filter { it.rep != null && it.verdict != null }
+            if (reps.isNotEmpty()) {
+                val on = reps.count { it.verdict == Verdict.ON_TARGET }
+                Text(
+                    pluralStringResource(R.plurals.run_reps_on_pace, reps.size, on, reps.size),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            return@let
+        }
+        val message = when (verdict) {
+            Verdict.UNDER -> R.string.run_pace_faster
+            Verdict.ON_TARGET -> R.string.run_pace_on
+            Verdict.OVER -> R.string.run_pace_slower
+        }
+        VerdictText(
+            stringResource(message, RunSetupForm.formatTime(pace.fast), RunSetupForm.formatTime(pace.slow)),
+            verdict,
+        )
+    }
+    val range = comparison.plannedHeartRate
+    val heartRate = comparison.actual.avgHeartRate
+    val verdict = comparison.heartRateVerdict
+    if (range != null && heartRate != null && verdict != null) {
+        VerdictText(stringResource(R.string.run_heart_rate_against, heartRate, range.low, range.high), verdict)
+    }
+}
+
+/** The watch's laps, named by the plan's steps where they could be lined up. */
+@Composable
+private fun LapList(laps: List<RunLap>, aligned: List<LapResult>?) {
+    if (laps.size < 2) return
+    var shown by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick = { shown = !shown }) {
+        Text(stringResource(if (shown) R.string.run_hide_laps else R.string.run_show_laps))
+    }
+    if (!shown) return
+    (aligned ?: laps.map { LapResult(it, it.kind) }).forEachIndexed { index, result ->
+        val name = when {
+            result.rep != null -> stringResource(R.string.run_lap_rep, result.rep)
+            result.kind == LapKind.WARMUP -> stringResource(R.string.run_lap_warm_up)
+            result.kind == LapKind.COOLDOWN -> stringResource(R.string.run_lap_cool_down)
+            result.kind == LapKind.RECOVERY -> stringResource(R.string.run_lap_recovery)
+            result.isWork -> stringResource(R.string.run_lap_run)
+            else -> stringResource(R.string.run_lap_number, index + 1)
+        }
+        val time = RunSetupForm.formatTime(result.lap.seconds)
+        val pace = result.lap.pace
+        val line = if (pace == null) {
+            stringResource(R.string.run_lap_still, name, time)
+        } else {
+            stringResource(R.string.run_lap_line, name, formatMiles(result.lap.miles), time, RunSetupForm.formatTime(pace))
+        }
+        val verdict = result.verdict
+        val target = result.target
+        if (verdict == null || target == null) {
+            Text(line, style = MaterialTheme.typography.bodySmall)
+        } else {
+            VerdictText(line, verdict)
+            Text(
+                stringResource(R.string.run_lap_target, RunSetupForm.formatTime(target.fast), RunSetupForm.formatTime(target.slow)),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun VerdictText(text: String, verdict: Verdict) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = if (verdict == Verdict.ON_TARGET) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+    )
+}
+
 /** A plan entry's title and details: a run's steps, or the name of the workout scheduled. */
-private fun Resources.calendarText(
+internal fun Resources.calendarText(
     workout: RunWorkout,
     easyPace: Int,
     setup: RunSetup?,

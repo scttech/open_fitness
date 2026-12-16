@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -5,6 +7,13 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
 }
+
+// A personal Garmin API key for development builds, from local.properties (which git ignores).
+val devGarminKey: String = providers
+    .fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+    .asText
+    .map { text -> Properties().apply { load(text.reader()) }.getProperty("garmin.apiKey", "").trim() }
+    .getOrElse("")
 
 android {
     namespace = "com.scttech.android.kotlin.openfitness"
@@ -20,9 +29,15 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "GARMIN_API_KEY", "\"\"")
     }
 
     buildTypes {
+        debug {
+            val escaped = devGarminKey.replace("\\", "\\\\").replace("\"", "\\\"")
+            buildConfigField("String", "GARMIN_API_KEY", "\"$escaped\"")
+        }
         release {
             optimization {
                 enable = false
@@ -35,6 +50,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     androidResources {
         // Keep the 3D exercise library stored raw so it can be memory-read from assets without a decompress pass.

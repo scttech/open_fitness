@@ -10,6 +10,10 @@ import com.scttech.android.kotlin.openfitness.domain.model.WorkoutSession
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutStyle
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
+import com.scttech.android.kotlin.openfitness.domain.running.RecordDistance
+import com.scttech.android.kotlin.openfitness.domain.running.RunActivity
+import com.scttech.android.kotlin.openfitness.domain.running.runRecords
+import kotlinx.datetime.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -173,5 +177,19 @@ class BadgeEvaluatorTest {
         val stats = BadgeEvaluator.statsFrom(emptyList(), emptyList(), emptyList(), 0, bloodPressureEntries = readings)
         assertEquals(8, stats.bloodPressureEntries)
         assertEquals(1, stats.bloodPressureDays)
+    }
+
+    @Test
+    fun runningBadgesComeFromRecordedRuns() {
+        fun run(day: Int, miles: Double, seconds: Int) = RunActivity(LocalDateTime(2026, 11, day, 7, 0), "Run", miles, seconds)
+        val runs = listOf(run(2, 1.0, 480), run(9, 1.01, 450), run(16, 3.12, 1500), run(23, 9.95, 5400))
+        val stats = BadgeEvaluator.withRuns(BadgeStats(), runs)
+        assertEquals(450, runRecords(runs).getValue(RecordDistance.MILE).seconds)
+        assertEquals(
+            setOf(
+                Badge.FASTEST_MILE, Badge.FASTEST_FIVE_K, Badge.FIRST_RUN, Badge.RUN_WEEK_STREAK_4, Badge.LONG_RUN_10,
+            ),
+            BadgeEvaluator.earned(stats),
+        )
     }
 }

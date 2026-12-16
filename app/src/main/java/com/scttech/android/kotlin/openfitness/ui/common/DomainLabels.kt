@@ -65,6 +65,10 @@ val BadgeCategory.labelRes: Int
         BadgeCategory.BODY -> R.string.badge_category_body
         BadgeCategory.STREAKS -> R.string.badge_category_streaks
         BadgeCategory.RECORDS -> R.string.badge_category_records
+        BadgeCategory.RUNNING_BESTS -> R.string.badge_category_running_bests
+        BadgeCategory.RUNNING_CONSISTENCY -> R.string.badge_category_running_consistency
+        BadgeCategory.RUNNING_TRAINING -> R.string.badge_category_running_training
+        BadgeCategory.RUNNING_DISTANCE -> R.string.badge_category_running_distance
     }
 
 @get:StringRes
@@ -95,6 +99,24 @@ val Badge.labelRes: Int
         Badge.FIRST_PERSONAL_RECORD -> R.string.badge_first_personal_record
         Badge.PERSONAL_RECORDS_10 -> R.string.badge_personal_records_10
         Badge.PERSONAL_RECORDS_25 -> R.string.badge_personal_records_25
+        Badge.FASTEST_MILE -> R.string.badge_fastest_mile
+        Badge.FASTEST_FIVE_K -> R.string.badge_fastest_five_k
+        Badge.FASTEST_TEN_K -> R.string.badge_fastest_ten_k
+        Badge.FASTEST_HALF_MARATHON -> R.string.badge_fastest_half_marathon
+        Badge.FASTEST_MARATHON -> R.string.badge_fastest_marathon
+        Badge.RUN_WEEK_STREAK_4 -> R.string.badge_run_week_streak_4
+        Badge.RUN_WEEK_STREAK_12 -> R.string.badge_run_week_streak_12
+        Badge.RUN_WEEK_STREAK_26 -> R.string.badge_run_week_streak_26
+        Badge.FIRST_RUN -> R.string.badge_first_run
+        Badge.RUNS_10 -> R.string.badge_runs_10
+        Badge.RUNS_50 -> R.string.badge_runs_50
+        Badge.RUNS_100 -> R.string.badge_runs_100
+        Badge.RUN_MILES_50 -> R.string.badge_run_miles_50
+        Badge.RUN_MILES_100 -> R.string.badge_run_miles_100
+        Badge.RUN_MILES_500 -> R.string.badge_run_miles_500
+        Badge.RUN_MILES_1000 -> R.string.badge_run_miles_1000
+        Badge.LONG_RUN_10 -> R.string.badge_long_run_10
+        Badge.LONG_RUN_20 -> R.string.badge_long_run_20
     }
 
 @get:StringRes
@@ -125,6 +147,24 @@ val Badge.descriptionRes: Int
         Badge.FIRST_PERSONAL_RECORD -> R.string.badge_first_personal_record_description
         Badge.PERSONAL_RECORDS_10 -> R.string.badge_personal_records_10_description
         Badge.PERSONAL_RECORDS_25 -> R.string.badge_personal_records_25_description
+        Badge.FASTEST_MILE -> R.string.badge_fastest_mile_description
+        Badge.FASTEST_FIVE_K -> R.string.badge_fastest_five_k_description
+        Badge.FASTEST_TEN_K -> R.string.badge_fastest_ten_k_description
+        Badge.FASTEST_HALF_MARATHON -> R.string.badge_fastest_half_marathon_description
+        Badge.FASTEST_MARATHON -> R.string.badge_fastest_marathon_description
+        Badge.RUN_WEEK_STREAK_4 -> R.string.badge_run_week_streak_4_description
+        Badge.RUN_WEEK_STREAK_12 -> R.string.badge_run_week_streak_12_description
+        Badge.RUN_WEEK_STREAK_26 -> R.string.badge_run_week_streak_26_description
+        Badge.FIRST_RUN -> R.string.badge_first_run_description
+        Badge.RUNS_10 -> R.string.badge_runs_10_description
+        Badge.RUNS_50 -> R.string.badge_runs_50_description
+        Badge.RUNS_100 -> R.string.badge_runs_100_description
+        Badge.RUN_MILES_50 -> R.string.badge_run_miles_50_description
+        Badge.RUN_MILES_100 -> R.string.badge_run_miles_100_description
+        Badge.RUN_MILES_500 -> R.string.badge_run_miles_500_description
+        Badge.RUN_MILES_1000 -> R.string.badge_run_miles_1000_description
+        Badge.LONG_RUN_10 -> R.string.badge_long_run_10_description
+        Badge.LONG_RUN_20 -> R.string.badge_long_run_20_description
     }
 
 @get:StringRes

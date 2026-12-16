@@ -434,3 +434,46 @@ val MIGRATION_18_19 = object : Migration(18, 19) {
         )
     }
 }
+
+val MIGRATION_19_20 = object : Migration(19, 20) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `garmin_runs` (
+                `profileId` INTEGER NOT NULL,
+                `garminId` INTEGER NOT NULL,
+                `startedAt` TEXT NOT NULL,
+                `mileSeconds` INTEGER,
+                `fiveKSeconds` INTEGER,
+                `tenKSeconds` INTEGER,
+                `halfSeconds` INTEGER,
+                `marathonSeconds` INTEGER,
+                PRIMARY KEY(`profileId`, `garminId`),
+                FOREIGN KEY(`profileId`) REFERENCES `profiles`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+            )
+            """.trimIndent(),
+        )
+    }
+}
+
+val MIGRATION_20_21 = object : Migration(20, 21) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `run_workouts` ADD COLUMN `loggedRun` TEXT")
+    }
+}
+
+val MIGRATION_21_22 = object : Migration(21, 22) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `garmin_runs` ADD COLUMN `lapsJson` TEXT")
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `garmin_skipped` (
+                `profileId` INTEGER NOT NULL,
+                `garminId` INTEGER NOT NULL,
+                PRIMARY KEY(`profileId`, `garminId`),
+                FOREIGN KEY(`profileId`) REFERENCES `profiles`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+            )
+            """.trimIndent(),
+        )
+    }
+}
