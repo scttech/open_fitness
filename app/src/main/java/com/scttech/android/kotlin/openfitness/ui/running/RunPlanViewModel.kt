@@ -44,11 +44,10 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlin.time.Duration.Companion.seconds
-import com.scttech.android.kotlin.openfitness.domain.running.FitnessEvidence
 import com.scttech.android.kotlin.openfitness.domain.running.keepingEdits
 import com.scttech.android.kotlin.openfitness.domain.running.paces
-import com.scttech.android.kotlin.openfitness.domain.running.quickerPaces
-import com.scttech.android.kotlin.openfitness.domain.running.recentFitness
+import com.scttech.android.kotlin.openfitness.domain.running.PaceAdvice
+import com.scttech.android.kotlin.openfitness.domain.running.paceAdvice
 
 sealed interface RunPlanUiState {
     data object Loading : RunPlanUiState
@@ -71,8 +70,8 @@ sealed interface RunPlanUiState {
         val workouts: List<Workout>,
         /** The runs actually done, from Garmin. */
         val activities: List<RunActivity>,
-        /** A recent effort that would quicken the paces; null when there is none. */
-        val suggestion: FitnessEvidence?,
+        /** A change of paces worth offering; null when there is none. */
+        val advice: PaceAdvice?,
     ) : RunPlanUiState
 }
 
@@ -100,8 +99,8 @@ class RunPlanViewModel @Inject constructor(
         editing,
     ) { plan, workouts, activities, form ->
         if (plan != null && form == null) {
-            val evidence = recentFitness(activities, today, after = plan.setup.fitnessDate)
-            RunPlanUiState.Plan(plan, plan.setup.paces(), today, workouts, activities, quickerPaces(plan.setup, evidence))
+            val advice = paceAdvice(plan.setup, plan.onCalendarDays(plan.workouts), activities, today)
+            RunPlanUiState.Plan(plan, plan.setup.paces(), today, workouts, activities, advice)
         } else {
             val typed = form ?: RunSetupForm.blank(today)
             // A chosen workout may have been deleted since.

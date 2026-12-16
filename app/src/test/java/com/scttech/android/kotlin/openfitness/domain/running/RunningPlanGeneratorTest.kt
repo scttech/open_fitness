@@ -158,9 +158,9 @@ class RunningPlanGeneratorTest {
     }
 
     @Test
-    fun `there is one time trial in a lighter week mid plan`() {
-        val trial = plan(setup()).workouts.single { it.type == RunType.TIME_TRIAL }
-        assertEquals(8, trial.week)
+    fun `time trials fall in every other lighter week, from the first`() {
+        val trials = plan(setup()).workouts.filter { it.type == RunType.TIME_TRIAL }.map { it.week }
+        assertEquals(listOf(4, 12), trials)
     }
 
     @Test

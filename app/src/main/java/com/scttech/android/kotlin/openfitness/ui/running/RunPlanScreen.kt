@@ -158,13 +158,13 @@ internal fun RunPlanRoute(
                     }
                 },
                 suggestionCard = {
-                    state.suggestion?.let { effort ->
+                    state.advice?.let { advice ->
                         PaceSuggestionCard(
-                            effort = effort,
+                            advice = advice,
                             setup = state.plan.setup,
                             onUpdate = {
                                 val names = state.workouts.associate { it.id to it.name }
-                                viewModel.updateFitness(effort.fitness) { workout, easyPace ->
+                                viewModel.updateFitness(advice.fitness) { workout, easyPace ->
                                     resources.calendarText(workout, easyPace, state.plan.setup, names)
                                 }
                             },

@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.scttech.android.kotlin.openfitness.R
 import com.scttech.android.kotlin.openfitness.domain.running.FitnessEvidence
+import com.scttech.android.kotlin.openfitness.domain.running.PaceAdvice
 import com.scttech.android.kotlin.openfitness.domain.running.RunSetup
 import com.scttech.android.kotlin.openfitness.domain.running.paces
 import com.scttech.android.kotlin.openfitness.ui.common.formatted
@@ -29,15 +30,14 @@ internal fun effortSource(effort: FitnessEvidence): String = stringResource(
     effort.date.formatted(),
 )
 
-/** Offers the paces a recent effort supports, showing what would change. */
+/** Offers new paces, saying why and showing what would change. */
 @Composable
-internal fun PaceSuggestionCard(effort: FitnessEvidence, setup: RunSetup, onUpdate: () -> Unit, onKeep: () -> Unit) {
+internal fun PaceSuggestionCard(advice: PaceAdvice, setup: RunSetup, onUpdate: () -> Unit, onKeep: () -> Unit) {
     val current = setup.paces()
-    val suggested = setup.copy(fitness = effort.fitness).paces()
+    val suggested = setup.copy(fitness = advice.fitness).paces()
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.run_suggestion_title), style = MaterialTheme.typography.titleMedium)
-            Text(effortSource(effort))
+            AdviceReason(advice)
             PaceChange(R.string.run_suggestion_easy, current.easy.middle, suggested.easy.middle)
             PaceChange(R.string.run_suggestion_tempo, current.tempo.middle, suggested.tempo.middle)
             PaceChange(R.string.run_suggestion_interval, current.interval.middle, suggested.interval.middle)
@@ -48,6 +48,21 @@ internal fun PaceSuggestionCard(effort: FitnessEvidence, setup: RunSetup, onUpda
             }
         }
     }
+}
+
+@Composable
+private fun AdviceReason(advice: PaceAdvice) {
+    val (title, detail) = when (advice) {
+        is PaceAdvice.TrialRun -> R.string.run_advice_trial to effortSource(advice.effort)
+        is PaceAdvice.QuickerEffort -> R.string.run_suggestion_title to effortSource(advice.effort)
+        is PaceAdvice.OffTarget -> if (advice.faster) {
+            R.string.run_advice_faster to stringResource(R.string.run_advice_faster_detail)
+        } else {
+            R.string.run_advice_slower to stringResource(R.string.run_advice_slower_detail)
+        }
+    }
+    Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+    Text(detail)
 }
 
 @Composable

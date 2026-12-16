@@ -65,7 +65,7 @@ object RunningPlanGenerator {
 
     private const val MAX_LONG_RUN_SECONDS = 220 * 60
 
-    /** The distance of the mid-plan time trial for a plan toward [goal]. */
+    /** The distance of the time trials for a plan toward [goal]. */
     fun timeTrialDistance(goal: RaceDistance): RaceDistance =
         if (goal < RaceDistance.HALF_MARATHON) RaceDistance.FIVE_K else RaceDistance.TEN_K
 
@@ -103,19 +103,24 @@ object RunningPlanGenerator {
         val weeks = volume(setup, paces, total)
         val peakLong = weeks.maxOf { it.longMiles }
 
-        val trialWeek = trialWeek(weeks, total - profile.taperWeeks)
+        val trialWeeks = trialWeeks(weeks, total - profile.taperWeeks)
 
         val workouts = weeks.flatMap { week ->
-            weekWorkouts(setup, paces, week, total, trialWeek, firstMonday.plus(week.index, DateTimeUnit.WEEK))
+            weekWorkouts(setup, paces, week, total, trialWeeks, firstMonday.plus(week.index, DateTimeUnit.WEEK))
         }.filter { it.date >= setup.startDate && it.date <= setup.raceDate }.sortedBy { it.date }
 
         val warnings = warnings(setup, paces, total, peakLong)
         return PlanResult.Success(finished(workouts, setup, paces), paces, total, peakLong, warnings)
     }
 
-    /** The time trial goes in the lighter week nearest the middle of the build, on fresh legs. */
-    private fun trialWeek(weeks: List<Week>, build: Int): Int =
-        weeks.filter { it.index < build && it.isStepBack }.minByOrNull { abs(it.index - build / 2) }?.index ?: (build / 2)
+    /**
+     * Time trials go in every other lighter week, on fresh legs, starting with the first so that the
+     * paces are checked early. A build with no lighter week gets one halfway.
+     */
+    private fun trialWeeks(weeks: List<Week>, build: Int): Set<Int> =
+        weeks.filter { it.index < build && it.isStepBack }.map { it.index }
+            .filterIndexed { order, _ -> order % 2 == 0 }.toSet()
+            .ifEmpty { setOf(build / 2) }
 
     private fun warnings(setup: RunSetup, paces: TrainingPaces, total: Int, peakLong: Double): List<PlanWarning> = buildList {
         val profile = setup.goalDistance.profile
@@ -195,13 +200,13 @@ object RunningPlanGenerator {
         paces: TrainingPaces,
         week: Week,
         total: Int,
-        trialWeek: Int,
+        trialWeeks: Set<Int>,
         monday: LocalDate,
     ): List<RunWorkout> {
         val profile = setup.goalDistance.profile
         val number = week.index + 1
         val isRaceWeek = week.index == total - 1
-        val isTrialWeek = week.index == trialWeek
+        val isTrialWeek = week.index in trialWeeks
         val (qualityOffset, easyOffsets) = runDays(setup)
         fun dateAt(offset: Int) = monday.plus((setup.longRunDay + offset) % 7, DateTimeUnit.DAY)
 

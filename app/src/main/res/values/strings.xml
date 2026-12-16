@@ -1136,6 +1136,11 @@
     </plurals>
     <string name="run_effort_source">From your %1$s in %2$s on %3$s</string>
     <string name="run_suggestion_title">Your recent running suggests quicker paces</string>
+    <string name="run_advice_trial">Your time trial suggests new paces</string>
+    <string name="run_advice_faster">Your hard runs are beating their targets</string>
+    <string name="run_advice_faster_detail">At least two of your last three were quicker than planned. You can update now, or wait for the next time trial.</string>
+    <string name="run_advice_slower">Your hard runs are falling short of their targets</string>
+    <string name="run_advice_slower_detail">At least two of your last three were slower than planned. Heat, hills or a tired week can do this, so you may prefer to wait for the next time trial.</string>
     <string name="run_suggestion_easy">Easy: %1$s → %2$s per mile</string>
     <string name="run_suggestion_tempo">Tempo: %1$s → %2$s per mile</string>
     <string name="run_suggestion_interval">Intervals: %1$s → %2$s per mile</string>
