@@ -1,6 +1,7 @@
 package com.scttech.android.kotlin.openfitness.ui.running
 
 import com.scttech.android.kotlin.openfitness.domain.running.Fitness
+import com.scttech.android.kotlin.openfitness.domain.running.HeartRate
 import com.scttech.android.kotlin.openfitness.domain.running.HistorySuggestion
 import com.scttech.android.kotlin.openfitness.domain.running.RaceDistance
 import com.scttech.android.kotlin.openfitness.domain.running.RunSetup
@@ -35,6 +36,9 @@ data class RunSetupForm(
     val mobilityWorkoutId: Long? = null,
     val includeHills: Boolean = true,
     val runWalk: RunWalk? = null,
+    /** Optional: blank leaves heart rate out. */
+    val maxHeartRate: String = "",
+    val heartRateTargets: Boolean = false,
 ) {
     /** [planWeeks] kept within what the chosen distance allows. */
     val weeks: Int
@@ -72,6 +76,10 @@ data class RunSetupForm(
         return copy(availableDays = days, longRunDay = long)
     }
 
+    val parsedMaxHeartRate: Int? get() = maxHeartRate.toIntOrNull()?.takeIf { it in HeartRate.PLAUSIBLE_MAX }
+
+    val maxHeartRateInvalid: Boolean get() = maxHeartRate.isNotBlank() && parsedMaxHeartRate == null
+
     /** Takes the answers the run history can give, leaving the rest and any race time it lacks. */
     fun filledFrom(history: HistorySuggestion) = copy(
         weeklyMiles = history.weeklyMiles.toString(),
@@ -79,6 +87,7 @@ data class RunSetupForm(
         daysPerWeek = history.daysPerWeek,
         availableDays = history.availableDays,
         longRunDay = history.longRunDay,
+        maxHeartRate = history.maxHeartRate?.toString() ?: maxHeartRate,
         useRaceTime = history.race != null || useRaceTime,
         raceDistance = history.race?.distance ?: raceDistance,
         raceSeconds = history.race?.seconds ?: raceSeconds,
@@ -103,6 +112,8 @@ data class RunSetupForm(
             mobilityWorkoutId = mobilityWorkoutId,
             includeHills = includeHills,
             runWalk = runWalk,
+            maxHeartRate = parsedMaxHeartRate,
+            heartRateTargets = heartRateTargets && parsedMaxHeartRate != null,
         )
     }
 
@@ -146,6 +157,8 @@ data class RunSetupForm(
                 mobilityWorkoutId = setup.mobilityWorkoutId,
                 includeHills = setup.includeHills,
                 runWalk = setup.runWalk,
+                maxHeartRate = setup.maxHeartRate?.toString().orEmpty(),
+                heartRateTargets = setup.heartRateTargets,
             )
         }
 

@@ -270,6 +270,28 @@ private fun SetupContent(
         }
 
         item {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                NumberField(R.string.run_max_heart_rate, form.maxHeartRate) { onFormChange(form.copy(maxHeartRate = it)) }
+                Text(
+                    stringResource(if (form.maxHeartRateInvalid) R.string.run_max_heart_rate_invalid else R.string.run_max_heart_rate_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (form.maxHeartRateInvalid) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (form.parsedMaxHeartRate != null) {
+            item {
+                Question(R.string.run_easy_target) {
+                    Choice(!form.heartRateTargets, stringResource(R.string.run_target_by_pace)) {
+                        onFormChange(form.copy(heartRateTargets = false))
+                    }
+                    Choice(form.heartRateTargets, stringResource(R.string.run_target_by_heart_rate)) {
+                        onFormChange(form.copy(heartRateTargets = true))
+                    }
+                }
+            }
+        }
+        item {
             Question(R.string.run_walk_question) {
                 Choice(form.runWalk == null, stringResource(R.string.run_none)) { onFormChange(form.copy(runWalk = null)) }
                 RunWalk.CHOICES.forEach { ratio ->

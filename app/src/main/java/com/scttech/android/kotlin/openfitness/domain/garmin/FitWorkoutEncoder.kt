@@ -81,18 +81,28 @@ object FitWorkoutEncoder {
 
     private fun stepFields(index: Int, step: RunStep, name: String): List<Field> {
         val miles = step.distanceMiles
-        val pace = step.pace
+        val heart = step.heartRate?.takeIf { step.heartRateTarget }
+        val pace = step.pace?.takeIf { heart == null }
         return listOf(
             Field(254, U16, index.toLong()),
             text(0, name, STEP_NAME_BYTES),
             Field(1, ENUM, if (miles != null) DURATION_DISTANCE else DURATION_TIME),
             // Centimetres or milliseconds.
             Field(2, U32, if (miles != null) (miles * CM_PER_MILE).roundToLong() else (step.seconds ?: 0) * 1000L),
-            Field(3, ENUM, if (pace != null) TARGET_SPEED else TARGET_OPEN),
+            Field(
+                3,
+                ENUM,
+                when {
+                    heart != null -> TARGET_HEART_RATE
+                    pace != null -> TARGET_SPEED
+                    else -> TARGET_OPEN
+                },
+            ),
             Field(4, U32, 0),
             // A pace range becomes a speed range in mm/s, so the slower pace is the low end.
-            Field(5, U32, pace?.let { speed(it.slow) } ?: UNSET),
-            Field(6, U32, pace?.let { speed(it.fast) } ?: UNSET),
+            // Heart rates are stored 100 up, to tell beats per minute from a percentage.
+            Field(5, U32, heart?.let { it.low + BPM_OFFSET } ?: pace?.let { speed(it.slow) } ?: UNSET),
+            Field(6, U32, heart?.let { it.high + BPM_OFFSET } ?: pace?.let { speed(it.fast) } ?: UNSET),
             Field(7, ENUM, intensity(step.kind)),
         )
     }
@@ -154,6 +164,8 @@ object FitWorkoutEncoder {
     private const val DURATION_DISTANCE = 1L
     private const val DURATION_REPEAT = 6L
     private const val TARGET_SPEED = 0L
+    private const val TARGET_HEART_RATE = 1L
+    private const val BPM_OFFSET = 100L
     private const val TARGET_OPEN = 2L
     private const val UNSET = 0xFFFFFFFFL
 

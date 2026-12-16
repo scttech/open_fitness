@@ -16,6 +16,7 @@ data class HistorySuggestion(
     val longRunDay: Int,
     /** The latest recent race, if one is recognisable. */
     val race: Fitness.Race?,
+    val maxHeartRate: Int?,
 )
 
 data class WeekMiles(val weekStart: LocalDate, val miles: Double)
@@ -25,7 +26,12 @@ data class MonthRunning(
     val month: LocalDate,
     val secondsPerMile: Int,
     val avgHeartRate: Int?,
+    /** Meters covered for each heartbeat: rises as fitness does. */
+    val metersPerBeat: Double?,
 )
+
+/** How many recent runs stayed easy by heart rate. */
+data class EasyRuns(val easy: Int, val total: Int, val ceiling: Int)
 
 data class BestTime(val distance: RaceDistance, val seconds: Int, val date: LocalDate)
 
@@ -40,6 +46,9 @@ data class RunningStats(
     val bests: List<BestTime>,
     val weeks: List<WeekMiles>,
     val months: List<MonthRunning>,
+    /** Null without heart rate data. */
+    val maxHeartRate: Int?,
+    val easyRuns: EasyRuns?,
 )
 
 object RunHistory {
@@ -47,6 +56,7 @@ object RunHistory {
     private const val SUGGESTION_WEEKS = 8
     private const val HABIT_WEEKS = 26
     private const val CHART_WEEKS = 12
+    private const val METERS_PER_MILE = 1609.344
 
     /** Null when there are no runs recent enough to say anything about. */
     fun suggest(activities: List<RunActivity>, today: LocalDate): HistorySuggestion? {
@@ -73,10 +83,23 @@ object RunHistory {
             availableDays = available.toSet(),
             longRunDay = longDay,
             race = race,
+            maxHeartRate = maxHeartRate(activities, today),
         )
     }
 
+    /**
+     * The highest heart rate the recent runs support. The top two readings are passed over, as wrist
+     * sensors throw the odd spike. Null with too little data.
+     */
+    fun maxHeartRate(activities: List<RunActivity>, today: LocalDate): Int? = activities
+        .since(today, 2 * 52)
+        .mapNotNull { run -> run.maxHeartRate?.takeIf { it in HeartRate.PLAUSIBLE_MAX } }
+        .sortedDescending()
+        .getOrNull(2)
+
     fun stats(activities: List<RunActivity>, today: LocalDate): RunningStats {
+        val max = maxHeartRate(activities, today)
+        val recentRates = activities.since(today, SUGGESTION_WEEKS).mapNotNull { it.avgHeartRate }
         val thisWeek = today.monday()
         val weeks = (CHART_WEEKS - 1 downTo 0).map { ago ->
             val start = thisWeek.minus(ago, DateTimeUnit.WEEK)
@@ -93,6 +116,7 @@ object RunHistory {
                     month = month,
                     secondsPerMile = (runs.sumOf { it.seconds } / runs.sumOf { it.miles }).roundToInt(),
                     avgHeartRate = if (rates.isEmpty()) null else rates.average().roundToInt(),
+                    metersPerBeat = metersPerBeat(runs),
                 )
             }
         val bests = RaceDistance.entries.mapNotNull { distance ->
@@ -108,7 +132,18 @@ object RunHistory {
             bests = bests,
             weeks = weeks,
             months = months,
+            maxHeartRate = max,
+            easyRuns = if (max == null || recentRates.isEmpty()) null else {
+                val ceiling = HeartRate.easyCeiling(max)
+                EasyRuns(recentRates.count { it <= ceiling }, recentRates.size, ceiling)
+            },
         )
+    }
+
+    private fun metersPerBeat(runs: List<RunActivity>): Double? {
+        val measured = runs.filter { it.avgHeartRate != null }
+        val beats = measured.sumOf { (it.avgHeartRate ?: 0) * it.seconds / 60.0 }
+        return if (beats > 0) measured.sumOf { it.miles } * METERS_PER_MILE / beats else null
     }
 
     /** A watch rarely measures a course exactly, and tends to read long. */

@@ -49,6 +49,7 @@ import com.scttech.android.kotlin.openfitness.ui.common.formatted
 import com.scttech.android.kotlin.openfitness.ui.common.formattedMonthDay
 import com.scttech.android.kotlin.openfitness.ui.common.formattedMonthYear
 import com.scttech.android.kotlin.openfitness.ui.common.rememberLatestFirstScrollState
+import java.text.NumberFormat
 import kotlin.math.roundToInt
 
 @Composable
@@ -122,6 +123,10 @@ private fun Summary(stats: RunningStats) {
             )
             Text(stringResource(R.string.run_recent_weekly, formatMiles(stats.recentWeeklyMiles)))
             Text(stringResource(R.string.run_longest_year, formatMiles(stats.longestMiles)))
+            stats.maxHeartRate?.let { Text(stringResource(R.string.run_observed_max, it)) }
+            stats.easyRuns?.let {
+                Text(pluralStringResource(R.plurals.run_easy_share, it.total, it.easy, it.total, it.ceiling))
+            }
             stats.bests.forEach { best ->
                 Text(
                     stringResource(
@@ -164,6 +169,16 @@ private fun Charts(stats: RunningStats) {
                 format = { it.roundToInt().toString() },
             )
             Text(stringResource(R.string.run_chart_fitness_hint), style = MaterialTheme.typography.bodySmall)
+        }
+        val measured = stats.months.filter { it.metersPerBeat != null }
+        if (measured.size > 1) {
+            RunChart(
+                title = R.string.run_chart_per_beat,
+                labels = measured.map { it.month.formattedMonthYear() },
+                values = measured.map { it.metersPerBeat ?: 0.0 },
+                format = { NumberFormat.getNumberInstance().apply { maximumFractionDigits = 2 }.format(it) },
+            )
+            Text(stringResource(R.string.run_chart_per_beat_hint), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

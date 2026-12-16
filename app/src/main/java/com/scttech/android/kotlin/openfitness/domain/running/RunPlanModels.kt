@@ -45,6 +45,9 @@ data class RunStep(
     val pace: PaceRange? = null,
     val meters: Int? = null,
     val effort: Effort? = null,
+    val heartRate: HeartRange? = null,
+    /** The watch holds the runner to [heartRate] rather than to [pace]. */
+    val heartRateTarget: Boolean = false,
 ) {
     /** Length in miles, when the step is measured by distance. */
     val distanceMiles: Double? get() = miles ?: meters?.let { it / METERS_PER_MILE }
@@ -103,4 +106,7 @@ data class RunSetup(
     val includeHills: Boolean = true,
     /** Breaks up easy and long runs with walking. */
     val runWalk: RunWalk? = null,
+    /** Null leaves heart rate out of the plan. */
+    val maxHeartRate: Int? = null,
+    val heartRateTargets: Boolean = false,
 )

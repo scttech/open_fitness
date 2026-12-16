@@ -145,7 +145,12 @@ private fun Resources.stepText(step: RunStep): String {
     }
     val pace = step.pace
     val effort = step.effort
+    val heart = step.heartRate
     return when {
+        heart != null && step.heartRateTarget -> getString(R.string.run_step_at_heart_rate, labelled, heart.low, heart.high)
+        heart != null && pace != null -> getString(
+            R.string.run_step_pace_heart_rate, labelled, paceText(pace), heart.low, heart.high,
+        )
         pace != null -> getString(R.string.run_step_at_pace, labelled, paceText(pace))
         effort != null -> getString(R.string.run_step_effort, labelled, getString(effort.labelRes))
         else -> labelled

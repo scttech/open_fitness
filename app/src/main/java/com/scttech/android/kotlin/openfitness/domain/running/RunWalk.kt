@@ -38,7 +38,7 @@ data class RunWalk(val runSeconds: Int, val walkSeconds: Int) {
         val cycleMiles = runSeconds.toDouble() / pace.middle + walkSeconds.toDouble() / WALK_SECONDS_PER_MILE
         return RunBlock(
             steps = listOf(
-                RunStep(StepKind.RUN, seconds = runSeconds, pace = pace),
+                step.copy(miles = null, seconds = runSeconds),
                 RunStep(StepKind.RECOVER, seconds = walkSeconds, effort = Effort.WALK),
             ),
             times = max(1, (miles / cycleMiles).roundToInt()),

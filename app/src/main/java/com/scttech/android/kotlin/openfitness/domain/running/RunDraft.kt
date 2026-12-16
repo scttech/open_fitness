@@ -30,6 +30,8 @@ data class RunDraft(
     val walkRecoveries: Boolean = false,
     /** Seconds per mile for the main running; null to go by effort. */
     val paceSeconds: Int? = null,
+    /** For the easy running of a workout: the watch holds to this in place of a pace. */
+    val heartRate: HeartRange? = null,
 ) {
     val hasWarmUp: Boolean get() = type in STRUCTURED
 
@@ -39,8 +41,15 @@ data class RunDraft(
     }
 
     fun blocks(): List<RunBlock> {
-        val main = mainBlocks().map { block ->
-            if (!walkRecoveries) return@map block
+        val main = mainBlocks().mapIndexed { index, original ->
+            // Only the first part of an easy or long run is easy running.
+            val range = heartRate?.takeIf { index == 0 && type in HEART_RATE_TYPES }
+            val block = if (range == null) {
+                original
+            } else {
+                original.copy(steps = original.steps.map { it.copy(heartRate = range, heartRateTarget = true) })
+            }
+            if (!walkRecoveries) return@mapIndexed block
             block.copy(steps = block.steps.map { if (it.kind == StepKind.RECOVER) it.copy(effort = Effort.WALK) else it })
         }
         if (!hasWarmUp) return main
@@ -112,6 +121,9 @@ data class RunDraft(
         if (miles > 0) RunBlock(listOf(RunStep(kind, miles = miles))) else null
 
     companion object {
+        /** The types a heart rate target can be set on. */
+        val HEART_RATE_TYPES = setOf(RunType.EASY, RunType.RECOVERY, RunType.LONG, RunType.LONG_FAST_FINISH)
+
         /** Every type that can be built, listed group by group. */
         val TYPES: List<RunType> get() = RunCategory.entries.flatMap { it.types }
 

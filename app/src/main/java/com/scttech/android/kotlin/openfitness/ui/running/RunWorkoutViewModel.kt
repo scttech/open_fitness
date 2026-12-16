@@ -5,14 +5,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
+import com.scttech.android.kotlin.openfitness.data.repository.RunActivityRepository
 import com.scttech.android.kotlin.openfitness.data.repository.RunPlanRepository
 import com.scttech.android.kotlin.openfitness.data.repository.RunTemplate
 import com.scttech.android.kotlin.openfitness.data.repository.RunTemplateRepository
 import com.scttech.android.kotlin.openfitness.domain.running.RunDraft
+import com.scttech.android.kotlin.openfitness.domain.running.RunHistory
 import com.scttech.android.kotlin.openfitness.domain.running.RunType
 import com.scttech.android.kotlin.openfitness.domain.running.TrainingPaces
 import com.scttech.android.kotlin.openfitness.ui.navigation.RunWorkoutRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,7 +23,9 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
+import kotlinx.datetime.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 
 data class RunWorkoutUiState(
     val name: String,
@@ -29,6 +34,8 @@ data class RunWorkoutUiState(
     val paces: TrainingPaces?,
     val editing: Boolean,
     val onWatch: Boolean,
+    /** From the plan or the run history, to start heart rate targets from. */
+    val maxHeartRate: Int?,
 )
 
 @HiltViewModel
@@ -37,6 +44,7 @@ class RunWorkoutViewModel @Inject constructor(
     private val templateRepository: RunTemplateRepository,
     private val profileRepository: ProfileRepository,
     private val runPlanRepository: RunPlanRepository,
+    private val activityRepository: RunActivityRepository,
 ) : ViewModel() {
 
     private val templateId = savedStateHandle.toRoute<RunWorkoutRoute>().templateId
@@ -49,7 +57,8 @@ class RunWorkoutViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             val profileId = profileRepository.currentProfileId.filterNotNull().first()
-            val paces = runPlanRepository.observePlan(profileId).first()?.setup?.let {
+            val plan = runPlanRepository.observePlan(profileId).first()?.setup
+            val paces = plan?.let {
                 TrainingPaces.from(it.fitness, it.goalSeconds, it.goalDistance)
             }
             val saved = templateRepository.get(templateId)
@@ -57,6 +66,10 @@ class RunWorkoutViewModel @Inject constructor(
                 name = saved?.name.orEmpty(),
                 draft = saved?.draft ?: RunDraft.of(RunType.EASY, paces),
                 paces = paces,
+                maxHeartRate = plan?.maxHeartRate ?: RunHistory.maxHeartRate(
+                    activityRepository.observe(profileId).first(),
+                    Clock.System.todayIn(TimeZone.currentSystemDefault()),
+                ),
                 editing = saved != null,
                 onWatch = saved?.onWatch == true,
             )

@@ -1025,4 +1025,23 @@
         <item quantity="one">%1$d run, %2$s mi in all</item>
         <item quantity="other">%1$d runs, %2$s mi in all</item>
     </plurals>
+    <string name="run_max_heart_rate">Max heart rate (optional)</string>
+    <string name="run_max_heart_rate_hint">Leave empty to leave heart rate out. If you have imported runs, Fill in from my run history suggests one.</string>
+    <string name="run_max_heart_rate_invalid">Enter a number from 120 to 230, or leave it empty.</string>
+    <string name="run_easy_target">Watch target for easy running</string>
+    <string name="run_target_by_pace">Pace</string>
+    <string name="run_target_by_heart_rate">Heart rate</string>
+    <string name="run_step_at_heart_rate">%1$s at %2$d–%3$d bpm</string>
+    <string name="run_step_pace_heart_rate">%1$s at %2$s, %3$d–%4$d bpm</string>
+    <string name="run_heart_rate_target">Heart rate target</string>
+    <string name="run_heart_rate_low">Lowest bpm</string>
+    <string name="run_heart_rate_high">Highest bpm</string>
+    <string name="run_heart_rate_replaces_pace">On the watch this replaces the pace target for the easy running.</string>
+    <string name="run_observed_max">Highest heart rate, ignoring spikes: %1$d bpm</string>
+    <string name="run_chart_per_beat">Meters per heartbeat by month</string>
+    <string name="run_chart_per_beat_hint">Higher means you cover more ground for the same effort. Heat and hills lower it.</string>
+    <plurals name="run_easy_share">
+        <item quantity="one">Easy by heart rate, last 8 weeks: %1$d of %2$d run (average %3$d bpm or less)</item>
+        <item quantity="other">Easy by heart rate, last 8 weeks: %1$d of %2$d runs (average %3$d bpm or less)</item>
+    </plurals>
 </resources>

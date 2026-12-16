@@ -121,8 +121,16 @@ object RunningPlanGenerator {
             val quality = runDays(setup).quality
             if (quality == 1 || quality == 6) add(PlanWarning.BACK_TO_BACK)
         }
-        return PlanResult.Success(setup.runWalk?.let { ratio -> workouts.map(ratio::apply) } ?: workouts, paces, total, peakLong, warnings)
+        return PlanResult.Success(finished(workouts, setup, paces), paces, total, peakLong, warnings)
     }
+
+    /** Lays the runner's heart rate and run-walk choices over the plan's runs. */
+    private fun finished(workouts: List<RunWorkout>, setup: RunSetup, paces: TrainingPaces): List<RunWorkout> =
+        workouts.map { workout ->
+            val max = setup.maxHeartRate
+            val guided = if (max == null) workout else HeartRate.apply(workout, max, paces, setup.heartRateTargets)
+            setup.runWalk?.apply(guided) ?: guided
+        }
 
     /** Long-run and weekly distance for every week. */
     private fun volume(setup: RunSetup, paces: TrainingPaces, total: Int): List<Week> {
