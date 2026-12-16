@@ -219,12 +219,17 @@ class RunPlanViewModel @Inject constructor(
         val state = uiState.value as? RunPlanUiState.Plan ?: return
         val edit = runEdit.value ?: return
         val changed = editedWorkout(edit.workout, edit.initial, edit.draft, state.plan.setup, state.paces)
-        runEdit.value = null
-        if (changed == edit.workout) return
-        val (title, notes) = describe(changed, state.paces.easy.middle)
+        if (changed == edit.workout) closeRun() else swapRun(changed, describe)
+    }
+
+    /** Puts [run] in place of the one being edited and closes the editor. */
+    fun swapRun(run: RunWorkout, describe: (RunWorkout, Int) -> Pair<String, String>) {
+        val state = uiState.value as? RunPlanUiState.Plan ?: return
+        closeRun()
+        val (title, notes) = describe(run, state.paces.easy.middle)
         viewModelScope.launch {
             val profileId = profileRepository.currentProfileId.filterNotNull().first()
-            runPlanRepository.updateRun(profileId, ScheduledRun(changed, title, notes))
+            runPlanRepository.updateRun(profileId, ScheduledRun(run, title, notes))
         }
     }
 

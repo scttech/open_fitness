@@ -106,6 +106,11 @@ internal fun RunPlanRoute(
             onType = viewModel::setRunType,
             onDraft = viewModel::setRunDraft,
             onSave = { viewModel.saveRun { workout, easyPace -> resources.calendarText(workout, easyPace, plan.plan.setup, names) } },
+            onSwap = { alternative ->
+                viewModel.swapRun(alternative.run) { workout, easyPace ->
+                    resources.calendarText(workout, easyPace, plan.plan.setup, names)
+                }
+            },
             onClose = viewModel::closeRun,
             modifier = modifier,
         )

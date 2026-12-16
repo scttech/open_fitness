@@ -75,12 +75,17 @@ fun editedWorkout(workout: RunWorkout, initial: RunDraft, draft: RunDraft, setup
     val runWalked = setup.runWalk != null && workout.type in PACED_EASY
     if (draft.type != initial.type || runWalked || draft.walkRecoveries != initial.walkRecoveries) {
         val type = if (draft.type == initial.type) workout.type else draft.type
-        var built = workout.copy(type = type, blocks = draft.blocks())
-        val max = setup.maxHeartRate
-        if (max != null && draft.heartRate == null) built = HeartRate.apply(built, max, paces, asTarget = false)
-        return setup.runWalk?.apply(built) ?: built
+        return built(workout, type, draft, setup, paces)
     }
     return workout.copy(blocks = adjusted(workout.blocks, initial, draft))
+}
+
+/** [workout] rebuilt from [draft] as a run of [type], with the plan's heart rate and run-walk choices. */
+internal fun built(workout: RunWorkout, type: RunType, draft: RunDraft, setup: RunSetup, paces: TrainingPaces): RunWorkout {
+    var built = workout.copy(type = type, blocks = draft.blocks())
+    val max = setup.maxHeartRate
+    if (max != null && draft.heartRate == null) built = HeartRate.apply(built, max, paces, asTarget = false)
+    return setup.runWalk?.apply(built) ?: built
 }
 
 private fun adjusted(blocks: List<RunBlock>, initial: RunDraft, draft: RunDraft): List<RunBlock> =

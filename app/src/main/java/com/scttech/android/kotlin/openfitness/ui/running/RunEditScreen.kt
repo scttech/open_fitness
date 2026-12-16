@@ -31,6 +31,9 @@ import com.scttech.android.kotlin.openfitness.domain.running.RunType
 import com.scttech.android.kotlin.openfitness.domain.running.TrainingPaces
 import com.scttech.android.kotlin.openfitness.domain.running.editedWorkout
 import com.scttech.android.kotlin.openfitness.ui.common.formattedWeekdayMonthDay
+import androidx.compose.runtime.remember
+import com.scttech.android.kotlin.openfitness.domain.running.RunAlternative
+import com.scttech.android.kotlin.openfitness.domain.running.alternativesFor
 
 /** Changes one run of a saved plan, showing what it will become. */
 @Composable
@@ -41,6 +44,7 @@ internal fun RunEditScreen(
     onType: (RunType) -> Unit,
     onDraft: (RunDraft) -> Unit,
     onSave: () -> Unit,
+    onSwap: (RunAlternative) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -74,6 +78,9 @@ internal fun RunEditScreen(
             Button(onClick = onSave, enabled = draft != edit.initial, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.run_save_changes))
             }
+            val alternatives = remember(edit.workout, setup) { alternativesFor(edit.workout, setup, paces) }
+            // Gone once the run is being changed by hand, so that nothing typed is lost to a swap.
+            if (draft == edit.initial) RunAlternatives(alternatives, paces.easy.middle, onSwap)
             DraftFields(draft, onDraft)
             if (draft.type in RunDraft.HEART_RATE_TYPES) HeartRateFields(draft, setup.maxHeartRate, onDraft)
             Text(stringResource(R.string.run_change_type), style = MaterialTheme.typography.titleMedium)
