@@ -23,6 +23,7 @@ import com.scttech.android.kotlin.openfitness.ui.messages.AppAlertsViewModel
 import com.scttech.android.kotlin.openfitness.ui.theme.OpenFitnessTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import com.scttech.android.kotlin.openfitness.data.garmin.GarminAutoSync
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -30,10 +31,18 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var profileRepository: ProfileRepository
 
+    @Inject
+    lateinit var garminAutoSync: GarminAutoSync
+
     private val alertsViewModel: AppAlertsViewModel by viewModels()
 
     private val requestNotificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* no-op either way - reminders simply won't show if denied */ }
+
+    override fun onStart() {
+        super.onStart()
+        garminAutoSync.runInBackground()
+    }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

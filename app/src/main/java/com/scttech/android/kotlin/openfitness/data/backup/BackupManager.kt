@@ -8,7 +8,6 @@ import androidx.room.withTransaction
 import com.scttech.android.kotlin.openfitness.data.datastore.UserPreferencesDataSource
 import com.scttech.android.kotlin.openfitness.data.garmin.GarminKeyStore
 import com.scttech.android.kotlin.openfitness.data.garmin.GarminSync
-import com.scttech.android.kotlin.openfitness.data.garmin.SyncState
 import com.scttech.android.kotlin.openfitness.data.local.AvatarImageStore
 import com.scttech.android.kotlin.openfitness.data.local.OpenFitnessDatabase
 import com.scttech.android.kotlin.openfitness.data.local.migration.ALL_MIGRATIONS
@@ -99,11 +98,13 @@ class BackupManager @Inject constructor(
      * @throws BackupException
      */
     suspend fun restore(contents: BackupContents) = guarded {
-        if (garminSync.state.value?.second is SyncState.Running) throw BackupException(BackupProblem.SYNC_RUNNING)
-        replaceData(contents)
+        // A sync writing runs while the profiles are swapped would file them under the wrong one.
+        garminSync.whileNotSyncing {
+            replaceData(contents)
+            // Keys are filed by profile number, which may now belong to someone else.
+            keys.clear()
+        } ?: throw BackupException(BackupProblem.SYNC_RUNNING)
         applySettings(contents.manifest.settings)
-        // Keys are filed by profile number, which may now belong to someone else.
-        keys.clear()
         preferences.setCurrentProfileId(null)
         // An older backup lacks whatever has been added to the libraries since.
         workouts.seedTemplatesIfNeeded()

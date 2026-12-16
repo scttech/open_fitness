@@ -88,9 +88,9 @@ data class RunSetupForm(
         availableDays = history.availableDays,
         longRunDay = history.longRunDay,
         maxHeartRate = history.maxHeartRate?.toString() ?: maxHeartRate,
-        useRaceTime = history.race != null || useRaceTime,
-        raceDistance = history.race?.distance ?: raceDistance,
-        raceSeconds = history.race?.seconds ?: raceSeconds,
+        useRaceTime = history.effort != null || useRaceTime,
+        raceDistance = history.effort?.distance ?: raceDistance,
+        raceSeconds = history.effort?.seconds ?: raceSeconds,
     )
 
     fun toSetup(): RunSetup? {

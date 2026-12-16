@@ -44,6 +44,11 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlin.time.Duration.Companion.seconds
+import com.scttech.android.kotlin.openfitness.domain.running.FitnessEvidence
+import com.scttech.android.kotlin.openfitness.domain.running.keepingEdits
+import com.scttech.android.kotlin.openfitness.domain.running.paces
+import com.scttech.android.kotlin.openfitness.domain.running.quickerPaces
+import com.scttech.android.kotlin.openfitness.domain.running.recentFitness
 
 sealed interface RunPlanUiState {
     data object Loading : RunPlanUiState
@@ -66,6 +71,8 @@ sealed interface RunPlanUiState {
         val workouts: List<Workout>,
         /** The runs actually done, from Garmin. */
         val activities: List<RunActivity>,
+        /** A recent effort that would quicken the paces; null when there is none. */
+        val suggestion: FitnessEvidence?,
     ) : RunPlanUiState
 }
 
@@ -93,7 +100,8 @@ class RunPlanViewModel @Inject constructor(
         editing,
     ) { plan, workouts, activities, form ->
         if (plan != null && form == null) {
-            RunPlanUiState.Plan(plan, TrainingPaces.from(plan.setup.fitness, plan.setup.goalSeconds, plan.setup.goalDistance), today, workouts, activities)
+            val evidence = recentFitness(activities, today, after = plan.setup.fitnessDate)
+            RunPlanUiState.Plan(plan, plan.setup.paces(), today, workouts, activities, quickerPaces(plan.setup, evidence))
         } else {
             val typed = form ?: RunSetupForm.blank(today)
             // A chosen workout may have been deleted since.
@@ -127,34 +135,53 @@ class RunPlanViewModel @Inject constructor(
     fun save(describe: (RunWorkout, Int) -> Pair<String, String>) {
         val state = uiState.value as? RunPlanUiState.Setup ?: return
         val setup = state.form.toSetup() ?: return
-        store(setup, from = today, describe)
+        store(setup.copy(fitnessDate = today), from = today, describe)
+    }
+
+    /** Recalculates the paces from a time trial. */
+    fun recordTimeTrial(seconds: Int, describe: (RunWorkout, Int) -> Pair<String, String>) {
+        val state = uiState.value as? RunPlanUiState.Plan ?: return
+        val distance = RunningPlanGenerator.timeTrialDistance(state.plan.setup.goalDistance)
+        updateFitness(Fitness.Race(distance, seconds), describe)
     }
 
     /**
-     * Recalculates the paces from a time trial and replaces the runs from tomorrow on, so today's
-     * entry and its check mark stay.
+     * Recalculates the paces for [fitness] and replaces the runs from tomorrow on, so today's entry and
+     * its check mark stay.
      */
-    fun recordTimeTrial(seconds: Int, describe: (RunWorkout, Int) -> Pair<String, String>) {
+    fun updateFitness(fitness: Fitness, describe: (RunWorkout, Int) -> Pair<String, String>) {
         val state = uiState.value as? RunPlanUiState.Plan ?: return
         val saved = state.plan.setup
         val setup = saved.copy(
+            fitness = fitness,
+            fitnessDate = today,
             strengthWorkoutId = saved.strengthWorkoutId?.takeIf { id -> state.workouts.any { it.id == id } },
             mobilityWorkoutId = saved.mobilityWorkoutId?.takeIf { id -> state.workouts.any { it.id == id } },
         )
-        val distance = RunningPlanGenerator.timeTrialDistance(setup.goalDistance)
-        store(setup.copy(fitness = Fitness.Race(distance, seconds)), from = today.plus(1, DateTimeUnit.DAY), describe)
+        store(setup, from = today.plus(1, DateTimeUnit.DAY), describe)
+    }
+
+    /** Turns down the suggested paces; only a later effort is offered again. */
+    fun keepPaces() {
+        val state = uiState.value as? RunPlanUiState.Plan ?: return
+        viewModelScope.launch {
+            val profileId = profileRepository.currentProfileId.filterNotNull().first()
+            runPlanRepository.updateSetup(profileId, state.plan.setup.copy(fitnessDate = today))
+        }
     }
 
     private fun store(setup: RunSetup, from: LocalDate, describe: (RunWorkout, Int) -> Pair<String, String>) {
         val result = RunningPlanGenerator.generate(setup) as? PlanResult.Success ?: return
-        val runs = result.workouts
-            .filter { it.date >= from }
-            .map {
-                val (title, notes) = describe(it, result.paces.easy.middle)
-                ScheduledRun(it, title, notes)
-            }
         viewModelScope.launch {
             val profileId = profileRepository.currentProfileId.filterNotNull().first()
+            val current = runPlanRepository.observePlan(profileId).first()
+            val workouts = current?.let { keepingEdits(it.setup, it.workouts, setup, result.workouts) } ?: result.workouts
+            val runs = workouts
+                .filter { it.date >= from }
+                .map {
+                    val (title, notes) = describe(it, result.paces.easy.middle)
+                    ScheduledRun(it, title, notes)
+                }
             runPlanRepository.savePlan(profileId, setup, runs, from)
             editing.value = null
         }

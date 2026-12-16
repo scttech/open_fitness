@@ -21,6 +21,7 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.todayIn
 import com.scttech.android.kotlin.openfitness.domain.garmin.FitActivity
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.sync.Mutex
 
 enum class SyncProblem { KEY_REFUSED, TOO_MANY_REQUESTS, SERVER, NETWORK }
 
@@ -53,19 +54,63 @@ class GarminSync @Inject constructor(
     /** The latest sync and whose it was. */
     val state: StateFlow<Pair<Long, SyncState>?> = _state.asStateFlow()
 
-    /** Does nothing if a sync is already going. Called from the main thread. */
+    /** Held while syncing, and by anything that must not overlap a sync. */
+    private val busy = Mutex()
+
+    /** Fetches everything not yet held. Does nothing if a sync is already going. */
     fun start(profileId: Long) {
-        if (_state.value?.second is SyncState.Running) return
         val apiKey = keys[profileId] ?: return
+        if (!busy.tryLock()) return
         _state.value = profileId to SyncState.Running(0, null)
-        scope.launch { _state.value = profileId to sync(profileId, apiKey) }
+        scope.launch {
+            try {
+                _state.value = profileId to sync(profileId, apiKey, newestOnly = false)
+            } finally {
+                busy.unlock()
+            }
+        }
     }
 
-    private suspend fun sync(profileId: Long, apiKey: String): SyncState {
+    /**
+     * The sync the app starts by itself: the newest runs only, when one is due, and only for a profile that
+     * has synced before, so that a long first download is always the runner's own choice.
+     */
+    suspend fun syncNewest(profileId: Long) {
+        val now = Clock.System.now()
+        val apiKey = keys[profileId]?.takeIf { keys.isAutoSyncDue(profileId, now) } ?: return
+        whileNotSyncing {
+            if (settled(profileId).isEmpty()) return@whileNotSyncing
+            keys.noteAutoSync(profileId, now)
+            var outcome: SyncState = SyncState.Idle
+            try {
+                _state.value = profileId to SyncState.Running(0, null)
+                outcome = sync(profileId, apiKey, newestOnly = true)
+            } finally {
+                // Nobody asked, so only a refused key is worth reporting.
+                _state.value = profileId to outcome.takeUnless { it.isPassingFailure() }.orIdle()
+            }
+        }
+    }
+
+    /** Runs [work] with no sync going, or returns null without running it if one is. */
+    suspend fun <T : Any> whileNotSyncing(work: suspend () -> T): T? {
+        if (!busy.tryLock()) return null
+        return try {
+            work()
+        } finally {
+            busy.unlock()
+        }
+    }
+
+    private fun SyncState.isPassingFailure() = this is SyncState.Failed && problem != SyncProblem.KEY_REFUSED
+
+    private fun SyncState?.orIdle() = this ?: SyncState.Idle
+
+    private suspend fun sync(profileId: Long, apiKey: String, newestOnly: Boolean): SyncState {
         val tally = Tally()
         return try {
             val token = retrying(profileId) { api.accessToken(apiKey) }
-            val wanted = wantedRuns(profileId, token)
+            val wanted = wantedRuns(profileId, token, newestOnly)
             wanted.forEachIndexed { index, listing ->
                 _state.value = profileId to SyncState.Running(index, wanted.size)
                 bringIn(profileId, token, listing, tally)
@@ -77,6 +122,12 @@ class GarminSync @Inject constructor(
         } catch (_: IOException) {
             SyncState.Failed(SyncProblem.NETWORK, tally.added)
         }
+    }
+
+    /** The activities with nothing left to fetch. */
+    private suspend fun settled(profileId: Long): Set<Long> {
+        val lapsSince = Clock.System.todayIn(TimeZone.currentSystemDefault()).minus(LAP_DAYS, DateTimeUnit.DAY)
+        return activities.settledIds(profileId, lapsSince)
     }
 
     /** What a sync has done so far. */
@@ -91,10 +142,9 @@ class GarminSync @Inject constructor(
         else -> SyncProblem.SERVER
     }
 
-    /** The listed activities that still need fetching. */
-    private suspend fun wantedRuns(profileId: Long, token: String): List<GarminListing> {
-        val lapsSince = Clock.System.todayIn(TimeZone.currentSystemDefault()).minus(LAP_DAYS, DateTimeUnit.DAY)
-        val held = activities.settledIds(profileId, lapsSince)
+    /** The listed activities that still need fetching. Garmin lists the newest first. */
+    private suspend fun wantedRuns(profileId: Long, token: String, newestOnly: Boolean): List<GarminListing> {
+        val held = settled(profileId)
         val listed = LinkedHashMap<Long, GarminListing>()
         // Read until a page brings nothing new, as the server may give fewer than asked for.
         var start = 0
@@ -102,7 +152,7 @@ class GarminSync @Inject constructor(
             val page = retrying(profileId) { api.runs(token, start, PAGE) }
             val fresh = page.count { listed.put(it.id, it) == null }
             start += page.size
-        } while (fresh > 0)
+        } while (fresh > 0 && !newestOnly)
         return listed.values.filter { it.id !in held }
     }
 

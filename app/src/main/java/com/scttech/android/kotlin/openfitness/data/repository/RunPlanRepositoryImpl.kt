@@ -24,6 +24,8 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.builtins.ListSerializer
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.scttech.android.kotlin.openfitness.data.local.entity.ScheduledEventEntity
+import com.scttech.android.kotlin.openfitness.domain.running.isRun
 
 @Singleton
 class RunPlanRepositoryImpl @Inject constructor(
@@ -63,32 +65,60 @@ class RunPlanRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun updateSetup(profileId: Long, setup: RunSetup) =
+        runPlanDao.updateSetup(profileId, entityJson.encodeToString(RunSetup.serializer(), setup))
+
     override suspend fun savePlan(profileId: Long, setup: RunSetup, runs: List<ScheduledRun>, today: LocalDate) {
         database.withTransaction {
+            val previous = previousRuns(profileId, today)
             removePlan(profileId, today)
             runPlanDao.insertPlan(RunPlanEntity(profileId, entityJson.encodeToString(RunSetup.serializer(), setup)))
-            runs.forEach { run ->
-                val workout = run.workout
-                val event = ScheduledEvent(
-                    profileId = profileId,
-                    kind = if (workout.type.workoutId(setup) == null) ScheduledEventKind.CUSTOM else ScheduledEventKind.WORKOUT,
-                    workoutId = workout.type.workoutId(setup),
-                    title = run.title,
-                    date = workout.date,
-                    notes = run.notes,
-                )
-                runPlanDao.insertWorkout(
-                    RunWorkoutEntity(
-                        profileId = profileId,
-                        eventId = scheduleDao.insert(event.asEntity()),
-                        dateEpochDay = workout.date.toEpochDays().toLong(),
-                        week = workout.week,
-                        type = workout.type.name,
-                        blocksJson = entityJson.encodeToString(blocks, workout.blocks),
-                    ),
-                )
-            }
+            runs.forEach { insertRun(profileId, setup, it, previous[slot(it.workout.date.toEpochDays().toLong(), it.workout.type)]) }
         }
+    }
+
+    /** A run already in the plan, and its calendar entry if that is still there. */
+    private class Previous(val workout: RunWorkoutEntity, val event: ScheduledEvent?)
+
+    private suspend fun previousRuns(profileId: Long, today: LocalDate): Map<Pair<Long, String>, Previous> =
+        runPlanDao.getWorkouts(profileId)
+            .filter { it.dateEpochDay >= today.toEpochDays() }
+            .associate { slot(it.dateEpochDay, it.toDomain().type) to Previous(it, scheduleDao.getEvent(it.eventId)?.asDomainModel()) }
+
+    /** Which run of the plan this is: the day's run, or its strength or mobility session. */
+    private fun slot(epochDay: Long, type: RunType) = epochDay to if (type.isRun) "" else type.name
+
+    private suspend fun insertRun(profileId: Long, setup: RunSetup, run: ScheduledRun, previous: Previous?) {
+        val workout = run.workout
+        val removed = previous != null && previous.event == null
+        runPlanDao.insertWorkout(
+            RunWorkoutEntity(
+                profileId = profileId,
+                eventId = if (removed) previous.workout.eventId else scheduleDao.insert(entry(profileId, setup, run, previous?.event)),
+                dateEpochDay = workout.date.toEpochDays().toLong(),
+                week = workout.week,
+                type = workout.type.name,
+                blocksJson = entityJson.encodeToString(blocks, workout.blocks),
+                loggedRun = previous?.workout?.loggedRun,
+            ),
+        )
+    }
+
+    private fun entry(profileId: Long, setup: RunSetup, run: ScheduledRun, previous: ScheduledEvent?): ScheduledEventEntity {
+        val type = run.workout.type
+        val base = previous ?: ScheduledEvent(
+            profileId = profileId,
+            kind = ScheduledEventKind.CUSTOM,
+            title = run.title,
+            date = run.workout.date,
+        )
+        return base.copy(
+            id = 0L,
+            kind = if (type.workoutId(setup) == null) ScheduledEventKind.CUSTOM else ScheduledEventKind.WORKOUT,
+            workoutId = type.workoutId(setup),
+            title = run.title,
+            notes = run.notes,
+        ).asEntity()
     }
 
     override suspend fun updateRun(profileId: Long, run: ScheduledRun) {

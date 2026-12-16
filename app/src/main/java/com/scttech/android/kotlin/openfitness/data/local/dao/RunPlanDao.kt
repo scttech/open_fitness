@@ -22,6 +22,10 @@ interface RunPlanDao {
     @Insert
     suspend fun insertPlan(plan: RunPlanEntity)
 
+    /** Changes the answers alone; the plan's runs are left as they are. */
+    @Query("UPDATE run_plans SET setupJson = :setupJson WHERE profileId = :profileId")
+    suspend fun updateSetup(profileId: Long, setupJson: String)
+
     @Insert
     suspend fun insertWorkout(workout: RunWorkoutEntity)
 

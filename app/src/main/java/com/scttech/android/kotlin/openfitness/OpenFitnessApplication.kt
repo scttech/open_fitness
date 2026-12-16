@@ -21,6 +21,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import androidx.work.Constraints
+import androidx.work.NetworkType
+import com.scttech.android.kotlin.openfitness.data.garmin.GarminSyncWorker
 
 @HiltAndroidApp
 class OpenFitnessApplication : Application(), Configuration.Provider {
@@ -73,9 +76,17 @@ class OpenFitnessApplication : Application(), Configuration.Provider {
             ExistingPeriodicWorkPolicy.KEEP,
             PeriodicWorkRequestBuilder<WeeklyGoalReminderWorker>(6, TimeUnit.HOURS).build(),
         )
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+            GARMIN_SYNC_WORK_NAME,
+            ExistingPeriodicWorkPolicy.KEEP,
+            PeriodicWorkRequestBuilder<GarminSyncWorker>(6, TimeUnit.HOURS)
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .build(),
+        )
     }
 
     private companion object {
+        const val GARMIN_SYNC_WORK_NAME = "garmin_sync"
         const val RETEST_REMINDER_WORK_NAME = "retest_reminder"
         const val PROGRAM_DAY_ALERT_WORK_NAME = "program_day_alert"
         const val SCHEDULE_REMINDER_WORK_NAME = "schedule_reminder"

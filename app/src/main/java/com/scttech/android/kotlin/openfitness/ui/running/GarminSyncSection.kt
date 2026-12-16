@@ -53,6 +53,7 @@ internal fun GarminSyncSection(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.garmin_sync_title), style = MaterialTheme.typography.titleMedium)
         KeyControls(savedKey, state is SyncState.Running, onSaveKey, onSync, onRemove = { confirmingRemove = true })
+        if (savedKey != null) AutoSyncSwitch()
         SyncStatus(state)
     }
     if (confirmingRemove) {

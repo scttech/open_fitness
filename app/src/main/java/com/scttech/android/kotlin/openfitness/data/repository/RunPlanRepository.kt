@@ -21,7 +21,14 @@ interface RunPlanRepository {
 
     fun observePlan(profileId: Long): Flow<RunPlan?>
 
-    /** Replaces any existing plan and puts [runs] on the calendar. */
+    /** Saves changed answers without touching the runs. */
+    suspend fun updateSetup(profileId: Long, setup: RunSetup)
+
+    /**
+     * Replaces any existing plan and puts [runs] on the calendar. A run on a day that already had one
+     * takes over its calendar entry's day, time, reminder and check mark, and stays off the calendar if
+     * the runner had removed it.
+     */
     suspend fun savePlan(profileId: Long, setup: RunSetup, runs: List<ScheduledRun>, today: LocalDate)
 
     /** Saves a changed run of the plan and the text of its calendar entry. */

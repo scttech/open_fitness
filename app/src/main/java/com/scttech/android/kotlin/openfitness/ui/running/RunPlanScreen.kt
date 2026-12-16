@@ -157,6 +157,21 @@ internal fun RunPlanRoute(
                         resources.calendarText(workout, easyPace, state.plan.setup, names)
                     }
                 },
+                suggestionCard = {
+                    state.suggestion?.let { effort ->
+                        PaceSuggestionCard(
+                            effort = effort,
+                            setup = state.plan.setup,
+                            onUpdate = {
+                                val names = state.workouts.associate { it.id to it.name }
+                                viewModel.updateFitness(effort.fitness) { workout, easyPace ->
+                                    resources.calendarText(workout, easyPace, state.plan.setup, names)
+                                }
+                            },
+                            onKeep = viewModel::keepPaces,
+                        )
+                    }
+                },
                 modifier = Modifier.padding(padding),
             )
         }
@@ -194,6 +209,7 @@ private fun LazyListScope.historyItem(state: RunPlanUiState.Setup, onFormChange:
             OutlinedButton(onClick = { onFormChange(form.filledFrom(history)) }) {
                 Text(stringResource(R.string.run_fill_from_history))
             }
+            history.effort?.let { Text(effortSource(it), style = MaterialTheme.typography.bodySmall) }
         } else {
             TextButton(onClick = onImport) { Text(stringResource(R.string.run_import_link)) }
         }
@@ -419,6 +435,7 @@ private fun PlanContent(
     onDelete: () -> Unit,
     onTimeTrial: (Int) -> Unit,
     onRunClick: (RunWorkout) -> Unit,
+    suggestionCard: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
@@ -485,6 +502,7 @@ private fun PlanContent(
                 }
             }
         }
+        item { suggestionCard() }
         item { Text(stringResource(R.string.run_tap_to_change), style = MaterialTheme.typography.bodySmall) }
         if (earlier.isNotEmpty()) {
             item {

@@ -18,6 +18,8 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.datetime.Instant
+import com.scttech.android.kotlin.openfitness.domain.garmin.isAutoSyncDue
 
 /**
  * Each profile's Garmin API key, encrypted with a key that never leaves this phone. The file is also
@@ -67,7 +69,24 @@ class GarminKeyStore @Inject constructor(@ApplicationContext context: Context) {
         changes.value++
     }
 
-    /** Forgets every profile's key. */
+    /** Whether the app may look for new runs by itself. On unless turned off. */
+    fun observeAutoSync(profileId: Long): Flow<Boolean> = changes.map { isAutoSync(profileId) }
+
+    fun setAutoSync(profileId: Long, enabled: Boolean) {
+        preferences.edit { putBoolean(autoName(profileId), enabled) }
+        changes.value++
+    }
+
+    fun isAutoSyncDue(profileId: Long, now: Instant): Boolean {
+        val last = preferences.getLong(attemptName(profileId), 0L).takeIf { it != 0L }?.let(Instant::fromEpochMilliseconds)
+        return isAutoSyncDue(isAutoSync(profileId), last, now)
+    }
+
+    fun noteAutoSync(profileId: Long, now: Instant) {
+        preferences.edit { putLong(attemptName(profileId), now.toEpochMilliseconds()) }
+    }
+
+    /** Forgets every profile's key and sync settings. */
     fun clear() {
         preferences.edit { clear() }
         changes.value++
@@ -77,7 +96,13 @@ class GarminKeyStore @Inject constructor(@ApplicationContext context: Context) {
         it.isNotEmpty() && preferences.getInt(removedName(profileId), 0) != it.hashCode()
     }
 
+    private fun isAutoSync(profileId: Long) = preferences.getBoolean(autoName(profileId), true)
+
     private fun name(profileId: Long) = "key_$profileId"
+
+    private fun autoName(profileId: Long) = "auto_sync_$profileId"
+
+    private fun attemptName(profileId: Long) = "auto_sync_tried_$profileId"
 
     private fun removedName(profileId: Long) = "removed_dev_key_$profileId"
 

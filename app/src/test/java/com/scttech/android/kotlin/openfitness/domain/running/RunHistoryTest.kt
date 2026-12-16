@@ -15,7 +15,7 @@ class RunHistoryTest {
         RunActivity(LocalDateTime(2026, month, day, 8, 0), title, miles, seconds)
 
     @Test
-    fun `suggests answers from recent runs and the latest race`() {
+    fun `suggests answers from recent runs and the strongest effort`() {
         val runs = listOf(run(12, 12, 3.11, 1517, "5K Race"), run(12, 6, 6.0, 3700), run(11, 29, 5.0, 3000), run(12, 2, 2.0, 1200))
         val suggestion = RunHistory.suggest(runs, today)!!
         assertEquals(2, suggestion.weeklyMiles)
@@ -23,7 +23,7 @@ class RunHistoryTest {
         assertEquals(3, suggestion.availableDays.size)
         // The 6 and 5 mile runs were Sundays.
         assertEquals(6, suggestion.longRunDay)
-        assertEquals(Fitness.Race(RaceDistance.FIVE_K, 1517), suggestion.race)
+        assertEquals(RaceDistance.FIVE_K, suggestion.effort?.distance)
     }
 
     @Test

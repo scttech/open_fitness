@@ -872,7 +872,7 @@
     <string name="run_pace_tempo">Tempo: %1$s</string>
     <string name="run_pace_interval">Intervals: %1$s</string>
     <string name="run_add_to_calendar">Add to calendar</string>
-    <string name="run_replace_note">This replaces your current plan from today on, including runs you changed yourself.</string>
+    <string name="run_replace_note">This replaces your current plan from today on. Runs you changed yourself are kept on days that still have a run.</string>
     <string name="run_race_on">%1$s race day: %2$s</string>
     <string name="run_change_answers">Change answers</string>
     <string name="run_delete_plan">Delete plan</string>
@@ -944,7 +944,7 @@
     <string name="run_time_trial_result">Enter a time trial result</string>
     <string name="run_time_trial_hint">Your %1$s time updates the paces for upcoming runs.</string>
     <string name="run_update_paces">Update paces?</string>
-    <string name="run_update_paces_message">Use %1$s in %2$s? Runs from tomorrow on are recalculated and replaced on your calendar, including any you changed yourself.</string>
+    <string name="run_update_paces_message">Use %1$s in %2$s? Runs from tomorrow on are recalculated on your calendar. Runs you have edited or moved stay that way.</string>
     <string name="run_cross_title">%1$s: %2$s</string>
     <string name="run_strength_workout">Strength workout</string>
     <string name="run_strength_per_week">Strength sessions per week</string>
@@ -1134,6 +1134,13 @@
         <item quantity="one">Easy by heart rate, last 8 weeks: %1$d of %2$d run (average %3$d bpm or less)</item>
         <item quantity="other">Easy by heart rate, last 8 weeks: %1$d of %2$d runs (average %3$d bpm or less)</item>
     </plurals>
+    <string name="run_effort_source">From your %1$s in %2$s on %3$s</string>
+    <string name="run_suggestion_title">Your recent running suggests quicker paces</string>
+    <string name="run_suggestion_easy">Easy: %1$s → %2$s per mile</string>
+    <string name="run_suggestion_tempo">Tempo: %1$s → %2$s per mile</string>
+    <string name="run_suggestion_interval">Intervals: %1$s → %2$s per mile</string>
+    <string name="run_suggestion_note">Updating changes runs from tomorrow. Runs you have edited or moved stay that way.</string>
+    <string name="run_suggestion_keep">Keep my paces</string>
     <string name="garmin_sync_title">Garmin sync</string>
     <string name="garmin_key_hint">Create a personal API key in Garmin Connect and paste it here. The app only downloads your runs; nothing of yours is uploaded.</string>
     <string name="garmin_key_open">Open the Garmin key page</string>
@@ -1142,6 +1149,8 @@
     <string name="garmin_key_remove">Remove key</string>
     <string name="garmin_key_remove_message">Syncing stops until you add a key again. Runs already synced are kept.</string>
     <string name="garmin_sync">Sync now</string>
+    <string name="garmin_auto_sync">Sync automatically</string>
+    <string name="garmin_auto_sync_description">Looks for new runs when you open the app and a few times a day. Starts after your first sync.</string>
     <string name="garmin_key_show">Show key</string>
     <string name="garmin_key_hide">Hide key</string>
     <string name="garmin_error_detail">Failed while %2$s (error code: %1$d).</string>

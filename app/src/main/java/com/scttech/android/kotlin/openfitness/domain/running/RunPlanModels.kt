@@ -117,4 +117,6 @@ data class RunSetup(
     /** Null leaves heart rate out of the plan. */
     val maxHeartRate: Int? = null,
     val heartRateTargets: Boolean = false,
+    /** When [fitness] was last confirmed; only efforts since then are offered in its place. */
+    val fitnessDate: LocalDate? = null,
 )

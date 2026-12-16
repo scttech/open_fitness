@@ -14,8 +14,8 @@ data class HistorySuggestion(
     /** 0 is Monday. */
     val availableDays: Set<Int>,
     val longRunDay: Int,
-    /** The latest recent race, if one is recognisable. */
-    val race: Fitness.Race?,
+    /** The strongest recent effort, to take current fitness from. */
+    val effort: FitnessEvidence?,
     val maxHeartRate: Int?,
 )
 
@@ -69,17 +69,13 @@ object RunHistory {
         // The long run goes on whichever of those days the runs have been longest.
         val longDay = available.maxBy { day -> byDay[day]?.map { it.miles }?.average() ?: 0.0 }
 
-        val race = habit.sortedByDescending { it.startedAt }
-            .filter { it.title.contains("race", ignoreCase = true) }
-            .firstNotNullOfOrNull { run -> raceDistanceOf(run)?.let { Fitness.Race(it, run.seconds) } }
-
         return HistorySuggestion(
             weeklyMiles = (recent.sumOf { it.miles } / SUGGESTION_WEEKS).roundToInt(),
             longestRunMiles = recent.maxOf { it.miles }.roundToInt(),
             daysPerWeek = days,
             availableDays = available.toSet(),
             longRunDay = longDay,
-            race = race,
+            effort = recentFitness(activities, today),
             maxHeartRate = maxHeartRate(activities, today),
         )
     }
@@ -137,9 +133,6 @@ object RunHistory {
         val beats = measured.sumOf { (it.avgHeartRate ?: 0) * it.seconds / 60.0 }
         return if (beats > 0) measured.sumOf { it.miles } * METERS_PER_MILE / beats else null
     }
-
-    private fun raceDistanceOf(run: RunActivity): RaceDistance? =
-        RaceDistance.entries.firstOrNull { isRunOfDistance(run.miles, it.miles) }
 
     private fun List<RunActivity>.since(today: LocalDate, weeks: Int): List<RunActivity> {
         val from = today.minus(weeks, DateTimeUnit.WEEK)
