@@ -360,3 +360,34 @@ val MIGRATION_14_15 = object : Migration(14, 15) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_blood_pressure_entries_profileId` ON `blood_pressure_entries` (`profileId`)")
     }
 }
+
+/** Adds marathon plans: one per profile, with its runs. */
+val MIGRATION_15_16 = object : Migration(15, 16) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `run_plans` (
+                `profileId` INTEGER NOT NULL,
+                `setupJson` TEXT NOT NULL,
+                PRIMARY KEY(`profileId`),
+                FOREIGN KEY(`profileId`) REFERENCES `profiles`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+            )
+            """.trimIndent(),
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `run_workouts` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `profileId` INTEGER NOT NULL,
+                `eventId` INTEGER NOT NULL,
+                `dateEpochDay` INTEGER NOT NULL,
+                `week` INTEGER NOT NULL,
+                `type` TEXT NOT NULL,
+                `blocksJson` TEXT NOT NULL,
+                FOREIGN KEY(`profileId`) REFERENCES `run_plans`(`profileId`) ON UPDATE NO ACTION ON DELETE CASCADE
+            )
+            """.trimIndent(),
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_run_workouts_profileId` ON `run_workouts` (`profileId`)")
+    }
+}

@@ -10,6 +10,7 @@ import com.scttech.android.kotlin.openfitness.data.local.dao.ProfileDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.ProgramDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.ProgramSessionDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.ProgramTestDao
+import com.scttech.android.kotlin.openfitness.data.local.dao.RunPlanDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.ScheduleDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.WeightEntryDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.BloodPressureEntryDao
@@ -23,6 +24,8 @@ import com.scttech.android.kotlin.openfitness.data.local.entity.ProgramDaySkipEn
 import com.scttech.android.kotlin.openfitness.data.local.entity.ProgramEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.ProgramSessionEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.ProgramTestEntity
+import com.scttech.android.kotlin.openfitness.data.local.entity.RunPlanEntity
+import com.scttech.android.kotlin.openfitness.data.local.entity.RunWorkoutEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.ScheduledEventEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.WeightEntryEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.BloodPressureEntryEntity
@@ -44,8 +47,10 @@ import com.scttech.android.kotlin.openfitness.data.local.entity.WorkoutSessionEn
         ScheduledEventEntity::class,
         ProgramDaySkipEntity::class,
         MessageEntity::class,
+        RunPlanEntity::class,
+        RunWorkoutEntity::class,
     ],
-    version = 15,
+    version = 16,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -62,6 +67,7 @@ abstract class OpenFitnessDatabase : RoomDatabase() {
     abstract fun badgeDao(): BadgeDao
     abstract fun scheduleDao(): ScheduleDao
     abstract fun messageDao(): MessageDao
+    abstract fun runPlanDao(): RunPlanDao
 
     companion object {
         const val DATABASE_NAME = "openfitness.db"

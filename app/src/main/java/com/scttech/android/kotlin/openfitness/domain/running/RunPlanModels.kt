@@ -1,0 +1,81 @@
+package com.scttech.android.kotlin.openfitness.domain.running
+
+import kotlinx.datetime.LocalDate
+import kotlinx.serialization.Serializable
+
+enum class RunType {
+    EASY, RECOVERY,
+    LONG, LONG_PROGRESSION, LONG_BLOCKS, LONG_RACE_PACE, LONG_FAST_FINISH,
+    FARTLEK, HILLS, INTERVALS, TEMPO, RACE_PACE,
+    TIME_TRIAL, RACE, GOAL_RUN,
+
+    /** Not runs: one of the profile's own workouts, on the plan's calendar. */
+    STRENGTH, MOBILITY;
+
+    val isLong: Boolean get() = this in LONG..LONG_FAST_FINISH
+}
+
+enum class StepKind { WARMUP, RUN, RECOVER, COOLDOWN, STRIDE, HILL }
+
+enum class RaceDistance(val miles: Double) {
+    FIVE_K(3.10686),
+    TEN_K(6.21371),
+    HALF_MARATHON(13.10938),
+    MARATHON(26.21875),
+}
+
+/** A target pace in seconds per mile; [fast] is the smaller number. */
+@Serializable
+data class PaceRange(val fast: Int, val slow: Int) {
+    val middle: Int get() = (fast + slow) / 2
+}
+
+/** One part of a run, measured by [miles] or by [seconds]. */
+@Serializable
+data class RunStep(val kind: StepKind, val miles: Double? = null, val seconds: Int? = null, val pace: PaceRange? = null)
+
+/** [steps] performed [times] in a row. */
+@Serializable
+data class RunBlock(val steps: List<RunStep>, val times: Int = 1)
+
+data class RunWorkout(val date: LocalDate, val week: Int, val type: RunType, val blocks: List<RunBlock>) {
+    /** Distance covered, estimating timed steps at their target pace or [easyPace] seconds per mile. */
+    fun estimatedMiles(easyPace: Int): Double = blocks.sumOf { block ->
+        block.times * block.steps.sumOf { it.miles ?: ((it.seconds ?: 0).toDouble() / (it.pace?.middle ?: easyPace)) }
+    }
+}
+
+/** How fit the runner is today, which sets the training paces. */
+@Serializable
+sealed interface Fitness {
+    @Serializable
+    data class Race(val distance: RaceDistance, val seconds: Int) : Fitness
+
+    @Serializable
+    data class EasyPace(val secondsPerMile: Int) : Fitness
+}
+
+/** The runner's answers to the setup questions. */
+@Serializable
+data class RunSetup(
+    /** The day of the race, or the day the plan finishes when there is no race. */
+    val raceDate: LocalDate,
+    val startDate: LocalDate,
+    val weeklyMiles: Int,
+    val longestRunMiles: Int,
+    val daysPerWeek: Int,
+    /** 0 is Monday. */
+    val longRunDay: Int,
+    val fitness: Fitness,
+    /** The finishing time hoped for over [goalDistance]. */
+    val goalSeconds: Int? = null,
+    /** What the plan trains for. */
+    val goalDistance: RaceDistance = RaceDistance.MARATHON,
+    /** False when just training: the plan then ends with a run of [goalDistance] on the runner's own. */
+    val hasRaceDate: Boolean = true,
+    /** The workout scheduled [strengthPerWeek] times a week, if any. */
+    val strengthWorkoutId: Long? = null,
+    val strengthPerWeek: Int = 0,
+    /** A workout scheduled once a week for mobility, if any. */
+    val mobilityWorkoutId: Long? = null,
+)

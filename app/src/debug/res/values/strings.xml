@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_test_title">OF Watch Test</string>
+    <string name="watch_test_instructions">Keep this screen open, then press START in the Open Fitness app on your watch.</string>
+    <plurals name="watch_test_requests">
+        <item quantity="one">The workout was requested %1$d time.</item>
+        <item quantity="other">The workout was requested %1$d times.</item>
+    </plurals>
+    <string name="watch_test_server_failed">Could not start the test server: %1$s</string>
+</resources>

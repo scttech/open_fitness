@@ -1,0 +1,148 @@
+package com.scttech.android.kotlin.openfitness.ui.running
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
+import com.scttech.android.kotlin.openfitness.data.repository.RunPlan
+import com.scttech.android.kotlin.openfitness.data.repository.RunPlanRepository
+import com.scttech.android.kotlin.openfitness.data.repository.ScheduledRun
+import com.scttech.android.kotlin.openfitness.data.repository.WorkoutRepository
+import com.scttech.android.kotlin.openfitness.domain.model.Workout
+import com.scttech.android.kotlin.openfitness.domain.running.Fitness
+import com.scttech.android.kotlin.openfitness.domain.running.PlanResult
+import com.scttech.android.kotlin.openfitness.domain.running.RunSetup
+import com.scttech.android.kotlin.openfitness.domain.running.RunWorkout
+import com.scttech.android.kotlin.openfitness.domain.running.RunningPlanGenerator
+import com.scttech.android.kotlin.openfitness.domain.running.TrainingPaces
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.datetime.Clock
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
+import kotlinx.datetime.todayIn
+import javax.inject.Inject
+
+sealed interface RunPlanUiState {
+    data object Loading : RunPlanUiState
+
+    /** Answering the setup questions. [preview] appears once the answers are complete. */
+    data class Setup(
+        val form: RunSetupForm,
+        val preview: PlanResult?,
+        val replacing: Boolean,
+        /** The profile's own workouts, for strength and mobility. */
+        val workouts: List<Workout>,
+    ) : RunPlanUiState
+
+    data class Plan(
+        val plan: RunPlan,
+        val paces: TrainingPaces,
+        val today: LocalDate,
+        val workouts: List<Workout>,
+    ) : RunPlanUiState
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel
+class RunPlanViewModel @Inject constructor(
+    private val runPlanRepository: RunPlanRepository,
+    private val profileRepository: ProfileRepository,
+    private val workoutRepository: WorkoutRepository,
+) : ViewModel() {
+
+    private val today get() = Clock.System.todayIn(TimeZone.currentSystemDefault())
+
+    /** The answers being edited, or null while showing a saved plan. */
+    private val editing = MutableStateFlow<RunSetupForm?>(null)
+
+    val uiState: StateFlow<RunPlanUiState> = combine(
+        profileRepository.currentProfileId.filterNotNull().flatMapLatest { runPlanRepository.observePlan(it) },
+        profileRepository.currentProfileId.filterNotNull().flatMapLatest { workoutRepository.observeWorkoutsForProfile(it) },
+        editing,
+    ) { plan, workouts, form ->
+        if (plan != null && form == null) {
+            RunPlanUiState.Plan(plan, TrainingPaces.from(plan.setup.fitness, plan.setup.goalSeconds, plan.setup.goalDistance), today, workouts)
+        } else {
+            val typed = form ?: RunSetupForm.blank(today)
+            // A chosen workout may have been deleted since.
+            val answers = typed.copy(
+                strengthWorkoutId = typed.strengthWorkoutId?.takeIf { id -> workouts.any { it.id == id } },
+                mobilityWorkoutId = typed.mobilityWorkoutId?.takeIf { id -> workouts.any { it.id == id } },
+            )
+            RunPlanUiState.Setup(
+                form = answers,
+                preview = answers.toSetup()?.let { RunningPlanGenerator.generate(it) },
+                replacing = plan != null,
+                workouts = workouts,
+            )
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RunPlanUiState.Loading)
+
+    fun updateForm(form: RunSetupForm) {
+        editing.value = form
+    }
+
+    fun editAnswers(plan: RunPlan) {
+        editing.value = RunSetupForm.from(plan.setup)
+    }
+
+    fun cancelEditing() {
+        editing.value = null
+    }
+
+    /** Saves the previewed plan; [describe] supplies each entry's calendar title and notes. */
+    fun save(describe: (RunWorkout, Int) -> Pair<String, String>) {
+        val state = uiState.value as? RunPlanUiState.Setup ?: return
+        val setup = state.form.toSetup() ?: return
+        store(setup, from = today, describe)
+    }
+
+    /**
+     * Recalculates the paces from a time trial and replaces the runs from tomorrow on, so today's
+     * entry and its check mark stay.
+     */
+    fun recordTimeTrial(seconds: Int, describe: (RunWorkout, Int) -> Pair<String, String>) {
+        val state = uiState.value as? RunPlanUiState.Plan ?: return
+        val saved = state.plan.setup
+        val setup = saved.copy(
+            strengthWorkoutId = saved.strengthWorkoutId?.takeIf { id -> state.workouts.any { it.id == id } },
+            mobilityWorkoutId = saved.mobilityWorkoutId?.takeIf { id -> state.workouts.any { it.id == id } },
+        )
+        val distance = RunningPlanGenerator.timeTrialDistance(setup.goalDistance)
+        store(setup.copy(fitness = Fitness.Race(distance, seconds)), from = today.plus(1, DateTimeUnit.DAY), describe)
+    }
+
+    private fun store(setup: RunSetup, from: LocalDate, describe: (RunWorkout, Int) -> Pair<String, String>) {
+        val result = RunningPlanGenerator.generate(setup) as? PlanResult.Success ?: return
+        val runs = result.workouts
+            .filter { it.date >= from }
+            .map {
+                val (title, notes) = describe(it, result.paces.easy.middle)
+                ScheduledRun(it, title, notes)
+            }
+        viewModelScope.launch {
+            val profileId = profileRepository.currentProfileId.filterNotNull().first()
+            runPlanRepository.savePlan(profileId, setup, runs, from)
+            editing.value = null
+        }
+    }
+
+    fun deletePlan() {
+        viewModelScope.launch {
+            val profileId = profileRepository.currentProfileId.filterNotNull().first()
+            runPlanRepository.deletePlan(profileId, today)
+            editing.value = null
+        }
+    }
+}

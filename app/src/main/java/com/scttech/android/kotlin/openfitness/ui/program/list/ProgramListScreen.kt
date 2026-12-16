@@ -41,6 +41,7 @@ internal fun ProgramListRoute(
     onProgramClick: (Long) -> Unit,
     onNewProgram: () -> Unit,
     onBrowseStarters: () -> Unit,
+    onRunningClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProgramListViewModel = hiltViewModel(),
 ) {
@@ -50,6 +51,7 @@ internal fun ProgramListRoute(
         onProgramClick = onProgramClick,
         onNewProgram = onNewProgram,
         onBrowseStarters = onBrowseStarters,
+        onRunningClick = onRunningClick,
         onDeleteProgram = viewModel::deleteProgram,
         modifier = modifier,
     )
@@ -61,6 +63,7 @@ internal fun ProgramListScreen(
     onProgramClick: (Long) -> Unit,
     onNewProgram: () -> Unit,
     onBrowseStarters: () -> Unit,
+    onRunningClick: () -> Unit,
     onDeleteProgram: (Program) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -70,6 +73,7 @@ internal fun ProgramListScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.programs)) },
                 actions = {
+                    TextButton(onClick = onRunningClick) { Text(stringResource(R.string.running)) }
                     TextButton(onClick = onBrowseStarters) { Text(stringResource(R.string.starters)) }
                 },
             )

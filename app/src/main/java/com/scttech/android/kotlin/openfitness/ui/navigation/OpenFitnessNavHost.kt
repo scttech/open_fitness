@@ -16,6 +16,7 @@ import com.scttech.android.kotlin.openfitness.ui.program.builder.ProgramBuilderR
 import com.scttech.android.kotlin.openfitness.ui.program.detail.ProgramDetailRoute as ProgramDetailRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.program.history.ProgramHistoryRoute as ProgramHistoryRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.program.list.ProgramListRoute as ProgramListRouteScreen
+import com.scttech.android.kotlin.openfitness.ui.running.RunPlanRoute as RunPlanRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.program.session.ActiveProgramSessionRoute as ActiveProgramSessionRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.program.starter.StarterProgramsRoute as StarterProgramsRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.program.testcheckin.ProgramTestCheckInRoute as ProgramTestCheckInRouteScreen
@@ -159,7 +160,12 @@ fun OpenFitnessNavHost(
                 onProgramClick = { id -> navController.navigate(ProgramDetailRoute(id)) },
                 onNewProgram = { navController.navigate(ProgramBuilderRoute()) },
                 onBrowseStarters = { navController.navigate(StarterProgramsRoute) },
+                onRunningClick = { navController.navigate(RunPlanRoute) },
             )
+        }
+
+        composable<RunPlanRoute> {
+            RunPlanRouteScreen(onBackClick = { navController.popBackStack() })
         }
 
         composable<StarterProgramsRoute> {

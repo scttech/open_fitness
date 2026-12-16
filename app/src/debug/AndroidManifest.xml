@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Debug builds only: the watch test serves one file to Garmin Connect over the loopback address. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application>
+        <!-- No launcher icon, so Run starts the app itself. Open it with adb; see watch/README.md. -->
+        <activity
+            android:name=".debug.WatchTestActivity"
+            android:exported="true"
+            android:label="@string/watch_test_title" />
+    </application>
+</manifest>

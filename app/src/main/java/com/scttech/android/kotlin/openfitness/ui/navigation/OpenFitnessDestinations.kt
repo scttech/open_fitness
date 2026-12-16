@@ -66,6 +66,9 @@ data object ProgramsRoute
 data object StarterProgramsRoute
 
 @Serializable
+data object RunPlanRoute
+
+@Serializable
 data class ProgramBuilderRoute(val programId: Long = 0L)
 
 @Serializable

@@ -1,0 +1,8 @@
+<strings>
+    <string id="AppName">Open Fitness</string>
+    <string id="Ready">Press START\nto get workout</string>
+    <string id="Loading">Getting workout...</string>
+    <string id="Saved">Saved.\nPress START\nto open it</string>
+    <string id="NothingSaved">Downloaded, but\nnothing saved</string>
+    <string id="Failed">Failed: $1$</string>
+</strings>
