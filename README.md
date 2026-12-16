@@ -133,7 +133,7 @@ Alerts from the last 48 hours, in case a notification was dismissed too quickly.
 
 ### Profile
 
-Your profile, plus shortcuts to the Message Center (with an unread count), Settings, and your history, weight, stats, and badges.
+Your profile, plus shortcuts to the Message Center (with an unread count), Settings, and your history, weight, blood pressure, stats, and badges.
 
 <p><img src="docs/screenshots/profile-light.png" width="220" alt="Profile, light theme"> <img src="docs/screenshots/profile-dark.png" width="220" alt="Profile, dark theme"></p>
 
@@ -160,6 +160,10 @@ Every completed workout, newest first.
 Log your body weight and chart it over time.
 
 <p><img src="docs/screenshots/weight-light.png" width="220" alt="Body Weight, light theme"> <img src="docs/screenshots/weight-dark.png" width="220" alt="Body Weight, dark theme"></p>
+
+### Blood Pressure
+
+Log systolic and diastolic readings (plus an optional pulse), see each reading's AHA range, and chart both values over time against the healthy-range lines (below 120 over below 80). Logging earns the Pressure Check, Steady Monitor (7 days) and Heart Watch (30 days) badges.
 
 ### Stats
 

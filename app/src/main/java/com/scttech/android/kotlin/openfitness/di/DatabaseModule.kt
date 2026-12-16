@@ -12,6 +12,7 @@ import com.scttech.android.kotlin.openfitness.data.local.dao.ProgramSessionDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.ProgramTestDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.ScheduleDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.WeightEntryDao
+import com.scttech.android.kotlin.openfitness.data.local.dao.BloodPressureEntryDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.WorkoutDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.WorkoutSessionDao
 import com.scttech.android.kotlin.openfitness.data.local.migration.MIGRATION_1_2
@@ -26,6 +27,7 @@ import com.scttech.android.kotlin.openfitness.data.local.migration.MIGRATION_10_
 import com.scttech.android.kotlin.openfitness.data.local.migration.MIGRATION_11_12
 import com.scttech.android.kotlin.openfitness.data.local.migration.MIGRATION_12_13
 import com.scttech.android.kotlin.openfitness.data.local.migration.MIGRATION_13_14
+import com.scttech.android.kotlin.openfitness.data.local.migration.MIGRATION_14_15
 import com.scttech.android.kotlin.openfitness.data.local.migration.MIGRATION_9_10
 import dagger.Module
 import dagger.Provides
@@ -42,7 +44,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): OpenFitnessDatabase =
         Room.databaseBuilder(context, OpenFitnessDatabase::class.java, OpenFitnessDatabase.DATABASE_NAME)
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15)
             .build()
 
     @Provides
@@ -56,6 +58,9 @@ object DatabaseModule {
 
     @Provides
     fun provideWeightEntryDao(database: OpenFitnessDatabase): WeightEntryDao = database.weightEntryDao()
+
+    @Provides
+    fun provideBloodPressureEntryDao(database: OpenFitnessDatabase): BloodPressureEntryDao = database.bloodPressureEntryDao()
 
     @Provides
     fun provideExerciseDao(database: OpenFitnessDatabase): ExerciseDao = database.exerciseDao()

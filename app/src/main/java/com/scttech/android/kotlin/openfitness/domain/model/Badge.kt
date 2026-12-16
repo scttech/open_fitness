@@ -31,6 +31,9 @@ enum class Badge(val category: BadgeCategory) {
     PROGRAM_COMPLETE_3(BadgeCategory.PROGRAMS),
 
     FIRST_WEIGHT_ENTRY(BadgeCategory.BODY),
+    FIRST_BLOOD_PRESSURE_ENTRY(BadgeCategory.BODY),
+    BLOOD_PRESSURE_DAYS_7(BadgeCategory.BODY),
+    BLOOD_PRESSURE_DAYS_30(BadgeCategory.BODY),
 
     DAY_STREAK_3(BadgeCategory.STREAKS),
     DAY_STREAK_7(BadgeCategory.STREAKS),
@@ -55,6 +58,9 @@ data class BadgeStats(
     val completedProgramSessions: Int = 0,
     val programsGoalReached: Int = 0,
     val weightEntries: Int = 0,
+    val bloodPressureEntries: Int = 0,
+    /** Distinct days with at least one blood-pressure reading. */
+    val bloodPressureDays: Int = 0,
     /** Longest run of consecutive days with a completed workout or program session. */
     val longestDayStreak: Int = 0,
     /** Longest run of consecutive weeks (Mon-Sun) with a completed workout or program session. */

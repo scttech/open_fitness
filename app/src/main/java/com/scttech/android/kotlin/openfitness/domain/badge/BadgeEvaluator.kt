@@ -2,6 +2,7 @@ package com.scttech.android.kotlin.openfitness.domain.badge
 
 import com.scttech.android.kotlin.openfitness.domain.model.Badge
 import com.scttech.android.kotlin.openfitness.domain.model.BadgeStats
+import com.scttech.android.kotlin.openfitness.domain.model.BloodPressureEntry
 import com.scttech.android.kotlin.openfitness.domain.model.Program
 import com.scttech.android.kotlin.openfitness.domain.model.ProgramSession
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutSession
@@ -29,6 +30,9 @@ object BadgeEvaluator {
         if (stats.programsGoalReached >= 3) add(Badge.PROGRAM_COMPLETE_3)
 
         if (stats.weightEntries >= 1) add(Badge.FIRST_WEIGHT_ENTRY)
+        if (stats.bloodPressureEntries >= 1) add(Badge.FIRST_BLOOD_PRESSURE_ENTRY)
+        if (stats.bloodPressureDays >= 7) add(Badge.BLOOD_PRESSURE_DAYS_7)
+        if (stats.bloodPressureDays >= 30) add(Badge.BLOOD_PRESSURE_DAYS_30)
 
         if (stats.longestDayStreak >= 3) add(Badge.DAY_STREAK_3)
         if (stats.longestDayStreak >= 7) add(Badge.DAY_STREAK_7)
@@ -51,6 +55,7 @@ object BadgeEvaluator {
         programs: List<Program>,
         weightEntryCount: Int,
         timeZone: TimeZone = TimeZone.currentSystemDefault(),
+        bloodPressureEntries: List<BloodPressureEntry> = emptyList(),
     ): BadgeStats {
         val completedWorkouts = workoutSessions.filter { it.isCompleted }
         val completedProgramSessions = programSessions.filter { it.isCompleted }
@@ -64,6 +69,8 @@ object BadgeEvaluator {
             completedProgramSessions = completedProgramSessions.size,
             programsGoalReached = programs.count(::isGoalReached),
             weightEntries = weightEntryCount,
+            bloodPressureEntries = bloodPressureEntries.size,
+            bloodPressureDays = bloodPressureEntries.map { it.date }.distinct().size,
             longestDayStreak = StreakCalculator.longestDayStreak(activeDates),
             longestWeekStreak = StreakCalculator.longestWeekStreak(activeDates),
             personalRecordsBroken = PersonalRecords.recordsBrokenCount(

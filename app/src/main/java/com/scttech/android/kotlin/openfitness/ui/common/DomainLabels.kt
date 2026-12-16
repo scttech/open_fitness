@@ -84,6 +84,9 @@ val Badge.labelRes: Int
         Badge.PROGRAM_COMPLETE_1 -> R.string.badge_program_complete_1
         Badge.PROGRAM_COMPLETE_3 -> R.string.badge_program_complete_3
         Badge.FIRST_WEIGHT_ENTRY -> R.string.badge_first_weight_entry
+        Badge.FIRST_BLOOD_PRESSURE_ENTRY -> R.string.badge_first_blood_pressure_entry
+        Badge.BLOOD_PRESSURE_DAYS_7 -> R.string.badge_blood_pressure_days_7
+        Badge.BLOOD_PRESSURE_DAYS_30 -> R.string.badge_blood_pressure_days_30
         Badge.DAY_STREAK_3 -> R.string.badge_day_streak_3
         Badge.DAY_STREAK_7 -> R.string.badge_day_streak_7
         Badge.WEEK_STREAK_4 -> R.string.badge_week_streak_4
@@ -111,6 +114,9 @@ val Badge.descriptionRes: Int
         Badge.PROGRAM_COMPLETE_1 -> R.string.badge_program_complete_1_description
         Badge.PROGRAM_COMPLETE_3 -> R.string.badge_program_complete_3_description
         Badge.FIRST_WEIGHT_ENTRY -> R.string.badge_first_weight_entry_description
+        Badge.FIRST_BLOOD_PRESSURE_ENTRY -> R.string.badge_first_blood_pressure_entry_description
+        Badge.BLOOD_PRESSURE_DAYS_7 -> R.string.badge_blood_pressure_days_7_description
+        Badge.BLOOD_PRESSURE_DAYS_30 -> R.string.badge_blood_pressure_days_30_description
         Badge.DAY_STREAK_3 -> R.string.badge_day_streak_3_description
         Badge.DAY_STREAK_7 -> R.string.badge_day_streak_7_description
         Badge.WEEK_STREAK_4 -> R.string.badge_week_streak_4_description

@@ -26,6 +26,7 @@ import com.scttech.android.kotlin.openfitness.ui.settings.ProfileHomeRoute as Pr
 import com.scttech.android.kotlin.openfitness.ui.settings.SettingsRoute as SettingsRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.stats.StatsRoute as StatsRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.weight.WeightRoute as WeightRouteScreen
+import com.scttech.android.kotlin.openfitness.ui.bloodpressure.BloodPressureRoute as BloodPressureRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.workout.builder.WorkoutBuilderRoute as WorkoutBuilderRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.workout.detail.WorkoutDetailRoute as WorkoutDetailRouteScreen
 import com.scttech.android.kotlin.openfitness.ui.workout.list.SelectWorkoutStyleRoute as SelectWorkoutStyleRouteScreen
@@ -78,6 +79,9 @@ fun OpenFitnessNavHost(
             onBackClick = { navController.popBackStack() },
         ) }
         composable<WeightRoute> { WeightRouteScreen(
+            onBackClick = { navController.popBackStack() },
+        ) }
+        composable<BloodPressureRoute> { BloodPressureRouteScreen(
             onBackClick = { navController.popBackStack() },
         ) }
         composable<StatsRoute> { StatsRouteScreen(
@@ -231,6 +235,7 @@ fun OpenFitnessNavHost(
                 onSettingsClick = { navController.navigate(SettingsRoute) },
                 onHistoryClick = { navController.navigate(HistoryRoute) },
                 onWeightClick = { navController.navigate(WeightRoute) },
+                onBloodPressureClick = { navController.navigate(BloodPressureRoute) },
                 onStatsClick = { navController.navigate(StatsRoute) },
                 onBadgesClick = { navController.navigate(BadgesRoute) },
             )

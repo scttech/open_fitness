@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
@@ -64,6 +65,7 @@ internal fun ProfileHomeRoute(
     onSettingsClick: () -> Unit,
     onHistoryClick: () -> Unit,
     onWeightClick: () -> Unit,
+    onBloodPressureClick: () -> Unit,
     onStatsClick: () -> Unit,
     onBadgesClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -129,6 +131,7 @@ internal fun ProfileHomeRoute(
                 item { Text(stringResource(R.string.data_and_history), style = MaterialTheme.typography.titleLarge) }
                 item { SettingsRow(icon = Icons.Filled.History, label = stringResource(R.string.history), onClick = onHistoryClick) }
                 item { SettingsRow(icon = Icons.Filled.MonitorWeight, label = stringResource(R.string.body_weight), onClick = onWeightClick) }
+                item { SettingsRow(icon = Icons.Filled.MonitorHeart, label = stringResource(R.string.blood_pressure), onClick = onBloodPressureClick) }
                 item { SettingsRow(icon = Icons.Filled.Assessment, label = stringResource(R.string.stats), onClick = onStatsClick) }
                 item { SettingsRow(icon = Icons.Filled.WorkspacePremium, label = stringResource(R.string.badges), onClick = onBadgesClick) }
             }

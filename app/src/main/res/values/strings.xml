@@ -224,6 +224,12 @@
     <string name="badge_program_complete_3_description">Reach the goal of 3 programs.</string>
     <string name="badge_first_weight_entry">On the Scale</string>
     <string name="badge_first_weight_entry_description">Log your body weight for the first time.</string>
+    <string name="badge_first_blood_pressure_entry">Pressure Check</string>
+    <string name="badge_first_blood_pressure_entry_description">Log your blood pressure for the first time.</string>
+    <string name="badge_blood_pressure_days_7">Steady Monitor</string>
+    <string name="badge_blood_pressure_days_7_description">Log your blood pressure on 7 different days.</string>
+    <string name="badge_blood_pressure_days_30">Heart Watch</string>
+    <string name="badge_blood_pressure_days_30_description">Log your blood pressure on 30 different days.</string>
     <string name="badge_day_streak_3">On a Roll</string>
     <string name="badge_day_streak_3_description">Train 3 days in a row.</string>
     <string name="badge_day_streak_7">Week Warrior</string>
@@ -384,8 +390,8 @@
     <string name="body_weight">Body Weight</string>
     <string name="rename">Rename</string>
     <string name="delete_profile_title">Delete profile?</string>
-    <string name="delete_profile_everything_message">This permanently deletes \"%1$s\" and all of its workouts, programs, history, and weight entries.</string>
-    <string name="delete_profile_message">This permanently deletes \"%1$s\" and all of its workouts, history, and weight entries.</string>
+    <string name="delete_profile_everything_message">This permanently deletes \"%1$s\" and all of its workouts, programs, history, and weight and blood pressure entries.</string>
+    <string name="delete_profile_message">This permanently deletes \"%1$s\" and all of its workouts, history, and weight and blood pressure entries.</string>
     <string name="weight_unit_option">%1$s (%2$s)</string>
     <plurals name="countdown_ticks_description">
         <item quantity="one">Ticks play during the last %1$d second of each countdown.</item>
@@ -405,6 +411,24 @@
     <!-- Weight -->
     <string name="no_weight_entries">No weight entries yet. Tap + to log your first one.</string>
     <string name="weight_with_unit">Weight (%1$s)</string>
+
+    <!-- Blood pressure -->
+    <string name="blood_pressure">Blood Pressure</string>
+    <string name="log_blood_pressure">Log blood pressure</string>
+    <string name="no_blood_pressure_entries">No blood pressure readings yet. Tap + to log your first one.</string>
+    <string name="systolic_mmhg">Systolic (top, mmHg)</string>
+    <string name="diastolic_mmhg">Diastolic (bottom, mmHg)</string>
+    <string name="pulse_bpm_optional">Pulse (bpm, optional)</string>
+    <string name="blood_pressure_reading">%1$d/%2$d mmHg</string>
+    <string name="date_and_pulse">%1$s · %2$d bpm</string>
+    <string name="blood_pressure_chart_legend">Systolic (top) and diastolic (bottom), mmHg. The green lines mark the healthy range: below 120 over below 80.</string>
+    <string name="bp_healthy_below">Below %1$d</string>
+    <string name="blood_pressure_disclaimer">Ranges follow American Heart Association adult guidelines and are for information only, not medical advice. Talk to your doctor about your readings.</string>
+    <string name="bp_category_normal">Normal</string>
+    <string name="bp_category_elevated">Elevated</string>
+    <string name="bp_category_stage_1">High blood pressure, stage 1</string>
+    <string name="bp_category_stage_2">High blood pressure, stage 2</string>
+    <string name="bp_category_crisis">Hypertensive crisis: seek medical care</string>
     <string name="add">Add</string>
 
     <!-- Messages -->

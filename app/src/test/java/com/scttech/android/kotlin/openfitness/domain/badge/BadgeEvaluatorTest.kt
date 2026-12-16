@@ -2,6 +2,7 @@ package com.scttech.android.kotlin.openfitness.domain.badge
 
 import com.scttech.android.kotlin.openfitness.domain.model.Badge
 import com.scttech.android.kotlin.openfitness.domain.model.BadgeStats
+import com.scttech.android.kotlin.openfitness.domain.model.BloodPressureEntry
 import com.scttech.android.kotlin.openfitness.domain.model.Program
 import com.scttech.android.kotlin.openfitness.domain.model.ProgramGoalType
 import com.scttech.android.kotlin.openfitness.domain.model.ProgramSession
@@ -149,5 +150,28 @@ class BadgeEvaluatorTest {
             emptyList(), emptyList(), 0, TimeZone.UTC,
         )
         assertEquals(2, stats.personalRecordsBroken)
+    }
+
+    @Test
+    fun `blood pressure badges unlock on first entry and on distinct days logged`() {
+        assertEquals(emptySet<Badge>(), BadgeEvaluator.earned(BadgeStats(bloodPressureEntries = 0)))
+        assertEquals(
+            setOf(Badge.FIRST_BLOOD_PRESSURE_ENTRY),
+            BadgeEvaluator.earned(BadgeStats(bloodPressureEntries = 6, bloodPressureDays = 6)),
+        )
+        assertEquals(
+            setOf(Badge.FIRST_BLOOD_PRESSURE_ENTRY, Badge.BLOOD_PRESSURE_DAYS_7),
+            BadgeEvaluator.earned(BadgeStats(bloodPressureEntries = 7, bloodPressureDays = 7)),
+        )
+        assertTrue(Badge.BLOOD_PRESSURE_DAYS_30 in BadgeEvaluator.earned(BadgeStats(bloodPressureEntries = 30, bloodPressureDays = 30)))
+    }
+
+    @Test
+    fun `several readings on one day count as one day`() {
+        val day = kotlinx.datetime.LocalDate(2026, 12, 1)
+        val readings = List(8) { BloodPressureEntry(profileId = 1, date = day, systolic = 118, diastolic = 76) }
+        val stats = BadgeEvaluator.statsFrom(emptyList(), emptyList(), emptyList(), 0, bloodPressureEntries = readings)
+        assertEquals(8, stats.bloodPressureEntries)
+        assertEquals(1, stats.bloodPressureDays)
     }
 }

@@ -12,6 +12,7 @@ import com.scttech.android.kotlin.openfitness.data.local.dao.ProgramSessionDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.ProgramTestDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.ScheduleDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.WeightEntryDao
+import com.scttech.android.kotlin.openfitness.data.local.dao.BloodPressureEntryDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.WorkoutDao
 import com.scttech.android.kotlin.openfitness.data.local.dao.WorkoutSessionDao
 import com.scttech.android.kotlin.openfitness.data.local.entity.BadgeEntity
@@ -24,6 +25,7 @@ import com.scttech.android.kotlin.openfitness.data.local.entity.ProgramSessionEn
 import com.scttech.android.kotlin.openfitness.data.local.entity.ProgramTestEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.ScheduledEventEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.WeightEntryEntity
+import com.scttech.android.kotlin.openfitness.data.local.entity.BloodPressureEntryEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.WorkoutEntity
 import com.scttech.android.kotlin.openfitness.data.local.entity.WorkoutSessionEntity
 
@@ -33,6 +35,7 @@ import com.scttech.android.kotlin.openfitness.data.local.entity.WorkoutSessionEn
         WorkoutEntity::class,
         WorkoutSessionEntity::class,
         WeightEntryEntity::class,
+        BloodPressureEntryEntity::class,
         ExerciseEntity::class,
         ProgramEntity::class,
         ProgramTestEntity::class,
@@ -42,7 +45,7 @@ import com.scttech.android.kotlin.openfitness.data.local.entity.WorkoutSessionEn
         ProgramDaySkipEntity::class,
         MessageEntity::class,
     ],
-    version = 14,
+    version = 15,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -51,6 +54,7 @@ abstract class OpenFitnessDatabase : RoomDatabase() {
     abstract fun workoutDao(): WorkoutDao
     abstract fun workoutSessionDao(): WorkoutSessionDao
     abstract fun weightEntryDao(): WeightEntryDao
+    abstract fun bloodPressureEntryDao(): BloodPressureEntryDao
     abstract fun exerciseDao(): ExerciseDao
     abstract fun programDao(): ProgramDao
     abstract fun programTestDao(): ProgramTestDao

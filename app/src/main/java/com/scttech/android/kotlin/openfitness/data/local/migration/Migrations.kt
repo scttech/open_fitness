@@ -339,3 +339,24 @@ val MIGRATION_13_14 = object : Migration(13, 14) {
         )
     }
 }
+
+/** Adds blood-pressure logging, one table of readings per profile. */
+val MIGRATION_14_15 = object : Migration(14, 15) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `blood_pressure_entries` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `profileId` INTEGER NOT NULL,
+                `dateEpochDay` INTEGER NOT NULL,
+                `systolic` INTEGER NOT NULL,
+                `diastolic` INTEGER NOT NULL,
+                `pulse` INTEGER,
+                `note` TEXT NOT NULL,
+                FOREIGN KEY(`profileId`) REFERENCES `profiles`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+            )
+            """.trimIndent(),
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_blood_pressure_entries_profileId` ON `blood_pressure_entries` (`profileId`)")
+    }
+}

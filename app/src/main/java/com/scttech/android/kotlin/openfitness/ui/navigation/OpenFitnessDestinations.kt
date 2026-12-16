@@ -24,6 +24,9 @@ data object HistoryRoute
 data object WeightRoute
 
 @Serializable
+data object BloodPressureRoute
+
+@Serializable
 data object StatsRoute
 
 @Serializable

@@ -1,6 +1,7 @@
 package com.scttech.android.kotlin.openfitness.data.badge
 
 import com.scttech.android.kotlin.openfitness.data.repository.BadgeRepository
+import com.scttech.android.kotlin.openfitness.data.repository.BloodPressureRepository
 import com.scttech.android.kotlin.openfitness.data.repository.ProfileRepository
 import com.scttech.android.kotlin.openfitness.data.repository.ProgramRepository
 import com.scttech.android.kotlin.openfitness.data.repository.ProgramSessionRepository
@@ -22,7 +23,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Watches the active profile's workouts, programs and weight log and awards any [Badge] newly
+ * Watches the active profile's workouts, programs, weight and blood pressure logs and awards any [Badge] newly
  * satisfied, so no individual screen needs to know about badges.
  *
  * The first evaluation per profile after launch is silent - it backfills badges for history that
@@ -37,6 +38,7 @@ class BadgeAwarder @Inject constructor(
     private val programSessionRepository: ProgramSessionRepository,
     private val programRepository: ProgramRepository,
     private val weightRepository: WeightRepository,
+    private val bloodPressureRepository: BloodPressureRepository,
     private val badgeRepository: BadgeRepository,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
@@ -55,9 +57,10 @@ class BadgeAwarder @Inject constructor(
                         programSessionRepository.observeSessionsForProfile(profileId),
                         programRepository.observeProgramsForProfile(profileId),
                         weightRepository.observeEntriesForProfile(profileId),
-                    ) { workouts, programSessions, programs, weights ->
+                        bloodPressureRepository.observeEntriesForProfile(profileId),
+                    ) { workouts, programSessions, programs, weights, bloodPressure ->
                         profileId to BadgeEvaluator.earned(
-                            BadgeEvaluator.statsFrom(workouts, programSessions, programs, weights.size),
+                            BadgeEvaluator.statsFrom(workouts, programSessions, programs, weights.size, bloodPressureEntries = bloodPressure),
                         )
                     }
                 }
