@@ -1,13 +1,12 @@
 package com.scttech.android.kotlin.openfitness.ui.common.timer
 
+import com.scttech.android.kotlin.openfitness.ui.common.PinnedFooterColumn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
@@ -20,7 +19,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -38,6 +36,7 @@ private val TIMER_ANIMATION_HEIGHT: Dp = 200.dp
 /**
  * Shared countdown UI for any phase-based workout/program timer (Tabata, program/set rest, ...).
  * Colors by [TimerPhase.kind] so work and rest phases are visually distinct.
+ * Fills the height it's given, keeping the controls at the bottom and scrolling the rest if it doesn't fit.
  */
 @Composable
 fun PhaseTimerDisplay(
@@ -57,9 +56,9 @@ fun PhaseTimerDisplay(
         TimerPhaseKind.WORK -> workColor
         TimerPhaseKind.REST -> restColor
     }
-    Column(
-        modifier = modifier.fillMaxWidth().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    PinnedFooterColumn(
+        footer = { TimerControls(state, onPauseResume, onSkip, skipLabel) },
+        modifier = modifier,
     ) {
         PhaseTitle(phase, color, onExerciseClick)
         phase.subtitle?.let { subtitle ->
@@ -85,8 +84,6 @@ fun PhaseTimerDisplay(
             color = color,
         )
         ComingUp(comingUpLabel)
-        Spacer(Modifier.height(24.dp))
-        TimerControls(state, onPauseResume, onSkip, skipLabel)
     }
 }
 

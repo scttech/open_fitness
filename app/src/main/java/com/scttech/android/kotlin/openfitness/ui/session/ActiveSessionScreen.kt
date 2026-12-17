@@ -1,5 +1,8 @@
 package com.scttech.android.kotlin.openfitness.ui.session
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import com.scttech.android.kotlin.openfitness.ui.common.PinnedFooterColumn
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.scttech.android.kotlin.openfitness.R
@@ -13,8 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -46,7 +47,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.scttech.android.kotlin.openfitness.domain.model.WorkoutExercise
 import com.scttech.android.kotlin.openfitness.domain.record.PersonalRecord
-import com.scttech.android.kotlin.openfitness.ui.common.LocalWeightUnit
 import com.scttech.android.kotlin.openfitness.ui.common.NewPersonalRecords
 import com.scttech.android.kotlin.openfitness.ui.common.FullScreenLoading
 import com.scttech.android.kotlin.openfitness.ui.common.KeepScreenOn
@@ -205,20 +205,15 @@ private fun TabataSessionContent(
         return
     }
 
-    Column(
-        modifier = modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        PhaseTimerDisplay(
-            state = state.timerState,
-            workColor = timerColors.workColor,
-            restColor = timerColors.restColor,
-            onPauseResume = actions.onToggleRunning,
-            onSkip = actions.onSkip,
-            onExerciseClick = onExerciseClick,
-        )
-    }
+    PhaseTimerDisplay(
+        state = state.timerState,
+        workColor = timerColors.workColor,
+        restColor = timerColors.restColor,
+        onPauseResume = actions.onToggleRunning,
+        onSkip = actions.onSkip,
+        modifier = modifier,
+        onExerciseClick = onExerciseClick,
+    )
 }
 
 @Composable
@@ -240,11 +235,7 @@ private fun EmomSessionContent(
         return
     }
 
-    Column(
-        modifier = modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
+    Column(modifier = modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(stringResource(R.string.rep_goal, state.config.repGoal), color = MaterialTheme.colorScheme.onSurfaceVariant)
         PhaseTimerDisplay(
             state = state.timerState,
@@ -253,6 +244,7 @@ private fun EmomSessionContent(
             onPauseResume = actions.onToggleRunning,
             onSkip = actions.onSkip,
             onExerciseClick = onExerciseClick,
+            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -277,20 +269,15 @@ private fun FollowAlongSessionContent(
         return
     }
 
-    Column(
-        modifier = modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        PhaseTimerDisplay(
-            state = state.timerState,
-            workColor = timerColors.workColor,
-            restColor = timerColors.restColor,
-            onPauseResume = actions.onToggleRunning,
-            onSkip = actions.onSkip,
-            onExerciseClick = onExerciseClick,
-        )
-    }
+    PhaseTimerDisplay(
+        state = state.timerState,
+        workColor = timerColors.workColor,
+        restColor = timerColors.restColor,
+        onPauseResume = actions.onToggleRunning,
+        onSkip = actions.onSkip,
+        modifier = modifier,
+        onExerciseClick = onExerciseClick,
+    )
 }
 
 @Composable
@@ -316,11 +303,7 @@ private fun DensitySessionContent(
         return
     }
 
-    Column(
-        modifier = modifier.fillMaxSize().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
+    PinnedFooterColumn(footer = { DensityControls(state.isRunning, actions) }, modifier = modifier) {
         Text(stringResource(R.string.target_minutes, state.config.durationMinutes), style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(8.dp))
         Text(formatElapsed(state.elapsedSeconds), fontSize = 64.sp, fontWeight = FontWeight.Bold)
@@ -330,15 +313,18 @@ private fun DensitySessionContent(
         Text(stringResource(R.string.rounds_completed_count, state.roundsCompleted), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
         Button(onClick = actions.onIncrementRounds) { Text(stringResource(R.string.add_one_round)) }
-        Spacer(Modifier.height(24.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            FilledTonalButton(onClick = actions.onToggleRunning) {
-                Icon(if (state.isRunning) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(if (state.isRunning) R.string.pause else R.string.start))
-            }
-            OutlinedButton(onClick = actions.onFinish) { Text(stringResource(R.string.finish)) }
+    }
+}
+
+@Composable
+private fun DensityControls(isRunning: Boolean, actions: DensityActions) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        FilledTonalButton(onClick = actions.onToggleRunning) {
+            Icon(if (isRunning) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(if (isRunning) R.string.pause else R.string.start))
         }
+        OutlinedButton(onClick = actions.onFinish) { Text(stringResource(R.string.finish)) }
     }
 }
 
@@ -385,22 +371,39 @@ private fun SetLoggingSessionContent(
 
     val restTimerState = state.restTimerState
     if (restTimerState != null) {
-        Column(modifier = modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            PhaseTimerDisplay(
-                state = restTimerState,
-                workColor = timerColors.workColor,
-                restColor = timerColors.restColor,
-                onPauseResume = actions.onToggleRestRunning,
-                onSkip = actions.onSkipRest,
-                skipLabel = stringResource(R.string.skip_rest),
-                comingUpLabel = state.exerciseName,
-            )
-        }
+        PhaseTimerDisplay(
+            state = restTimerState,
+            workColor = timerColors.workColor,
+            restColor = timerColors.restColor,
+            onPauseResume = actions.onToggleRestRunning,
+            onSkip = actions.onSkipRest,
+            modifier = modifier,
+            skipLabel = stringResource(R.string.skip_rest),
+            comingUpLabel = state.exerciseName,
+        )
         return
     }
 
+    SetLoggingForm(state, actions, onExerciseClick, modifier)
+}
+
+@Composable
+private fun SetLoggingForm(
+    state: ActiveSessionUiState.SetLoggingSession,
+    actions: SetLoggingActions,
+    onExerciseClick: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val totalSets = state.totalSets
-    Column(modifier = modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    PinnedFooterColumn(
+        footer = {
+            OutlinedButton(onClick = actions.onFinish, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.finish_session))
+            }
+        },
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
         val exerciseId = state.exerciseId
         Text(
             state.exerciseName,
@@ -422,13 +425,7 @@ private fun SetLoggingSessionContent(
         SetEntryFields(state, actions)
 
         Text(stringResource(R.string.logged_sets), style = MaterialTheme.typography.titleLarge)
-        LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(state.loggedSets) { set -> LoggedSetRow(set, weightUnit) }
-        }
-
-        OutlinedButton(onClick = actions.onFinish, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.finish_session))
-        }
+        state.loggedSets.forEach { set -> LoggedSetRow(set, weightUnit) }
     }
 }
 
@@ -492,7 +489,7 @@ private fun SessionCompleteContent(
     newRecords: List<PersonalRecord> = emptyList(),
 ) {
     Column(
-        modifier = modifier.fillMaxSize().padding(24.dp),
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

@@ -1,5 +1,8 @@
 package com.scttech.android.kotlin.openfitness.ui.program.session
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import com.scttech.android.kotlin.openfitness.ui.common.PinnedFooterColumn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,8 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -136,21 +137,16 @@ private fun RestContent(
     onSkipRest: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        PhaseTimerDisplay(
-            state = restTimerState,
-            workColor = timerColors.workColor,
-            restColor = timerColors.restColor,
-            onPauseResume = onToggleRestRunning,
-            onSkip = onSkipRest,
-            skipLabel = stringResource(R.string.skip_rest),
-            comingUpLabel = exerciseName,
-        )
-    }
+    PhaseTimerDisplay(
+        state = restTimerState,
+        workColor = timerColors.workColor,
+        restColor = timerColors.restColor,
+        onPauseResume = onToggleRestRunning,
+        onSkip = onSkipRest,
+        modifier = modifier,
+        skipLabel = stringResource(R.string.skip_rest),
+        comingUpLabel = exerciseName,
+    )
 }
 
 @Composable
@@ -162,7 +158,15 @@ private fun SetContent(
     onExerciseClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    PinnedFooterColumn(
+        footer = {
+            OutlinedButton(onClick = onFinish, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.finish_session))
+            }
+        },
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
         val exerciseId = uiState.program.exerciseId
         Text(
             uiState.program.exerciseName,
@@ -196,19 +200,16 @@ private fun SetContent(
         SetEntry(uiState, onValueInputChange, onLogSet)
 
         Text(stringResource(R.string.logged_sets), style = MaterialTheme.typography.titleLarge)
-        LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(uiState.loggedSets) { set ->
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(stringResource(R.string.set_number, set.setIndex + 1))
-                        Text(uiState.program.goalType.amount(set.reps ?: 0))
-                    }
-                }
-            }
-        }
+        uiState.loggedSets.forEach { set -> LoggedSetRow(set.setIndex, uiState.program.goalType.amount(set.reps ?: 0)) }
+    }
+}
 
-        OutlinedButton(onClick = onFinish, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.finish_session))
+@Composable
+private fun LoggedSetRow(setIndex: Int, amount: String) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(stringResource(R.string.set_number, setIndex + 1))
+            Text(amount)
         }
     }
 }
@@ -249,7 +250,7 @@ private fun SessionCompleteContent(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxSize().padding(24.dp),
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
